@@ -1,4 +1,4 @@
 
 
-def substract(a, b):
+def resta(a, b):
     return a - b
