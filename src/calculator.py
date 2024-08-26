@@ -1,14 +1,14 @@
-import operations 
+from .operations import *
 
 def calculate(a, b, operator):
     match operator:
         case "+":
-            return operations.suma(a, b)
+            return suma(a, b)
         case "-":
-            return operations.resta(a, b)
+            return resta(a, b)
         case "*":
-            return operations.multiplicacion(a, b)
+            return multiplicacion(a, b)
         case "/":
-            return operations.division(a, b)
+            return division(a, b)
         case _:
             raise ValueError(f"Operador no válido: {operator}")
