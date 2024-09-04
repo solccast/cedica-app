@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}La página buscada no existe en el sitio{% endblock %}
+
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+    {{ error_description }}
+    <a href="/home">Volver a inicio</a>
+{% endblock %}
