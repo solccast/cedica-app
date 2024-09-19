@@ -3,6 +3,7 @@ from src.web.config import config
 from src.web.helpers import handler
 from flask import render_template
 from src.core import database
+from src.core.users.models.usuario import Usuario
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -12,7 +13,6 @@ def create_app(env="development", static_folder="../../static"):
     @app.cli.command(name="reset-db")
     def reset_db():
         database.reset()
-
 
     @app.route("/")
     def home():
