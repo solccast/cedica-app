@@ -8,15 +8,15 @@
 {% endblock %}
 
 {% block contenido %}
-<form>
+<form action="{{ url_for('auth.access') }}" method="post">
     <div class="mb-3">
       <p>Iniciar sesión</p>
       <label for="exampleInputEmail1" class="form-label">Email</label>
-      <input type="email" class="form-control" required id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Ingrese su email">
+      <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Ingrese su email">
     </div>
     <div class="mb-3">
       <label for="exampleInputPassword1" class="form-label">Password</label>
-      <input type="password" class="form-control" id="exampleInputPassword1" required minlength="5" placeholder="Ingrese su contraseña">
+      <input type="password" name="password" class="form-control" id="exampleInputPassword1" required minlength="5" placeholder="Ingrese su contraseña">
     </div>
     <div id="emailHelp" class="form-text">
       <p>En caso de no poder acceder a su cuenta, contáctese con su administrador</p>
