@@ -10,10 +10,13 @@ class Usuario(db.Model):
     activo = db.Column(db.Boolean, nullable=False)
     bloqueado = db.Column(db.Boolean, default=False)
     system_admin = db.Column(db.Boolean, default=False)
+
     """Clave foránea para acceder al rol."""
     rol_id = db.Column(db.Integer, db.ForeignKey("rol.id"), nullable=True)
+
     """Relación entre usuario y rol."""
     roles = db.relationship("Rol", back_populates="usuarios")
+    
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())
     

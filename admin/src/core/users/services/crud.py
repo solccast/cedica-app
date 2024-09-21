@@ -1,0 +1,116 @@
+from src.core.database import db
+from src.core.users.models.usuario import Usuario
+from werkzeug.security import generate_password_hash
+from sqlalchemy import asc, desc
+
+"""Creación de un usuario."""
+def crear_usuario(data):
+
+    """Hashing de la contraseña."""
+    password_hash = generate_password_hash(data['password'], method='sha256')
+
+    """Creación del usuario."""
+    usuario = Usuario(
+        email=data['email'],
+        alias=data['alias'],
+        password=password_hash,
+        activo=data.get['activo'],
+        rol_id=data.get['rol_id']
+    )
+
+    """Almacenamiento del usuario en la BD."""
+    db.session.add(usuario)
+    db.session.commit()
+
+
+"""Obtener usuarios con búsqueda, ordenamiento y paginación."""
+def obtener_usuarios(query_params):
+
+    """Obtención de todos los usuarios."""
+    query = Usuario.query
+
+    """Búsqueda opcional de los usuarios por email."""
+    if 'email' in query_params:
+        """
+        El operador ilike busca cadenas de carácteres de forma insensible a las mayúsculas y minúsculas,
+        mientras que el uso del signo % permite que la cadena de carácteres dada por el usuario pueda estar contenida
+        dentro del email y no que deba coincidir estrictamente.
+        """
+        query = query.filter(Usuario.email.ilike(f"%{query_params['email']}%"))
+    
+    """Búsqueda opcional de los usuarios por campo activo."""
+    if 'activo' in query_params:
+
+        """Conversión del parámetro a minúsculas."""
+        campo_activo = query_params['activo'].lower()
+
+        """Búsqueda de usuarios activos."""
+        if campo_activo == 'si':
+            query = query.filter_by(activo=True)
+
+        """Búsqueda de usuarios no activos."""
+        if campo_activo == 'no':
+            query = query.filter_by(activo=False)
+    
+    """Búsqueda opcional de los usuarios por rol."""
+    if 'rol_id' in query_params:
+        query = query.filter_by(rol_id=query_params['rol_id'])
+    
+    """
+    Ordenamiento de los usuarios, sort_by indica la condición de ordenamiento que puede ser
+    el email o la fecha de creación, y order indica si es de forma ascendente o descendente.
+    """
+    if 'sort_by' in query_params and 'order' in query_params:
+        if query_params['sort_by'] == 'email':
+            query = query.order_by(asc(Usuario.email) if query_params['order'] == 'asc' else desc(Usuario.email))
+        elif query_params['sort_by'] == 'created_at':
+            query = query.order_by(asc(Usuario.created_at) if query_params['order'] == 'asc' else desc(Usuario.created_at))
+
+    """
+    Obtención del número de página actual, en caso de no haber definido uno se pone por defecto la página 1.
+    Además se convierte a entero.
+    """
+    pagina = int(query_params.get('page', 1))
+
+    """Paginación de la respuesta usando 25 registros por página."""
+    usuarios_paginados = query.paginate(page=pagina, per_page=25, error_out=False)
+
+    """Retorno de los usuarios paginados."""
+    return usuarios_paginados
+
+
+"""Actualización de un usuario."""
+def update_user(user_id, data):
+
+    """Se obtiene el usuario."""
+    usuario = Usuario.query.get(user_id)
+    
+    """Actualización del usuario con los datos provistos."""
+    if usuario:
+        if 'email' in data:
+            usuario.email = data['email']
+        if 'alias' in data:
+            usuario.alias = data['alias']
+        if 'password' in data:
+            usuario.password = generate_password_hash(data['password'], method='sha256')
+        if 'activo' in data:
+            usuario.activo = data['activo']
+        if 'rol_id' in data:
+            usuario.rol_id = data['rol_id']
+        if 'bloqueado' in data:
+            usuario.bloqueado = data['bloqueado']
+        
+        """Almacenamiento del usuario en la BD."""
+        db.session.commit()
+
+
+"""Eliminación de un usuario."""
+def eliminar_usuario(user_id):
+
+    """Se obtiene el usuario."""
+    usuario = Usuario.query.get(user_id)
+    
+    """Eliminación del usuario en la BD."""
+    if usuario:
+        db.session.delete(usuario)
+        db.session.commit()

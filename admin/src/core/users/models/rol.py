@@ -12,10 +12,13 @@ class Rol(db.Model):
     __tablename__ = "rol"
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(120), unique=True, nullable=False)
+
     """Relación entre usuario y rol."""
     usuarios = db.relationship("Usuario", back_populates="roles")
+
     """Relación entre rol y permiso."""
     permisos = db.relationship("Permiso", secondary=rol_permiso)
+    
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())
     
