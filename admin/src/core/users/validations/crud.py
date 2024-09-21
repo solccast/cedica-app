@@ -1,0 +1,22 @@
+from src.core.database import db
+from src.core.users.models.usuario import Usuario
+
+def validar_usuario(data):
+    
+    """Verificación que el email sea único."""
+    if Usuario.query.filter_by(email=data['email']).first():
+        raise ValueError("El email ya está registrado.")
+    
+    """Verificación que los campos email, alias, password, activo, rol_id no sean vacíos."""
+    for campo in ['email', 'alias', 'password', 'activo', 'rol_id']:
+        if not data.get(campo):
+            raise ValueError(f"El campo {campo} no puede estar vacío.")
+    
+    """Verificación que el campo activo sea de tipo boolean."""
+    if not isinstance(data.get('activo'), bool):
+        raise ValueError("El campo 'activo' debe ser verdadero o falso.")
+    
+    """Verificación que el id del rol sea uno de los cuatro disponibles."""
+    roles_permitidos = [1, 2, 3, 4]
+    if data.get('rol_id') not in roles_permitidos:
+        raise ValueError("El rol proporcionado no es válido.")

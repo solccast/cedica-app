@@ -14,8 +14,8 @@ def crear_usuario(data):
         email=data['email'],
         alias=data['alias'],
         password=password_hash,
-        activo=data.get['activo'],
-        rol_id=data.get['rol_id']
+        activo=data['activo'],
+        rol_id=data['rol_id']
     )
 
     """Almacenamiento del usuario en la BD."""
@@ -72,7 +72,10 @@ def obtener_usuarios(query_params):
     """
     pagina = int(query_params.get('page', 1))
 
-    """Paginación de la respuesta usando 25 registros por página."""
+    """
+    Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
+    la página mencionada no se debe generar un error sino retornar una lista vacía.
+    """
     usuarios_paginados = query.paginate(page=pagina, per_page=25, error_out=False)
 
     """Retorno de los usuarios paginados."""
