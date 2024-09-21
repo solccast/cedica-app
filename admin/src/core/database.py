@@ -6,7 +6,6 @@ def init_app(app):
     """
     Inicia la base de datos con la aplicación de flask.
     """
-
     db.init_app(app)
     config(app)
     return app
@@ -16,7 +15,6 @@ def config(app):
     """
     Configura de hooks para la base de datos.
     """
-
     @app.teardown_appcontext
     def close_session(exception=None):
         db.session.close()
@@ -28,7 +26,6 @@ def reset():
     """
     Resetea la base de datos.
     """
-
     print("Eliminando base de datos...")
     db.drop_all()
     print("Creando base nuevamente...")
