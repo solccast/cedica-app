@@ -7,7 +7,7 @@ from sqlalchemy import asc, desc
 def crear_usuario(data):
 
     """Hashing de la contraseña."""
-    password_hash = generate_password_hash(data['password'], method='sha256')
+    password_hash = generate_password_hash(data['password'])
 
     """Creación del usuario."""
     usuario = Usuario(
@@ -95,7 +95,7 @@ def actualizar_usuario(user_id, data):
         if 'alias' in data:
             usuario.alias = data['alias']
         if 'password' in data:
-            usuario.password = generate_password_hash(data['password'], method='sha256')
+            usuario.password = generate_password_hash(data['password'])
         if 'activo' in data:
             usuario.activo = data['activo']
         if 'rol_id' in data:
