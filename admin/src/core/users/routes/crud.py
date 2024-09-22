@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from src.core.users.services import crud
-from src.core.users.validations.crud import validar_usuario
+from src.core.users.validations.crud import validar_crear_usuario, validar_actualizar_usuario
 
 """Definición del blueprint."""
 usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -18,7 +18,7 @@ Recibe los campos:
 def crear_usuario():
     data = request.get_json()
     try:
-        validar_usuario(data)
+        validar_crear_usuario(data)
         crud.crear_usuario(data)
         return jsonify({"message": "Usuario creado exitosamente."}), 201
     except ValueError as error:
@@ -40,7 +40,7 @@ Recibe los parámetros:
 def actualizar_usuario(user_id):
     data = request.get_json()
     try:
-        validar_usuario(data)
+        validar_actualizar_usuario(user_id, data)
         crud.actualizar_usuario(user_id, data)
         return jsonify({"message": "Usuario actualizado exitosamente."}), 200
     except ValueError as error:
@@ -72,7 +72,6 @@ def obtener_usuarios():
         "activo": usuario.activo,
         "rol_id": usuario.rol_id,
         "bloqueado": usuario.bloqueado,
-        "system_admin": usuario.system_admin,
         "created_at": usuario.created_at
     } for usuario in usuarios_paginados.items]
     
