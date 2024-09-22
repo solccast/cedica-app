@@ -83,7 +83,7 @@ def obtener_usuarios(query_params):
 
 
 """Actualización de un usuario."""
-def update_user(user_id, data):
+def actualizar_usuario(user_id, data):
 
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)

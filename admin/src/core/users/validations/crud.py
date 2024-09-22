@@ -7,11 +7,11 @@ def validar_usuario(data):
     if Usuario.query.filter_by(email=data['email']).first():
         raise ValueError("El email ya está registrado.")
     
-    """Verificación que los campos email, alias, password, activo, rol_id no sean vacíos."""
+    """Verificación que los campos email, alias, password, activo, rol_id no sean vacíos en caso de que se reciban."""
     for campo in ['email', 'alias', 'password', 'activo', 'rol_id']:
-        if not data.get(campo):
+        if campo in data and not data[campo]:
             raise ValueError(f"El campo {campo} no puede estar vacío.")
-    
+
     """Verificación que el campo activo sea de tipo boolean."""
     if not isinstance(data.get('activo'), bool):
         raise ValueError("El campo 'activo' debe ser verdadero o falso.")
