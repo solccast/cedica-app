@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block contenido %}
-<form action="{{ url_for('auth.access') }}" method="post">
+<form action="{{ url_for('auth.authenticate') }}" method="post">
     <div class="mb-3">
       <p>Iniciar sesión</p>
       <label for="exampleInputEmail1" class="form-label">Email</label>
