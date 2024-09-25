@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from src.core.users.services import crud
-from src.core.users.validations.crud import validar_crear_usuario, validar_actualizar_usuario
+from admin.src.core.users.services import services
+from admin.src.core.users.validations.validations import validar_crear_usuario, validar_actualizar_usuario, validar_gestionar_rol_usuario, validar_activar_bloquear_usuario
 
 """Definición del blueprint."""
 usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -19,7 +19,7 @@ def crear_usuario():
     data = request.get_json()
     try:
         validar_crear_usuario(data)
-        crud.crear_usuario(data)
+        services.crear_usuario(data)
         return jsonify({"message": "Usuario creado exitosamente."}), 201
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
@@ -41,7 +41,7 @@ def actualizar_usuario(user_id):
     data = request.get_json()
     try:
         validar_actualizar_usuario(user_id, data)
-        crud.actualizar_usuario(user_id, data)
+        services.actualizar_usuario(user_id, data)
         return jsonify({"message": "Usuario actualizado exitosamente."}), 200
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
@@ -62,7 +62,7 @@ def obtener_usuarios():
 
     """Obtención de los usuarios."""
     query_params = request.args
-    usuarios_paginados = crud.obtener_usuarios(query_params)
+    usuarios_paginados = services.obtener_usuarios(query_params)
     
     """Conversión de los usuarios a diccionarios para un manejo más claro."""
     usuarios_data = [{
@@ -91,5 +91,38 @@ Recibe los parámetros:
 """
 @usuarios.route('/<int:user_id>', methods=['DELETE'])
 def eliminar_usuario(user_id):
-    crud.eliminar_usuario(user_id)
+    services.eliminar_usuario(user_id)
     return jsonify({"message": "Usuario eliminado exitosamente."}), 200
+
+
+"""
+Ruta para asignar/desasignar el rol a un usuario.
+Recibe los campos:
+1. data.email: string(120).
+2. data.alias: string(120).
+"""
+@usuarios.route('/<int:user_id>/gestionar_rol', methods=['PATCH'])
+def gestionar_rol_usuario(user_id):
+    data = request.get_json()
+    try:
+        validar_gestionar_rol_usuario(data)
+        services.gestionar_rol_usuario(user_id, data['rol_id'], data['asignar'])
+        return jsonify({"message": "Rol del usuario actualizado exitosamente."}), 200
+    except Exception as error:
+        return jsonify({"error": str(error)}), 400
+    
+
+"""
+Ruta para activar/bloquear un usuario.
+Recibe los campos:
+1. data.bloqueado: boolean.
+"""
+@usuarios.route('/<int:user_id>/activar_bloquear', methods=['PATCH'])
+def activar_bloquear_usuario(user_id):
+    data = request.get_json()
+    try:
+        validar_activar_bloquear_usuario(data)
+        services.activar_bloquear_usuario(user_id, data['bloqueado'])
+        return jsonify({"message": "Estado de bloqueo del usuario actualizado exitosamente."}), 200
+    except Exception as error:
+        return jsonify({"error": str(error)}), 400

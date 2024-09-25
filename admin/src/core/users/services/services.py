@@ -29,8 +29,8 @@ def obtener_usuarios(query_params):
     """Obtención de todos los usuarios."""
     query = Usuario.query
 
-    """Búsqueda opcional de los usuarios por email."""
-    if 'email' in query_params:
+    """Búsqueda opcional de los usuarios por email, chequeando que no esté vacío."""
+    if 'email' in query_params and query_params['email']:
         """
         El operador ilike busca cadenas de carácteres de forma insensible a las mayúsculas y minúsculas,
         mientras que el uso del signo % permite que la cadena de carácteres dada por el usuario pueda estar contenida
@@ -52,8 +52,8 @@ def obtener_usuarios(query_params):
         if campo_activo == 'no':
             query = query.filter_by(activo=False)
     
-    """Búsqueda opcional de los usuarios por rol."""
-    if 'rol_id' in query_params:
+    """Búsqueda opcional de los usuarios por rol, chequeando que no esté vacío."""
+    if 'rol_id' in query_params and query_params['rol_id']:
         query = query.filter_by(rol_id=query_params['rol_id'])
     
     """
@@ -116,4 +116,31 @@ def eliminar_usuario(user_id):
     """Eliminación del usuario en la BD."""
     if usuario:
         db.session.delete(usuario)
+        db.session.commit()
+
+
+"""Activación/bloqueo de un usuario."""
+def activar_bloquear_usuario(user_id, bloqueado):
+
+    """Obtención del usuario."""
+    usuario = Usuario.query.get(user_id)
+    
+    """Actualización del estado bloqueado del usuario."""
+    if usuario:
+        usuario.bloqueado = bloqueado
+        db.session.commit()
+
+
+"""Asignación/desasignación del rol a un usuario."""
+def gestionar_rol_usuario(user_id, rol_id, asignar):
+    
+    """Se obtiene el usuario."""
+    usuario = Usuario.query.get(user_id)
+    
+    """Actualización del rol del usuario."""
+    if usuario:
+        if asignar:
+            usuario.rol_id = rol_id
+        else:
+            usuario.rol_id = None
         db.session.commit()

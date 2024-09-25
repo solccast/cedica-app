@@ -1,5 +1,6 @@
 from datetime import datetime
 from src.core.database import db
+from src.core.users.models.rol import Rol;
 
 class Usuario(db.Model):
     __tablename__ = "usuario"
@@ -9,12 +10,13 @@ class Usuario(db.Model):
     password = db.Column(db.String(256), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
     bloqueado = db.Column(db.Boolean, default=False)
+    system_admin = db.Column(db.Boolean, default=False)
 
     """Clave foránea para acceder al rol."""
     rol_id = db.Column(db.Integer, db.ForeignKey("rol.id"), nullable=True)
 
     """Relación entre usuario y rol."""
-    roles = db.relationship("Rol", back_populates="usuarios")
+    rol = db.relationship("Rol", back_populates="usuarios")
     
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())

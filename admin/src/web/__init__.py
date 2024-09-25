@@ -1,17 +1,13 @@
-from flask import Flask
+from flask import Flask, Blueprint, render_template, request
 from src.web.config import config
 from src.web.helpers import handler
-from flask import render_template
 from src.core import database
-from src.core.users.models.usuario import Usuario
-from src.core.users.routes.crud import usuarios
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
     database.init_app(app)
 
-    app.register_blueprint(usuarios)
 
     @app.cli.command(name="reset-db")
     def reset_db():

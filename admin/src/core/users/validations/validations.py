@@ -44,3 +44,19 @@ def validar_actualizar_usuario(user_id, data):
     roles_permitidos = [1, 2, 3, 4]
     if data.get('rol_id') not in roles_permitidos:
         raise ValueError("El rol proporcionado no es válido.")
+    
+
+"""Validación de los datos ingresados para gestionar el rol de un usuario."""
+def validar_gestionar_rol_usuario(data):
+
+    """Verificación que los campos rol_id y asignar no sean vacíos."""
+    if 'rol_id' not in data or 'asignar' not in data:
+        raise ValueError("Los campos 'rol_id' y 'asignar' son obligatorios.")
+
+
+"""Validación de los datos ingresados para activar/bloquear a un usuario."""
+def validar_activar_bloquear_usuario(data):
+
+    """Verificación que el campo bloqueado esté en la petición."""
+    if 'bloqueado' not in data:
+        raise ValueError("El campo 'bloqueado' es obligatorio.")

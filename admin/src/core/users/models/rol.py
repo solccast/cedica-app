@@ -1,5 +1,6 @@
 from datetime import datetime
 from src.core.database import db
+from src.core.users.models.permiso import Permiso
 
 """Tabla intermedia entre rol y permiso."""
 rol_permiso = db.Table("rol_permiso",
@@ -14,7 +15,7 @@ class Rol(db.Model):
     nombre = db.Column(db.String(120), unique=True, nullable=False)
 
     """Relación entre usuario y rol."""
-    usuarios = db.relationship("Usuario", back_populates="roles")
+    usuarios = db.relationship("Usuario", back_populates="rol")
 
     """Relación entre rol y permiso."""
     permisos = db.relationship("Permiso", secondary=rol_permiso)
