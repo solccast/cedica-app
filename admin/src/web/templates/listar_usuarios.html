@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Usuarios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Listado de Usuarios</h1>
+
+<div class="filter-container">
+    <form method="GET" action="{{ url_for('usuarios.listar_usuarios') }}">
+        <input type="text" name="email" placeholder="Buscar por email" value="{{ request.args.get('email', '') }}">
+        <select name="activo">
+            <option value="">Estado</option>
+            <option value="si" {% if request.args.get('activo') == 'si' %}selected{% endif %}>Activo</option>
+            <option value="no" {% if request.args.get('activo') == 'no' %}selected{% endif %}>No Activo</option>
+        </select>
+        <select name="rol_id">
+            <option value="">Rol</option>
+            <option value="1" {% if request.args.get('rol_id') == '1' %}selected{% endif %}>Técnica</option>
+            <option value="2" {% if request.args.get('rol_id') == '2' %}selected{% endif %}>Ecuestre</option>
+            <option value="3" {% if request.args.get('rol_id') == '3' %}selected{% endif %}>Voluntariado</option>
+            <option value="4" {% if request.args.get('rol_id') == '4' %}selected{% endif %}>Administración</option>
+        </select>
+        <select name="sort_by">
+            <option value="">Ordenar por</option>
+            <option value="email" {% if request.args.get('sort_by') == 'email' %}selected{% endif %}>Email</option>
+            <option value="created_at" {% if request.args.get('sort_by') == 'created_at' %}selected{% endif %}>Fecha de Creación</option>
+        </select>
+        <select name="order">
+            <option value="">Orden</option>
+            <option value="asc" {% if request.args.get('order') == 'asc' %}selected{% endif %}>Ascendente</option>
+            <option value="desc" {% if request.args.get('order') == 'desc' %}selected{% endif %}>Descendente</option>
+        </select>
+        <button type="submit">Buscar</button>
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Alias</th>
+            <th>Activo</th>
+            <th>Rol</th>
+            <th>Fecha de Creación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario in usuarios %}
+        <tr>
+            <td>{{ usuario.email }}</td>
+            <td>{{ usuario.alias }}</td>
+            <td>{{ 'SI' if usuario.activo else 'NO' }}</td>
+            <td>{{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</td>
+            <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div>
+    <p>Página {{ usuarios.page }} de {{ usuarios.pages }}</p>
+    {% if usuarios.has_prev %}
+        <a href="{{ url_for('usuarios.listar_usuarios', page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
+    {% endif %}
+    {% if usuarios.has_next %}
+        <a href="{{ url_for('usuarios.listar_usuarios', page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
+    {% endif %}
+</div>
+
+</body>
+</html>
