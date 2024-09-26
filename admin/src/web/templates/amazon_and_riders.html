@@ -1,0 +1,252 @@
+{% extends "layout.html" %}
+
+{% block title %}Módulo Jinetes y amazonas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/checkout/">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
+{% endblock %}
+{% block content %}
+
+<div class="row g-5">
+
+  <div class="col-md-7 col-lg-8">
+    <h4 class="mb-3">Ingrese los datos para registrar Jinete/Amazona</h4>
+    <form class="needs-validation" novalidate="">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label for="firstName" class="form-label">Nombre/s</label>
+          <input type="text" class="form-control" id="firstName" placeholder="Ej. Julieta" value="" required="">
+          <div class="invalid-feedback">
+            Se requiere un nombre v;&aacute;lido.
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <label for="lastName" class="form-label">Apellido/s</label>
+          <input type="text" class="form-control" id="lastName" placeholder="Ej. Messi" value="" required="">
+          <div class="invalid-feedback">
+            Se requiere apellido.
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label for="country" class="form-label">Provincia de nacimiento</label>
+          <select class="form-select" id="country" required="">
+            <option value="">Seleccione..</option>
+            <option>Buenos Aires</option>
+          </select>
+          <div class="invalid-feedback">
+            Porfavor ingrese una provincia válida
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label for="state" class="form-label">Localidad de nacimiento</label>
+          <select class="form-select" id="state" required="">
+            <option value="">Seleccione...</option>
+            <option>La Plata</option>
+          </select>
+          <div class="invalid-feedback">
+            Debe proveer una localidad
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div>
+          <h4 class="mb-1">Domicilio Actual</h4>
+        </div>
+
+        <div class="col-sm-3">
+          <label for="address" class="form-label">Calle</label>
+          <input type="text" class="form-control" id="address" placeholder="Ej. Alsina" required="">
+          <div class="invalid-feedback">
+            Porfavor ingrese su calle actual.
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <label for="address" class="form-label">Número</label>
+          <input type="text" class="form-control" id="address" placeholder="Ej.2348" required="">
+          <div class="invalid-feedback">
+            Porfavor ingrese el número de domicilio.
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <label for="address" class="form-label">N° depto.<span
+              class="text-body-secondary">(Opcional)</span></label></label>
+          <input type="text" class="form-control" id="address" placeholder="Ej. 4F" required="">
+
+        </div>
+        <div class="col-md-3">
+          <label for="zip" class="form-label">Código Postal</label>
+          <input type="text" class="form-control" id="zip" placeholder="" required="">
+          <div class="invalid-feedback">
+            Se requiere código postal.
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label for="country" class="form-label">Provincia de nacimiento</label>
+          <select class="form-select" id="country" required="">
+            <option value="">Ej. La Pampa</option>
+            <option>Buenos Aires</option>
+          </select>
+          <div class="invalid-feedback">
+            Porfavor ingrese una provincia válida
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label for="state" class="form-label">Localidad de nacimiento</label>
+          <select class="form-select" id="state" required="">
+            <option value="">Ej. Berazategui</option>
+            <option>Los Hornos</option>
+          </select>
+          <div class="invalid-feedback">
+            Debe proveer una localidad
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <div>
+          <h4 class="mb-1">Contacto</h4>
+        </div>
+
+
+        <div class="col-sm-6">
+          <label for="firstName" class="form-label">Tel&eacute;fono personal:</label>
+          <input type="text" class="form-control" id="firstName" placeholder="" value="" required="">
+          <div class="invalid-feedback">
+            Se requiere un tel&eacute;fono v;&aacute;lido.
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label for="firstName" class="form-label">Tel. de emergencia<span
+              class="text-body-secondary">(Opcional)</span>:</label>
+          <input type="text" class="form-control" id="firstName" placeholder="" value="" required="">
+          <div class="invalid-feedback">
+            Se requiere un tel&eacute;fono v;&aacute;lido.
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <div>
+          <h4 class="mb-1">Información personal</h4>
+        </div>
+        <script>
+          function toggleTextField() {
+            const textField = document.getElementById("observations");
+            const radioYes = document.getElementById("radio_yes");
+
+            // Habilita el campo de texto si "Sí" está seleccionado
+            textField.disabled = !radioYes.checked;
+          }
+
+          function toggleSelectField() {
+            const selectField = document.getElementById("selectField-diagnostic");
+            const selectFieldType = document.getElementById("selectField-disc-type");
+            const radioYes = document.getElementById("radioYes");
+
+            // Habilita el select si "Sí" está seleccionado
+            selectField.disabled = !radioYes.checked;
+            selectFieldType.disabled = !radioYes.checked;
+          }
+          function enableOtherTextField() {
+            const selectFieldElement = document.getElementById("selectField-diagnostic");
+            const textField = document.getElementById("description_diagnostic");
+
+            // Habilita el campo de texto si la opción seleccionada es "Otro"
+            textField.disabled = selectFieldElement.value !== "Otro";
+          }
+
+        </script>
+        <label for="state" class="form-label">¿Posee beca actualmente?</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radio_yes" name="textOption" value="yes"
+            onclick="toggleTextField()">
+          <label class="form-check-label" for="flexRadioDefault1">Si</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radioNo" name="textOption" value="no"
+            onclick="toggleTextField()">
+          <label class="form-check-label" for="flexRadioDefault2">No</label>
+        </div>
+
+        <div class="col-sm-6">
+          <label for="observations" class="form-label">Observaciones:</label>
+          <input type="text" class="form-control" id="observations" disabled>
+        </div>
+
+        <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radioYes" for="radioYes" name="selectOption" value="yes"
+            onclick="toggleSelectField()">
+          <label class="form-check-label" for="flexRadioDefault1">Si</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radioNo" name="selectOption" value="no"
+            onclick="toggleSelectField()">
+          <label class="form-check-label" for="flexRadioDefault2">No</label>
+        </div>
+        <div class="col-sm-6">
+          <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
+          <select class="form-select" id="selectField-diagnostic" onchange="enableOtherTextField()" disabled>
+            <option value="">-</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="description_diagnostic">Especifica si seleccionaste "Otro":</label>
+          <input type="text" id="description_diagnostic" disabled>
+        </div>
+
+        <div class="col-sm-6">
+          <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
+          <select class="form-select" id="selectField-disc-type" disabled>
+            <option value="Mental">Mental</option>
+            <option value="Motora">Motora</option>
+            <option value="Sensorial">Sensorial</option>
+            <option value="Viseral">Viseral</option>
+          </select>
+        </div>
+
+
+
+
+
+        <hr class="my-4">
+
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="same-address">
+          <label class="form-check-label" for="same-address">Shipping address is the same as my billing address</label>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="save-info">
+          <label class="form-check-label" for="save-info">Save this information for next time</label>
+        </div>
+
+        <hr class="my-4">
+
+        <h4 class="mb-3">Payment</h4>
+
+        <div class="my-3">
+          <div class="form-check">
+            <input id="credit" name="paymentMethod" type="radio" class="form-check-input" checked="" required="">
+            <label class="form-check-label" for="credit">Credit card</label>
+          </div>
+          <div class="form-check">
+            <input id="debit" name="paymentMethod" type="radio" class="form-check-input" required="">
+            <label class="form-check-label" for="debit">Debit card</label>
+          </div>
+          <div class="form-check">
+            <input id="paypal" name="paymentMethod" type="radio" class="form-check-input" required="">
+            <label class="form-check-label" for="paypal">PayPal</label>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <button class="w-100 btn btn-primary btn-lg" type="submit">Continue to checkout</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

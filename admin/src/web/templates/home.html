@@ -1,12 +1,15 @@
 {% extends "layout.html" %}
 
-{% block title %}Home{% endblock %}
+{% block title %}Cedica Principal{% endblock %}
 
 {% block head %}
-    {{ super() }}
+{{ super() }}
 {% endblock %}
 
 {% block content %}
-    <h1 class="inicio">Inicio</h1>
-    <p class="parrafo">Página de inicio de la aplicación</p>
-{% endblock %}
+<div class="container">
+    <div class="home-container">
+        <h1 class="inicio">Bienvenido</h1>
+        <p class="parrafo">Plataforma para gestión y acercamiento a tratamientos de equinoterapia</p>
+    </div>
+    {% endblock %}

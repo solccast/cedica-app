@@ -16,9 +16,15 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.route("/")
     def home():
-        return render_template("home.html")
+        return render_template("home.html", show_navbar=True)
+
+
+    @app.route("/modulo_amazonas")
+    def amazonas_y_jinetes():
+        return render_template("amazonas_y_jinetes.html", show_navbar=True)
 
     # Error handler
+    
     app.register_error_handler(404, handler.not_found_error)
     
     return app
