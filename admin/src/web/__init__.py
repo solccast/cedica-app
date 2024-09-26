@@ -21,7 +21,7 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.route("/modulo_amazonas")
     def amazonas_y_jinetes():
-        return render_template("amazonas_y_jinetes.html", show_navbar=True)
+        return render_template("amazon_and_riders.html", show_navbar=True)
 
     # Error handler
     

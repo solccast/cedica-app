@@ -132,6 +132,18 @@
           <h4 class="mb-1">Información personal</h4>
         </div>
         <script>
+          const radioOption1 = document.getElementById('radio_yes_asignation');
+          const div1 = document.getElementById('div1');
+          const div2 = document.getElementById('div2');
+
+          // Agregamos eventos para detectar el cambio
+          radioOption1.addEventListener('change', function() {
+            if (this.checked) {
+              div1.style.display = 'block';
+            }
+          });
+
+
           function toggleTextField() {
             const textField = document.getElementById("observations");
             const radioYes = document.getElementById("radio_yes");
@@ -208,8 +220,32 @@
           </select>
         </div>
 
+        <label for="state" class="form-label">¿Posee alguna Asignación Familiar?</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption" value="yes"
+            onclick="toggleTextField()">
+          <label class="form-check-label" for="flexRadioDefault1">Si</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption" value="no"
+            onclick="toggleTextField()">
+          <label class="form-check-label" for="flexRadioDefault2">No</label>
+        </div>
+        <div class="div1" style="display: none;">
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+          <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2">
+          <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con Discapacidad</label>
+        </div>
 
-
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2">
+          <label class="form-check-label" for="inlineCheckbox2">Asignación por ayuda escolar anual.</label>
+        </div>
+      </div>
 
 
         <hr class="my-4">
