@@ -6,12 +6,14 @@
 {{ super() }}
 <link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/checkout/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
+<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
+
 {% endblock %}
 {% block content %}
-
+<hr>
 <div class="row g-5">
 
-  <div class="col-md-7 col-lg-8">
+  <div class="col-md-7 col-lg-8 my-8">
     <h4 class="mb-3">Ingrese los datos para registrar Jinete/Amazona</h4>
     <form class="needs-validation" novalidate="">
       <div class="row g-3">
@@ -131,45 +133,6 @@
         <div>
           <h4 class="mb-1">Información personal</h4>
         </div>
-        <script>
-          const radioOption1 = document.getElementById('radio_yes_asignation');
-          const div1 = document.getElementById('div1');
-          const div2 = document.getElementById('div2');
-
-          // Agregamos eventos para detectar el cambio
-          radioOption1.addEventListener('change', function() {
-            if (this.checked) {
-              div1.style.display = 'block';
-            }
-          });
-
-
-          function toggleTextField() {
-            const textField = document.getElementById("observations");
-            const radioYes = document.getElementById("radio_yes");
-
-            // Habilita el campo de texto si "Sí" está seleccionado
-            textField.disabled = !radioYes.checked;
-          }
-
-          function toggleSelectField() {
-            const selectField = document.getElementById("selectField-diagnostic");
-            const selectFieldType = document.getElementById("selectField-disc-type");
-            const radioYes = document.getElementById("radioYes");
-
-            // Habilita el select si "Sí" está seleccionado
-            selectField.disabled = !radioYes.checked;
-            selectFieldType.disabled = !radioYes.checked;
-          }
-          function enableOtherTextField() {
-            const selectFieldElement = document.getElementById("selectField-diagnostic");
-            const textField = document.getElementById("description_diagnostic");
-
-            // Habilita el campo de texto si la opción seleccionada es "Otro"
-            textField.disabled = selectFieldElement.value !== "Otro";
-          }
-
-        </script>
         <label for="state" class="form-label">¿Posee beca actualmente?</label>
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" id="radio_yes" name="textOption" value="yes"
@@ -182,11 +145,14 @@
           <label class="form-check-label" for="flexRadioDefault2">No</label>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-3">
           <label for="observations" class="form-label">Observaciones:</label>
           <input type="text" class="form-control" id="observations" disabled>
         </div>
-
+        <div class="col-sm-3">
+          <label for="percentage-beca" class="form-label">Ingrese % de Beca:</label>
+          <input type="number" class="form-control" id="beca-percentage" disabled>
+        </div>
         <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" id="radioYes" for="radioYes" name="selectOption" value="yes"
@@ -210,7 +176,7 @@
           <input type="text" id="description_diagnostic" disabled>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-3">
           <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
           <select class="form-select" id="selectField-disc-type" disabled>
             <option value="Mental">Mental</option>
@@ -223,62 +189,55 @@
         <label for="state" class="form-label">¿Posee alguna Asignación Familiar?</label>
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption" value="yes"
-            onclick="toggleTextField()">
+            onclick="toggleCheckboxes()">
+          <label class="form-check-label" for="radio_yes_asignation">Sí</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radio_no_asignation" name="textOption" value="no"
+            onclick="toggleCheckboxes()">
+          <label class="form-check-label" for="radio_no_asignation">No</label>
+        </div>
+
+        <!-- Checkboxes que serán habilitados o deshabilitados -->
+        <div class="col-sm-6" id="div1">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1" disabled>
+            <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2" disabled>
+            <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con Discapacidad</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox3" value="option3" disabled>
+            <label class="form-check-label" for="inlineCheckbox3">Asignación por ayuda escolar anual.</label>
+          </div>
+        </div>
+
+        <label for="state" class="form-label">¿Es beneficiario de alguna pensión?</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" id="radioPensionYes" for="radioPension" name="selectOption"
+            value="yes" onclick="toggleRadiosForPension()">
           <label class="form-check-label" for="flexRadioDefault1">Si</label>
         </div>
         <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption" value="no"
-            onclick="toggleTextField()">
+          <input class="form-check-input" type="radio" id="radioPensionNo" name="selectOption" value="no"
+            onclick="toggleRadiosForPension()">
           <label class="form-check-label" for="flexRadioDefault2">No</label>
         </div>
-        <div class="div1" style="display: none;">
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-          <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
+        <div class="col-sm-3">
+          <label for="selectFieldPension" class="form-label">¿Cuál?:</label>
+          <select class="form-select" id="selectFieldPension" disabled>
+            <option value=""></option>
+            <option value="Provincial">Provincial</option>
+            <option value="Nacional">Nacional</option>
+          </select>
         </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2">
-          <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con Discapacidad</label>
-        </div>
-
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2">
-          <label class="form-check-label" for="inlineCheckbox2">Asignación por ayuda escolar anual.</label>
-        </div>
-      </div>
-
-
         <hr class="my-4">
 
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="same-address">
-          <label class="form-check-label" for="same-address">Shipping address is the same as my billing address</label>
+        <div>
+          <h4 class="mb-1">Información personal</h4>
         </div>
-
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="save-info">
-          <label class="form-check-label" for="save-info">Save this information for next time</label>
-        </div>
-
-        <hr class="my-4">
-
-        <h4 class="mb-3">Payment</h4>
-
-        <div class="my-3">
-          <div class="form-check">
-            <input id="credit" name="paymentMethod" type="radio" class="form-check-input" checked="" required="">
-            <label class="form-check-label" for="credit">Credit card</label>
-          </div>
-          <div class="form-check">
-            <input id="debit" name="paymentMethod" type="radio" class="form-check-input" required="">
-            <label class="form-check-label" for="debit">Debit card</label>
-          </div>
-          <div class="form-check">
-            <input id="paypal" name="paymentMethod" type="radio" class="form-check-input" required="">
-            <label class="form-check-label" for="paypal">PayPal</label>
-          </div>
-        </div>
-
         <hr class="my-4">
 
         <button class="w-100 btn btn-primary btn-lg" type="submit">Continue to checkout</button>
