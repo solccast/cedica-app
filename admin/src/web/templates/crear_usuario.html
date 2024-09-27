@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Usuario</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='crear_usuario.css') }}">
+</head>
+<body>
+    <h1>Crear Nuevo Usuario</h1>
+    <form method="POST" action="{{ url_for('usuarios.crear_usuario') }}">
+        <input type="text" name="email" placeholder="Email" required>
+        <input type="text" name="alias" placeholder="Alias" required>
+        <input type="password" name="password" placeholder="Contraseña" required>
+        
+        <label for="activo">Activo:</label>
+        <select name="activo" required>
+            <option value="true">Sí</option>
+            <option value="false">No</option>
+        </select>
+
+        <label for="bloqueado">Bloqueado:</label>
+        <select name="bloqueado" required>
+            <option value="false">No</option>
+            <option value="true">Sí</option>
+        </select>
+
+        <label for="system_admin">System Admin:</label>
+        <select name="system_admin" required>
+            <option value="false">No</option>
+            <option value="true">Sí</option>
+        </select>
+
+        <select name="rol_id" required>
+            <option value="">Seleccionar Rol</option>
+            <option value="1">Técnica</option>
+            <option value="2">Ecuestre</option>
+            <option value="3">Voluntariado</option>
+            <option value="4">Administración</option>
+        </select>
+        
+        <button type="submit">Crear Usuario</button>
+    </form>
+    <a href="{{ url_for('usuarios.listar_usuarios') }}">Volver al listado de usuarios</a>
+</body>
+</html>

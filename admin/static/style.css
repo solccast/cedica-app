@@ -55,3 +55,20 @@ tr:hover {
 .filter-container button:hover {
     background-color: #0056b3;
 }
+
+/* styles.css */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    margin: 10px 0;
+    color: white;
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
