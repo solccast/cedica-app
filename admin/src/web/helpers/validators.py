@@ -1,0 +1,1 @@
+#Acá agrego diferentes funciones para validar la existencia del user y la expiración de la cookie
