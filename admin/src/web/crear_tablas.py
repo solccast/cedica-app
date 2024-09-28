@@ -35,7 +35,7 @@ def cargar_datos_iniciales():
     db.session.add(permiso_user_update)
     db.session.add(permiso_user_show)
 
-    # Crear usuarios
+    # Crear un administrador
     admin = Usuario(
         email="admin@example.com",
         alias="Admin",
@@ -45,8 +45,10 @@ def cargar_datos_iniciales():
         system_admin=True,
         rol=rol_administracion
     )
+    db.session.add(admin)
 
-    usuario1 = Usuario(
+    # Crear un usuario para el rol técnica
+    usuario_tecnica = Usuario(
         email="tecnica@example.com",
         alias="Técnica",
         password="tecnica_password",
@@ -55,21 +57,20 @@ def cargar_datos_iniciales():
         system_admin=False,
         rol=rol_tecnica
     )
+    db.session.add(usuario_tecnica)
 
-    usuario2 = Usuario(
-        email="ecuestre@example.com",
-        alias="Ecuestre",
-        password="ecuestre_password",
-        activo=True,
-        bloqueado=False,
-        system_admin=False,
-        rol=rol_ecuestre
-    )
-
-    # Agregar usuarios a la sesión
-    db.session.add(admin)
-    db.session.add(usuario1)
-    db.session.add(usuario2)
+    # Crear 100 usuarios dinámicamente con el rol de "Ecuestre"
+    for i in range(1, 101):
+        usuario_ecuestre = Usuario(
+            email=f"ecuestre{i}@example.com",
+            alias=f"Ecuestre{i}",
+            password=f"ecuestre_password{i}",
+            activo=True,
+            bloqueado=False,
+            system_admin=False,
+            rol=rol_ecuestre
+        )
+        db.session.add(usuario_ecuestre)
 
     # Confirmar los cambios en la base de datos
     db.session.commit()
