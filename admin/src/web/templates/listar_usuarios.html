@@ -43,9 +43,12 @@
     <div class="col-md-1">
         <button type="submit" class="btn btn-primary">Buscar</button>
     </div>
+    <!-- Verifica si el usuario tiene permiso para crear un usuario. -->
+    {% if 'user_new' in permisos %}
     <div class="col-md-1">
         <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario') }}">Crear</a>
     </div>
+    {% endif %}
 </form>
 
 <!-- Tabla con los usuarios, junto a los botones con el resto de operaciones. -->
@@ -68,14 +71,17 @@
             <td>{{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</td>
             <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
             <td>
-                <!-- Botón para eliminar usuario. -->
+                <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
+                {% if 'user_delete' in permisos %}
                 <form action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                 </form>
+                {% endif %}
 
-                <!-- Botón para bloquear y desbloquear usuario. -->
+                <!-- Verifica si el usuario es system_admin para poder bloquear. -->
+                {% if system_admin %}
                 <form action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
@@ -83,12 +89,16 @@
                         {{ 'Desbloquear' if usuario.bloqueado else 'Bloquear' }}
                     </button>
                 </form>
+                {% endif %}
 
-                <!-- Botón para actualizar usuario -->
+                <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
+                {% if 'user_update' in permisos %}
                 <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id) }}"
                     class="btn btn-info btn-sm">Actualizar Usuario</a>
+                {% endif %}
 
-                <!-- Botón para abrir el modal de manejo de roles. -->
+                <!-- Verifica si el usuario es system_admin para poder asignar roles. -->
+                {% if system_admin %}
                 <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#rolesModal{{ usuario.id }}">
                     Manejo de Roles
@@ -129,6 +139,7 @@
                         </div>
                     </div>
                 </div>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}

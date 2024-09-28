@@ -25,7 +25,7 @@ def listar_usuarios():
     usuarios_paginados = services.obtener_usuarios(query_params)
 
     """Renderización de la plantilla."""
-    return render_template('listar_usuarios.html', usuarios=usuarios_paginados, roles=roles)
+    return render_template('listar_usuarios.html', usuarios=usuarios_paginados, roles=roles, permisos=[], system_admin=True)
 
 
 """
