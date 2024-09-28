@@ -61,7 +61,7 @@ def crear_usuario():
             return redirect(url_for('usuarios.listar_usuarios'))
         except Exception as error:
             """Mensaje de error."""
-            flash(f'Ocurrió un error al crear el usuario: {error}', 'error')
+            flash(f'{error}', 'danger')
 
             """En caso de haber un error se redirecciona al formulario de creación de usuarios."""
             return redirect(url_for('usuarios.crear_usuario'))
@@ -81,7 +81,7 @@ def eliminar_usuario(user_id):
         services.eliminar_usuario(user_id)
     except Exception as error:
         """Mensaje de error."""
-        flash(f'Ocurrió un error al eliminar un usuario: {error}', 'error')
+        flash(f'{error}', 'danger')
         
     """Redirección al listado de usuarios."""
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -101,7 +101,7 @@ def bloquear_desbloquear_usuario(user_id):
         services.activar_bloquear_usuario(user_id, bloqueado)
     except Exception as error:
         """Mensaje de error."""
-        flash(f'Ocurrió un error al actualizar el estado del usuario: {error}', 'error')
+        flash(f'{error}', 'danger')
     
     """Redirección al listado de usuarios."""
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -124,7 +124,7 @@ def asignar_desasignar_rol(user_id):
         services.gestionar_rol_usuario(user_id, rol_id if asignar else None, asignar)
     except Exception as error:
         """Mensaje de error."""
-        flash(f'Ocurrió un error al gestionar el rol: {error}', 'error')
+        flash(f'{error}', 'danger')
 
     """Redirección al listado de usuarios."""
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -170,7 +170,7 @@ def actualizar_usuario(user_id):
             return redirect(url_for('usuarios.listar_usuarios'))
         except Exception as error:
             """Mensaje de error."""
-            flash(f'Ocurrió un error al actualizar el usuario: {error}', 'error')
+            flash(f'{error}', 'danger')
 
             """Redirección al formulario en caso de error."""
             return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id))
