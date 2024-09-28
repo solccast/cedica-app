@@ -1,13 +1,14 @@
 from src.core.database import db
 from src.core.users.models.usuario import Usuario
-from werkzeug.security import generate_password_hash
+from src.core.bcrypt import bcrypt
 from sqlalchemy import asc, desc
 
 """Creación de un usuario."""
 def crear_usuario(data):
 
     """Hashing de la contraseña."""
-    password_hash = generate_password_hash(data['password'])
+    password_hash = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
+
 
     """Creación del usuario."""
     usuario = Usuario(
@@ -95,7 +96,7 @@ def actualizar_usuario(user_id, data):
         if 'alias' in data:
             usuario.alias = data['alias']
         if 'password' in data:
-            usuario.password = generate_password_hash(data['password'])
+            usuario.password = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
         if 'activo' in data:
             usuario.activo = data['activo']
         if 'rol_id' in data:

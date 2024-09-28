@@ -1,8 +1,10 @@
-from flask import Blueprint, request, render_template, flash, redirect, url_for
+from flask import Blueprint, request, render_template, flash, redirect, url_for, session
 from src.core.users.services import services
 from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
 from src.core.users.models.usuario import Usuario
+from src.core.auth import find_user_by_email
+from src.core.users.decorators.decorators import tiene_permiso
 
 """Definición del blueprint."""
 usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -21,11 +23,21 @@ Recibe los parámetros opcionales:
 def listar_usuarios():
     query_params = request.args
 
+    usuarios = services.obtener_usuarios(query_params)
     roles = Rol.query.all()
-    usuarios_paginados = services.obtener_usuarios(query_params)
+    email = session.get('user')
+    usuario_actual = find_user_by_email(email) if email else None
+
+    """Obtención del campo 'system_admin' del usuario actual."""
+    system_admin = usuario_actual.system_admin if usuario_actual else False
+
+    """Obtención de permisos del usuario actual."""
+    permisos = []
+    if usuario_actual:
+        permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
 
     """Renderización de la plantilla."""
-    return render_template('listar_usuarios.html', usuarios=usuarios_paginados, roles=roles, permisos=[], system_admin=True)
+    return render_template('listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin)
 
 
 """

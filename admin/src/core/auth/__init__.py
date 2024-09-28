@@ -1,9 +1,9 @@
 from src.core.database import db
-from src.core.auth.user import User
+from src.core.users.models.usuario import Usuario
 from src.core.bcrypt import bcrypt
 
 def list_users():
-    users = User.query.all()
+    users = Usuario.query.all()
     
     return users 
 
@@ -16,13 +16,13 @@ def create_user(**kwargs):
     hash = bcrypt.generate_password_hash(kwargs["password"].encode("utf-8"))
     kwargs["password"] = hash.decode("utf-8")
 
-    user = User(**kwargs)
+    user = Usuario(**kwargs)
     db.session.add(user)
     db.session.commit()
     return user
 
 def find_user_by_email(email):
-    user = User.query.filter_by(email=email).first()
+    user = Usuario.query.filter_by(email=email).first()
 
     return user
 

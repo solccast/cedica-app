@@ -3,6 +3,7 @@ from src.core.database import db
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
 from src.core.users.models.permiso import Permiso
+from src.core.bcrypt import bcrypt
 
 def cargar_datos_iniciales():
     # Asegúrate de que la base de datos esté limpia antes de cargar datos
@@ -35,39 +36,42 @@ def cargar_datos_iniciales():
     db.session.add(permiso_user_update)
     db.session.add(permiso_user_show)
 
-    # Crear un administrador
-    admin = Usuario(
-        email="admin@example.com",
-        alias="Admin",
-        password="admin_password",
-        activo=True,
-        bloqueado=False,
-        system_admin=True,
-        rol=rol_administracion
-    )
-    db.session.add(admin)
+    # Asignar permisos específicos a cada rol
+    rol_tecnica.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_update,
+        permiso_user_show,
+    ])
 
-    # Crear un usuario para el rol técnica
-    usuario_tecnica = Usuario(
-        email="tecnica@example.com",
-        alias="Técnica",
-        password="tecnica_password",
-        activo=True,
-        bloqueado=False,
-        system_admin=False,
-        rol=rol_tecnica
-    )
-    db.session.add(usuario_tecnica)
+    rol_ecuestre.permisos.extend([
+        permiso_user_destroy,
+        permiso_user_show,
+    ])
+
+    rol_voluntariado.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_show,
+    ])
+
+    rol_administracion.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_update,
+        permiso_user_destroy,
+        permiso_user_show,
+    ])
 
     # Crear 100 usuarios dinámicamente con el rol de "Ecuestre"
-    for i in range(1, 101):
+    for i in range(1, 10):
         usuario_ecuestre = Usuario(
-            email=f"ecuestre{i}@example.com",
+            email=f"{i}@example.com",
             alias=f"Ecuestre{i}",
-            password=f"ecuestre_password{i}",
+            password=bcrypt.generate_password_hash(f"contraseña{i}").decode('utf-8'),
             activo=True,
             bloqueado=False,
-            system_admin=False,
+            system_admin=True,
             rol=rol_ecuestre
         )
         db.session.add(usuario_ecuestre)
