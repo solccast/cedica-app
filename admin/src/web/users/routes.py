@@ -4,7 +4,7 @@ from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
 from src.core.users.models.usuario import Usuario
 from src.core.auth import find_user_by_email
-from src.core.users.decorators.decorators import tiene_permiso
+from src.core.users.decorators.decorators import tiene_permiso, requiere_system_admin
 
 """Definición del blueprint."""
 usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -20,6 +20,7 @@ Recibe los parámetros opcionales:
 6. page: integer.
 """
 @usuarios.route('/', methods=['GET'])
+@tiene_permiso('user_index')
 def listar_usuarios():
     query_params = request.args
 
@@ -28,16 +29,13 @@ def listar_usuarios():
     email = session.get('user')
     usuario_actual = find_user_by_email(email) if email else None
 
-    """Obtención del campo 'system_admin' del usuario actual."""
-    system_admin = usuario_actual.system_admin if usuario_actual else False
-
     """Obtención de permisos del usuario actual."""
     permisos = []
     if usuario_actual:
         permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
 
     """Renderización de la plantilla."""
-    return render_template('listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin)
+    return render_template('listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)
 
 
 """
@@ -50,6 +48,7 @@ Recibe los campos:
 5. rol_id: 1/2/3/4.
 """
 @usuarios.route('/crear', methods=['GET', 'POST'])
+@tiene_permiso('user_new')
 def crear_usuario():
     if request.method == 'POST':
         data = {
@@ -88,6 +87,7 @@ Recibe los parámetros:
 1. user_id: integer.
 """
 @usuarios.route('/eliminar/<int:user_id>', methods=['POST'])
+@tiene_permiso('user_destroy')
 def eliminar_usuario(user_id):
     try:
         services.eliminar_usuario(user_id)
@@ -105,6 +105,7 @@ Recibe los campos:
 1. bloqueado: boolean.
 """
 @usuarios.route('/bloquear_desbloquear/<int:user_id>', methods=['POST'])
+@requiere_system_admin
 def bloquear_desbloquear_usuario(user_id):
     try:
         """Conversión del campo a booleano."""
@@ -126,6 +127,7 @@ Recibe los campos:
 2. alias: string(120).
 """
 @usuarios.route('/asignar_rol/<int:user_id>', methods=['POST'])
+@requiere_system_admin
 def asignar_desasignar_rol(user_id):
     try:
         """Verificación si se le asignó un rol o no."""
@@ -154,6 +156,7 @@ Recibe los parámetros:
 1. user_id: integer.
 """
 @usuarios.route('/actualizar/<int:user_id>', methods=['GET', 'POST'])
+@tiene_permiso('user_update')
 def actualizar_usuario(user_id):
     usuario = Usuario.query.get(user_id)
 

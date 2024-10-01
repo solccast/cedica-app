@@ -1,91 +1,70 @@
-{% extends 'base.html' %}
+{% extends 'navegacion.html' %}
 
-{% block title %}Listado de usuarios{% endblock %}
-
-{% block content %}
-<!-- Barra de búsqueda, filtros y ordenamiento. -->
-<form method="GET" action="{{ url_for('usuarios.listar_usuarios') }}" class="row g-3 mb-4">
-    <div class="col-md-2">
-        <input type="text" name="email" class="form-control" placeholder="Buscar por email"
-            value="{{ request.args.get('email', '') }}">
-    </div>
-    <div class="col-md-2">
-        <select name="activo" class="form-select">
-            <option value="">Estado</option>
-            <option value="si" {% if request.args.get('activo')=='si' %}selected{% endif %}>Activo</option>
-            <option value="no" {% if request.args.get('activo')=='no' %}selected{% endif %}>No Activo</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="rol_id" class="form-select">
-            <option value="">Rol</option>
-            <option value="1" {% if request.args.get('rol_id')=='1' %}selected{% endif %}>Técnica</option>
-            <option value="2" {% if request.args.get('rol_id')=='2' %}selected{% endif %}>Ecuestre</option>
-            <option value="3" {% if request.args.get('rol_id')=='3' %}selected{% endif %}>Voluntariado</option>
-            <option value="4" {% if request.args.get('rol_id')=='4' %}selected{% endif %}>Administración</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="sort_by" class="form-select">
-            <option value="">Ordenar por</option>
-            <option value="email" {% if request.args.get('sort_by')=='email' %}selected{% endif %}>Email</option>
-            <option value="created_at" {% if request.args.get('sort_by')=='created_at' %}selected{% endif %}>Fecha de
-                Creación</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="order" class="form-select">
-            <option value="">Orden</option>
-            <option value="asc" {% if request.args.get('order')=='asc' %}selected{% endif %}>Ascendente</option>
-            <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
-        </select>
-    </div>
-    <div class="col-md-1">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </div>
-    <!-- Verifica si el usuario tiene permiso para crear un usuario. -->
-    {% if 'user_new' in permisos %}
-    <div class="col-md-1">
-        <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario') }}">Crear</a>
-    </div>
-    {% endif %}
-</form>
-
+{% block listado %}
 <!-- Tabla con los usuarios, junto a los botones con el resto de operaciones. -->
+{% if 'user_index' in permisos %}
 <table class="table table-striped">
     <thead>
         <tr>
             <th>Email</th>
-            <th>Alias</th>
-            <th>Activo</th>
-            <th>Rol</th>
-            <th>Fecha de Creación</th>
+            <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
         {% for usuario in usuarios %}
+        {% if usuario.id != usuario_actual.id %}
         <tr>
             <td>{{ usuario.email }}</td>
-            <td>{{ usuario.alias }}</td>
-            <td>{{ 'SI' if usuario.activo else 'NO' }}</td>
-            <td>{{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</td>
-            <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
             <td>
+                <!-- Verifica si el usuario tiene permiso para ver detalles. -->
+                {% if 'user_show' in permisos %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#detallesModal{{ usuario.id }}">
+                    Ver Detalles
+                </button>
+
+                <!-- Modal para el manejo de información del usuario. -->
+                <div class="modal fade" id="detallesModal{{ usuario.id }}" tabindex="-1"
+                    aria-labelledby="detallesModalLabel{{ usuario.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="detallesModalLabel{{ usuario.id }}">Detalles de {{
+                                    usuario.alias }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Email:</strong> {{ usuario.email }}</p>
+                                <p><strong>Alias:</strong> {{ usuario.alias }}</p>
+                                <p><strong>Activo:</strong> {{ 'SI' if usuario.activo else 'NO' }}</p>
+                                <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
+                                <p><strong>Fecha de Creación:</strong> {{
+                                    usuario.created_at.strftime('%Y-%m-%d%H:%M:%S') }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
                 <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
                 {% if 'user_destroy' in permisos %}
                 <form action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
                 </form>
                 {% endif %}
 
                 <!-- Verifica si el usuario es system_admin para poder bloquear. -->
-                {% if system_admin %}
+                {% if usuario_actual.system_admin %}
                 <form action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
-                    <button type="submit" class="btn btn-warning btn-sm">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">
                         {{ 'Desbloquear' if usuario.bloqueado else 'Bloquear' }}
                     </button>
                 </form>
@@ -94,12 +73,12 @@
                 <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
                 {% if 'user_update' in permisos %}
                 <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id) }}"
-                    class="btn btn-info btn-sm">Actualizar Usuario</a>
+                    class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
                 {% endif %}
 
                 <!-- Verifica si el usuario es system_admin para poder asignar roles. -->
-                {% if system_admin %}
-                <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                {% if usuario_actual.system_admin %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#rolesModal{{ usuario.id }}">
                     Manejo de Roles
                 </button>
@@ -142,9 +121,15 @@
                 {% endif %}
             </td>
         </tr>
+        {% endif %}
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+    <div class="alert alert-danger" role="alert">
+        No tienes permisos para ver la lista de usuarios.
+    </div>
+{% endif %}
 
 <!-- Paginación de los usuarios. -->
 <nav aria-label="Page navigation">

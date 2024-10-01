@@ -1,25 +1,51 @@
 from functools import wraps
 from flask import request, redirect, url_for, flash, session
 from src.core.users.models.usuario import Usuario
-from src.core.auth import find_user_by_email
+from src.web.controllers.auth import bp_auth
 
+"""Decorador para verificar si el usuario cumple con los permisos."""
 def tiene_permiso(permiso):
     def decorador(f):
         @wraps(f)
         def funcion_decorada(*args, **kwargs):
+            """Busco al usuario a partir de su sesión."""
             email = session.get('user')
-            usuario = find_user_by_email(email) if email else None  # Busca el usuario por email
+            if email:
+                usuario = Usuario.query.filter_by(email=email).first()
+            else:
+                usuario = None
 
+            """Si el usuario no existe lo redirigo al login."""
             if not usuario:
-                flash("Usuario no encontrado.", "danger")
-                return redirect(url_for('login'))  # O a donde desees redirigir
+                return redirect(url_for('auth.login'))
 
-            # Obtener los permisos del rol del usuario
-            permisos_usuario = [permiso.nombre for permiso in usuario.rol.permisos]
+            """Busco los permisos del usuario."""
+            permisos = [permiso.nombre for permiso in usuario.rol.permisos]
 
-            if permiso not in permisos_usuario:
-                flash("No tienes permiso para realizar esta acción.", "danger")
-                return redirect(url_for('usuarios.index'))  # Cambia 'usuarios.index' por tu ruta deseada
+            """Verifico si tiene el permiso solicitado."""
+            if permiso not in permisos:
+                return redirect(url_for('auth.login'))
             return f(*args, **kwargs)
         return funcion_decorada
     return decorador
+
+"""Decorador para verificar si el usuario es system admin."""
+def requiere_system_admin(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        """Busco al usuario a partir de su sesión."""
+        email = session.get('user')
+        if email:
+            usuario = Usuario.query.filter_by(email=email).first()
+        else:
+            usuario = None
+
+        """Si el usuario no existe lo redirigo al login."""
+        if not usuario:
+            return redirect(url_for('auth.login'))
+        
+        """Si el usuario no es system admin lo redirigo al login."""        
+        if usuario and not usuario.system_admin:
+            return redirect(url_for('auth.login'))
+        return func(*args, **kwargs)
+    return wrapper
