@@ -1,0 +1,82 @@
+import enum
+from src.core.database import db
+
+class Profesion(enum.Enum):
+    PSICOLOGO = 'Psicologo/a'
+    PSICOMOTRICISTA = 'Psicomotricista'
+    MEDICO = 'Medico/a'
+    KINESIOLOGO = 'Kinesiologo/a'
+    TERAPISTA_OCUPACIONAL = 'Terapista Ocupacional'
+    PSICOPEDAGOGO = 'Psicopedagogo/a'
+    DOCENTE = 'Docente'
+    PROFESOR = 'Profesor/a'
+    FONOAUDIOLOGO = 'Fonoaudiologo/a'
+    VETERINARIO = 'Veterinario/a'
+    OTRO = 'Otro'
+
+    @classmethod
+    def valores(cls):
+        return [item.value for item in cls]
+
+
+class PuestoLaboral(enum.Enum):
+    ADMINISTRATIVO = "Administrativo/a"
+    TERAPEUTA = "Terapeuta"
+    CONDUCTOR = "Conductor/a"
+    AUXILIAR_DE_PISTA = "Auxiliar de Pista"
+    HERRERO = "Herrero/a"
+    VETERINARIO = "Veterinario/a"
+    ENTRENADOR_DE_CABALLOS = "Entrenador de Caballos"
+    DOMADOR = "Domador/a"
+    PROFESOR_DE_EQUITACION = "Profesor de Equitacion"
+    DOCENTE_DE_CAPACITACION = "Docente de Capacitación"
+    AUXILIAR_DE_MANTEMIENTO = "Auxiliar de Mantenimiento"
+    OTRO = "Otro"
+
+    @classmethod
+    def valores(cls):
+        return [item.value for item in cls]
+
+
+class Condicion(enum.Enum):
+    VOLUNTARIO = "Voluntario/a"
+    PERSONAL_RENTADO = "Personal Rentado"
+
+    @classmethod
+    def valores(cls):
+        return [item.value for item in cls]
+
+
+class Miembro(db.Model): 
+    __tablename__ = "miembros"
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False)
+    apellido = db.Column(db.String(120), nullable=False)
+    dni = db.Column(db.String(10), nullable=False)
+    domicilio = db.Column(db.String(255), nullable=False)
+    localidad = db.Column(db.String(120), nullable=False)
+    telefono = db.Column(db.String(50), nullable=False)
+    fecha_inicio = db.Column(db.DateTime, nullable=False)
+    fecha_cese = db.Column(db.DateTime, nullable=True)
+    nombre_contacto_emergencia = db.Column(db.String(120), nullable=True)
+    telefono_contacto_emergencia = db.Column(db.String(50), nullable=True)
+    profesion = db.Column(db.Enum(Profesion), nullable=False) 
+    puesto_laboral = db.Column(db.Enum(PuestoLaboral), nullable=False)  
+    obra_social = db.Column(db.String(120), nullable=True)
+    nro_afiliado = db.Column(db.Integer, nullable=True)
+    condicion = db.Column(db.Enum(Condicion), nullable=False)
+    activo = db.Column(db.Boolean, nullable=False)
+    eliminado = db.Column(db.Boolean, default=False)
+    usuario_id = db.relationship('User', backref='miembro', uselist=False)
+    
+    def __repr__(self):
+        return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"
+    
+    def update(self, **kwargs):
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+    def eliminar(self):
+        self.eliminado = True
+
+        
