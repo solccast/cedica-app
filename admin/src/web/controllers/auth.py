@@ -23,7 +23,7 @@ def authenticate():
     
     user = auth.check_user(params["email"], params["password"])
 
-    if not user:
+    if user is None:
         flash("Usuario o contraseña incorrecta", "error")
         print("Usuario o contraseña incorrecta")
         return redirect(url_for("auth.login"))
@@ -32,9 +32,10 @@ def authenticate():
     flash("Bienvenido, la sesión se inició correctamente", "success")    
     print("Bienvenido, la sesión se inició correctamente")    
     #return redirect(url_for("usuarios.inicio"))
-    return "genial, pudiste entrar xd"
+    return redirect(url_for("home"))
 
 
+@bp_auth.get("/salir")
 def logout():
     """
     Cierra sesión de un usuario.
@@ -46,5 +47,6 @@ def logout():
         flash("Sesión cerrada correctamente", "info")
     else:
         flash("No hay sesión activa", "error")
+        print('No había sesión activa')
 
-    return redirect(url_for("auth.login")) #redirigimos al login
+    return redirect(url_for("home")) #redirigimos al login
