@@ -1,14 +1,13 @@
-from flask import Flask
-from flask import session as session_dic
+from flask import Flask, render_template
+from flask_session import Session
 from src.web.config import config
 from src.web.helpers import handler
-from flask import render_template
-from flask_session import Session
 from src.core import database
-from src.core import seed
 from src.web.controllers.auth import bp_auth
-from src.core.bcrypt import bcrypt
 from src.web.controllers.miembros import bp_miembros
+from src.core.bcrypt import bcrypt
+from src.web.crear_tablas import cargar_datos_iniciales
+from src.web.users.routes import usuarios
 
 session = Session()
 
@@ -19,6 +18,8 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
     
+    app.register_blueprint(usuarios)
+
     #Init database
     database.init_app(app)
 
@@ -32,17 +33,9 @@ def create_app(env="development", static_folder="../../static"):
     def reset_db():
         database.reset()
 
-    @app.cli.command(name="seed-basic")
-    def init_seed():
-        seed.run()
-
-    @app.route("/")
-    def home():
-        if session_dic.get("user"): #Modulo que indica si hay una sesion activa
-            return render_template("home.html", title="Hola, ingresaste")
-        else:
-            return render_template("home.html", title="Hola, no has ingresado")
-
+    @app.cli.command(name="crear-tablas")
+    def crear_tablas():
+        cargar_datos_iniciales()
 
     # Error handler
     app.register_error_handler(404, handler.not_found_error)

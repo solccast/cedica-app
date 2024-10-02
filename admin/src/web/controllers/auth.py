@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, session
 from src.core import auth
 
-
 bp_auth = Blueprint("auth", __name__, url_prefix="/acceso")
 
 @bp_auth.get("/")
@@ -15,6 +14,7 @@ def login():
 
 @bp_auth.post("/")
 def authenticate():
+    from src.web.users.routes import usuarios
     """
     Valida los datos recibidos para confirmar el acceso al sitio o no.
 

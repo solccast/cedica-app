@@ -1,27 +1,26 @@
 from flask_sqlalchemy import SQLAlchemy 
 
-
 db = SQLAlchemy()
 
 def init_app(app):
     """
-    Inicializa la base de datos con la aplicación de flask
+    Inicia la base de datos con la aplicación de flask.
     """
-
     db.init_app(app)
     config(app)
     return app
 
+
 def config(app):
     """
-    Configuración de hooks para la base de datos
+    Configura de hooks para la base de datos.
     """
-
     @app.teardown_appcontext
     def close_session(exception=None):
         db.session.close()
     
     return app
+
 
 def reset():
     """
@@ -31,4 +30,5 @@ def reset():
     db.drop_all()
     print("Creando base nuevamente...")
     db.create_all()
-    print("Hecho")
+    db.session.commit()
+    print("Hecho.")
