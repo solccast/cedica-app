@@ -1,0 +1,40 @@
+<div class="container d-flex justify-content-center mt-4">
+    <div class="col-md-8">
+        <form method="GET" action="{{ url_for('amazonas_y_jinetes') }}">
+            <div class="row mb-3">
+                <!-- Campo de Búsqueda por Nombre -->
+                <div class="col-md-4">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Buscar...">
+                </div>
+
+                <!-- Filtro por Tipo -->
+                <div class="col-md-4">
+                    <label for="tipo" class="form-label">Tipo</label>
+                    <select class="form-select" id="tipo" name="tipo">
+                        <option selected>Seleccionar tipo</option>
+                        <option value="documental">Documental</option>
+                        <option value="entrevista">Entrevista</option>
+                        <option value="planificaciones">Planificaciones</option>
+                    </select>
+                </div>
+
+                <!-- Botón de Filtrar y Select de Orden en la misma fila -->
+                <div class="col-md-4 d-flex align-items-end justify-content-between">
+                    <!-- Botón de Filtrar -->
+                    <div>
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                    </div>
+                    <!-- Select de Ordenar -->
+                    <div>
+                        <label for="orden" class="form-label">Ordenar:</label>
+                        <select class="form-select" id="orden" name="orden">
+                            <option value="nombre-asc">Nombre A-Z ↑</option>
+                            <option value="nombre-desc">Nombre Z-A ↓</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

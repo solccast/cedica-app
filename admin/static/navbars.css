@@ -1,0 +1,16 @@
+body {
+  padding-bottom: 20px;
+  padding-top: 20px;
+
+}
+
+.navbar {
+  margin-bottom: 20px;
+}
+
+.navbar-nav .nav-link:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  /* Efecto de sombra */
+  transition: box-shadow 0.3s ease-in-out;
+  /* Suavizar la transición */
+}

@@ -1,12 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Home{% endblock %}</title>
-    {% block head %}{% endblock %}
-</head>
-<body>
-    {% block contenido %}{% endblock %}
-</body>
-</html>
+{% extends "layout.html" %}
+
+{% block title %}Cedica Principal{% endblock %}
+
+{% block head %}
+{{ super() }}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="home-container">
+        <h1 class="inicio">Bienvenido</h1>
+        <p class="parrafo">Plataforma para gestión y acercamiento a tratamientos de equinoterapia</p>
+    </div>
+    {% endblock %}

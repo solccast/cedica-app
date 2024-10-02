@@ -21,11 +21,11 @@ class ProductionConfig(Config):
 class DevelopmentConfig(Config):
     """Production configuration."""
 
-    DB_USER= os.getenv("db_user")
-    DB_HOST= os.getenv("db_host")
-    DB_PASSWORD= os.getenv("db_password")
-    DB_NAME=os.getenv("db_name")
-    DB_PORT=os.getenv("db_port")
+    DB_USER = os.getenv("db_user")
+    DB_HOST = os.getenv("db_host")
+    DB_PASSWORD = os.getenv("db_password")
+    DB_NAME = os.getenv("db_name")
+    DB_PORT = os.getenv("db_port")
     SQLALCHEMY_DATABASE_URI = (
         f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     )
