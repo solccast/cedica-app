@@ -1,0 +1,391 @@
+{% extends "layout.html" %}
+
+{% block title %}Generar amazona/jinete{% endblock %}
+
+{% block head %}
+{{ super() }}
+<link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/checkout/">
+<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
+<script> const localities = {{ localities_dict| tojson }} </script>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="col-md-8 offset-md-2">
+        <h4 class="mb-3">Ingrese los datos para registrar Jinete/Amazona</h4>
+        <form class="needs-validation" novalidate="">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="firstName" class="form-label">Nombre/s</label>
+                    <input type="text" class="form-control" id="firstName" placeholder="Ej. Julieta" required="">
+                    <div class="invalid-feedback">Se requiere un nombre v&aacute;lido.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="lastName" class="form-label">Apellido/s</label>
+                    <input type="text" class="form-control" id="lastName" placeholder="Ej. Messi" required="">
+                    <div class="invalid-feedback">Se requiere apellido.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="province1" class="form-label">Provincia de nacimiento</label>
+                    <select class="form-select" id="province1" name="province1"
+                        onchange="filterLocalities('province1', 'locality1', localities)" required="">
+                        <option value="">Selecciona una provincia</option>
+                        {% for prov in provinces %}
+                        <option value="{{ prov }}">{{ prov }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="locality1" class="form-label">Localidad de nacimiento</label>
+                    <select class="form-select" id="locality1" name="locality1" required="">
+                        <option value="">Selecciona una localidad</option>
+                    </select>
+                    <div class="invalid-feedback">Debe proveer una localidad</div>
+                </div>
+                <hr class="my-4">
+                <h4>Contacto y Domicilio</h4>
+                <div class="col-sm-6">
+                    <label for="personalPhone" class="form-label">Tel&eacute;fono personal:</label>
+                    <input type="text" class="form-control" id="personalPhone" placeholder="" value="" required="">
+                    <div class="invalid-feedback">
+                        Se requiere un tel&eacute;fono v&aacute;lido.
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <label for="erPhone" class="form-label">Tel. de emergencia<span
+                            class="text-body-secondary">(Opcional)</span>:</label>
+                    <input type="text" class="form-control" id="erPhone" placeholder="" value="" required="">
+                    <div class="invalid-feedback">
+                        Se requiere un tel&eacute;fono v&aacute;lido.
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="address-street" class="form-label">Calle</label>
+                    <input type="text" class="form-control" id="address-street" placeholder="Ej. Alsina" required="">
+                    <div class="invalid-feedback">Por favor ingrese su calle actual.</div>
+                </div>
+                <div class="col-md-3">
+                    <label for="zip" class="form-label">Código Postal</label>
+                    <input type="text" class="form-control" id="zip" placeholder="" required="">
+                    <div class="invalid-feedback">
+                        Se requiere código postal.
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="address-number" class="form-label">Número</label>
+                    <input type="text" class="form-control" id="address-number" placeholder="Ej. 2348" required="">
+                    <div class="invalid-feedback">Por favor ingrese el número de domicilio.</div>
+                </div>
+                <div class="col-md-3">
+                    <label for="address-flat" class="form-label">N° depto.<span
+                            class="text-body-secondary">(Opcional)</span></label>
+                    <input type="text" class="form-control" id="address-flat" placeholder="Ej. 4F">
+                </div>
+                <div class="col-md-6">
+                    <label for="province2" class="form-label">Provincia actual</label>
+                    <select class="form-select" id="province2" name="province2"
+                        onchange="filterLocalities('province2', 'locality2', localities)" required="">
+                        <option value="">Selecciona una provincia</option>
+                        {% for prov in provinces %}
+                        <option value="{{ prov }}">{{ prov }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="locality2" class="form-label">Localidad actual</label>
+                    <select class="form-select" id="locality2" name="locality2" required="">
+                        <option value="">Selecciona una localidad</option>
+                    </select>
+                    <div class="invalid-feedback">Debe proveer una localidad</div>
+                </div>
+
+                <hr class="my-4">
+                <div>
+                    <h4>Información personal</h4>
+                </div>
+                <div class="col-sm-6 my-4 mb-0">
+                    <label for="grant" class="form-label">¿Posee beca actualmente?</label>
+                    <div class="form-check form-check-inline mb-1 my-4">
+                        <input class="form-check-input" type="radio" id="radio_yes" name="textOption" value="yes"
+                            onclick="toggleTextField()">
+                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="radioNo" name="textOption" value="no"
+                            onclick="toggleTextField()">
+                        <label class="form-check-label" for="flexRadioDefault2">No</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label for="observations" class="form-label">Observaciones:</label>
+                    <input type="text" class="form-control" id="observations" disabled>
+                </div>
+                <div class="col-sm-3">
+                    <label for="percentageGrant" class="form-label">Ingrese % de Beca:</label>
+                    <input type="number" class="form-control" id="beca-percentage" disabled>
+                </div>
+                <div class="col-sm-6 my-4 mb-0">
+                    <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
+                    <div class="form-check form-check-inline  mb-3 my-4">
+                        <input class="form-check-input" type="radio" id="radioYes" for="radioYes" name="selectOption"
+                            value="yes" onclick="toggleSelectField()">
+                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="radioNo" name="selectOption" value="no"
+                            onclick="toggleSelectField()">
+                        <label class="form-check-label" for="flexRadioDefault2">No</label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
+                    <select class="form-select" id="selectField-disc-type" disabled>
+                        <option value="Mental">Mental</option>
+                        <option value="Motora">Motora</option>
+                        <option value="Sensorial">Sensorial</option>
+                        <option value="Viseral">Viseral</option>
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
+                    <select class="form-select" id="selectField-diagnostic" onchange="enableOtherTextField()" disabled>
+                        {% for diagnostic in diagnostics %}
+                        <option value="{{ diagnostic }}">{{ diagnostic }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 my-4">
+                    <div class="form-group my-4">
+                        <label for="description_diagnostic">Especifica "Otro":</label>
+                        <input type="text" id="description_diagnostic" disabled>
+                    </div>
+                </div>
+                <hr>
+                <div class="col-sm-6">
+                    <label for="state" class="form-label">¿Posee alguna Asignación Familiar?</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption"
+                            value="yes" onclick="toggleCheckboxes()">
+                        <label class="form-check-label" for="radio_yes_asignation">Sí</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="radio_no_asignation" name="textOption"
+                            value="no" onclick="toggleCheckboxes()">
+                        <label class="form-check-label" for="radio_no_asignation">No</label>
+                    </div>
+                </div>
+                <!-- Checkboxes que serán habilitados o deshabilitados -->
+                <div class="col-sm-6" id="div1">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1" disabled>
+                        <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2" disabled>
+                        <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con
+                            Discapacidad.</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="inlineCheckbox3" value="option3" disabled>
+                        <label class="form-check-label" for="inlineCheckbox3">Asignación por ayuda escolar
+                            anual.</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 mb-4">
+                    <label for="pension" class="form-label">¿Es beneficiario de alguna pensión?</label>
+                    <div class="form-check form-check-inline my-4">
+                        <input class="form-check-input" type="radio" id="radioPensionYes" for="radioPension"
+                            name="selectOption" value="yes" onclick="toggleRadiosForPension()">
+                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="radioPensionNo" name="selectOption" value="no"
+                            onclick="toggleRadiosForPension()">
+                        <label class="form-check-label" for="flexRadioDefault2">No</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 my-0 d-flex align-items-center">
+                    <label for="selectFieldPension" class="form-label me-2">¿Cuál?:</label>
+                    <select class="form-select" id="selectFieldPension" disabled>
+                        <option value=""></option>
+                        <option value="Provincial">Provincial</option>
+                        <option value="Nacional">Nacional</option>
+                    </select>
+                </div>
+                <!-- SITUACIÓN PREVISIONAL -->
+                <div class="col-sm-6">
+                    <label for="socialSecurity" class="form-label">Obra Social del Alumno</label>
+                    <input type="text" class="form-control" id="socialSecurity" name="socialSecurity">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="affiliateNumber" class="form-label">Nº afiliado</label>
+                    <input type="text" class="form-control" id="affiliateNumber" name="affiliateNumber">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="curatela" class="form-label">¿Posee curatela?</label>
+                    <select class="form-select" id="curatela" name="curatela">
+                        <option value="no">No</option>
+                        <option value="si">Sí</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-12">
+                    <label for="observations" class="form-label">Observaciones</label>
+                    <textarea class="form-control" id="observations" name="observations"></textarea>
+                </div>
+
+                <!-- INSTITUCIÓN ESCOLAR -->
+                <div class="col-sm-6">
+                    <label for="schoolName" class="form-label">Nombre de la Institución</label>
+                    <input type="text" class="form-control" id="schoolName" name="schoolName">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="schoolAddress" class="form-label">Dirección</label>
+                    <input type="text" class="form-control" id="schoolAddress" name="schoolAddress">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="schoolPhone" class="form-label">Teléfono</label>
+                    <input type="tel" class="form-control" id="schoolPhone" name="schoolPhone">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="schoolGrade" class="form-label">Grado / año actual</label>
+                    <input type="text" class="form-control" id="schoolGrade" name="schoolGrade">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="schoolObservations" class="form-label">Observaciones</label>
+                    <textarea class="form-control" id="schoolObservations" name="schoolObservations"></textarea>
+                </div>
+                <!-- Debo cambiarlo por select con los profesionales registrados en la BBDD -->
+                <div class="col-sm-6">
+                    <label for="professionals" class="form-label">Profesionales que lo Atienden</label>
+                    <textarea class="form-control" id="professionals" name="professionals"></textarea>
+                </div>
+                <div class="col-sm-6">
+                    <label for="relationship" class="form-label">Parentesco</label>
+                    <input type="text" class="form-control" id="relationship" name="relationship">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="firstName" class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="firstName" name="firstName">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="lastName" class="form-label">Apellido</label>
+                    <input type="text" class="form-control" id="lastName" name="lastName">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="dni" class="form-label">DNI</label>
+                    <input type="text" class="form-control" id="dni" name="dni">
+                </div>
+
+                <div class="col-sm-12">
+                    <label for="address" class="form-label">Domicilio actual</label>
+                    <input type="text" class="form-control" id="address" name="address"
+                        placeholder="Calle, nº, piso, depto., localidad, provincia">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="phone" class="form-label">Celular actual</label>
+                    <input type="tel" class="form-control" id="phone" name="phone">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="email" class="form-label">e-mail</label>
+                    <input type="email" class="form-control" id="email" name="email">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="educationLevel" class="form-label">Nivel de escolaridad</label>
+                    <select class="form-select" id="educationLevel" name="educationLevel">
+                        <option value="Primario">Primario</option>
+                        <option value="Secundario">Secundario</option>
+                        <option value="Terciario">Terciario</option>
+                        <option value="Universitario">Universitario</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="occupation" class="form-label">Actividad u ocupación</label>
+                    <input type="text" class="form-control" id="occupation" name="occupation">
+                </div>
+
+                <!-- TRABAJO EN NUESTRA INSTITUCIÓN -->
+                <div class="col-sm-6">
+                    <label for="institutionWork" class="form-label">Propuesta de trabajo institucional</label>
+                    <select class="form-select" id="institutionWork" name="institutionWork">
+                        <option value="Hipoterapia">Hipoterapia</option>
+                        <option value="Monta Terapéutica">Monta Terapéutica</option>
+                        <option value="Deporte Ecuestre Adaptado">Deporte Ecuestre Adaptado</option>
+                        <option value="Actividades Recreativas">Actividades Recreativas</option>
+                        <option value="Equitación">Equitación</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="condition" class="form-label">Condición</label>
+                    <select class="form-select" id="condition" name="condition">
+                        <option value="REGULAR">REGULAR</option>
+                        <option value="DE BAJA">DE BAJA</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="location" class="form-label">SEDE</label>
+                    <select class="form-select" id="location" name="location">
+                        <option value="CASJ">CASJ</option>
+                        <option value="HLP">HLP</option>
+                        <option value="OTRO">OTRO</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="workDays" class="form-label">DÍA</label>
+                    <select multiple class="form-select" id="workDays" name="workDays[]">
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                        <option value="Sábado">Sábado</option>
+                        <option value="Domingo">Domingo</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="teacher" class="form-label">Profesor/a o Terapeuta</label>
+                    <input type="text" class="form-control" id="teacher" name="teacher">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="horseConductor" class="form-label">Conductor/a del Caballo</label>
+                    <input type="text" class="form-control" id="horseConductor" name="horseConductor">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="horse" class="form-label">Caballo</label>
+                    <input type="text" class="form-control" id="horse" name="horse">
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="trackAssistant" class="form-label">Auxiliar de Pista</label>
+                    <input type="text" class="form-control" id="trackAssistant" name="trackAssistant">
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-primary" type="submit">Registrar</button>
+                </div>
+            </div>
+        </form>
+        {% endblock %}

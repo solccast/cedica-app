@@ -1,11 +1,7 @@
+{% extends "layout.html" %}
 {% block title %}La página buscada no existe en el sitio{% endblock %}
-
 
 {% block content %}
 {{ error_description }}
 <a href="/">Volver a inicio</a>
 {% endblock %}
-
-
-
-{% include 'footer.html' %}

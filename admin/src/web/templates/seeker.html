@@ -1,6 +1,6 @@
 <div class="container d-flex justify-content-center mt-4">
     <div class="col-md-8">
-        <form method="GET" action="{{ url_for('buscador') }}">
+        <form method="GET" action="{{ url_for('amazonas_y_jinetes') }}">
             <div class="row mb-3">
                 <!-- Campo de Búsqueda por Nombre -->
                 <div class="col-md-4">
@@ -36,30 +36,5 @@
                 </div>
             </div>
         </form>
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Tipo</th>
-                        <th scope="col">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody> {% for item in resultados %} <tr>
-                        <td>{{ item.nombre }}</td>
-                        <td>{{ item.tipo }}</td>
-                        <td>
-                            <div class="btn-group"> <button type="button" class="btn btn-secondary dropdown-toggle"
-                                    data-bs-toggle="dropdown" aria-expanded="false"> Actions </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#">Ver</a></li>
-                                    <li><a class="dropdown-item" href="#">Editar</a></li>
-                                    <li><a class="dropdown-item" href="#">Eliminar</a></li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr> {% endfor %} </tbody>
-            </table>
-        </div>
     </div>
 </div>

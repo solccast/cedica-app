@@ -1,6 +1,5 @@
 function enableCheckboxAsignation() {
   const radioYes = document.getElementById('radio_yes_asignation');
-  const checkboxes = document.getElementById('div1');
 
   // Mostrar el div si se selecciona "Sí", ocultarlo si se selecciona "No"
   if (radioYes.checked) {
@@ -74,5 +73,24 @@ function toggleRadiosForPension() {
   selectField.disabled = !radioYes.checked;
   if (!radioYes.checked) {
     selectField.value = "";
+  }
+}
+
+function filterLocalities(provinceSelectId, localitySelectId, localities) {
+  const provinceSelect = document.getElementById(provinceSelectId);
+  const localitySelect = document.getElementById(localitySelectId);
+  const selectedProvince = provinceSelect.value;
+
+  // Limpiar el select de localidades
+  localitySelect.innerHTML = '<option value="">Selecciona una localidad</option>';
+
+  if (selectedProvince && localities[selectedProvince]) {
+      // Llenar el select con las localidades correspondientes a la provincia seleccionada
+      localities[selectedProvince].forEach(locality => {
+          const option = document.createElement('option');
+          option.value = locality;
+          option.textContent = locality;
+          localitySelect.appendChild(option);
+      });
   }
 }
