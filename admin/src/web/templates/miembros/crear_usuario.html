@@ -19,7 +19,7 @@
     </div>
     <div class="mb-3">
         <label for="DNI" class="form-label">DNI</label>
-        <input type="text" name="apellido" class="form-control" id="form_dni" required> <!-- Cambiar a number -->
+        <input type="text" name="dni" class="form-control" id="form_dni" required> <!-- Cambiar a number -->
     </div>
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -30,24 +30,28 @@
         <input type="text" name="domicilio" class="form-control" id="form_domicilio" required>
     </div>
     <div class="mb-3">
+        <label for="localidad" class="form-label">Localidad</label>
+        <input type="text" name="localidad" class="form-control" id="form_localidad" required>
+    </div>
+    <div class="mb-3">
         <label for="telefono" class="form-label">Telefono</label>
         <input type="tel" name="telefono" class="form-control" id="form_telefono" required> 
     </div>
     <div class="mb-3">
         <p> Profesion del miembro</p>
-        <select class="form-select form-select-sm" aria-label=".form-select-sm example">
+        <select class="form-select form-select-sm" aria-label=".form-select-sm example" name="profesion">
             <option selected disabled> Selecciona una opcion </option>
             {% for profesion in profesiones %} <!-- profesiones es una lista de profesiones, se renderiza con un objeto profesiones -->
-            <option value="{{ profesion }}">{{ profesion }}</option>
+            <option value="{{ profesion.name }}">{{ profesion.value }}</option>
             {% endfor %}
           </select>
     </div>
     <div class="mb-3">
         <p>Puesto laboral en la institución </p>
-        <select class="form-select form-select-sm" aria-label=".form-select-sm example">
+        <select class="form-select form-select-sm" name="puesto_laboral" aria-label=".form-select-sm example">
             <option selected disabled> Selecciona el puesto laboral </option>
             {% for puesto in puestos %} 
-            <option value="{{ puesto }}">{{ puesto }}</option>
+            <option value="{{ puesto.name }}" >{{ puesto.value }}</option>
             {% endfor %}
           </select>
     </div>
@@ -56,7 +60,6 @@
         <input type="date" name="fecha_inicio" class="form-control" id="form_fecha_inicio" required>
     </div>
     <div class="mb-3"> <!-- Si el usuario no tiene fecha de cese, se deja en blanco -->
-        <!--Son necesarias validaciones que indiquen que la fecha de cese no puede ser antes de la fecha de inicio-->
         <label for="fecha_cese" class="form-label">Fecha de cese</label>    
         <input type="date" name="fecha_cese" class="form-control" id="form_fecha_cese">
     </div>
@@ -73,22 +76,36 @@
     </div>
     <div class="mb-3">
         <label for="numero_afiliado" class="form-label">Numero de afiliado</label>
-        <input type="text" class="form-control" id="form_numero_afiliado" name="numero_afiliado">
+        <input type="text" class="form-control" id="form_numero_afiliado" name="nro_afiliado">
     </div>
     <div class="mb-3">
         <p>Condición del miembro del equipo</p>
-        <select class="form-select form-select-sm" aria-label=".form-select-sm example">
+        <select class="form-select form-select-sm" name="condicion" aria-label=".form-select-sm example">
             <option selected disabled>Selecciona la condición del nuevo miembro</option>
             {% for cond in condicion %} <!-- tipos de condicion es una lista de condiciones, se renderiza con un objeto profesiones -->
-            <option value="{{ cond }}">{{ cond }}</option>
+            <option value="{{ cond.name }}">{{ cond.value }}</option>
             {% endfor %}
           </select>
     </div>
     <div class="form-check form-switch mt-2 mb-2">
-        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault">
-        <label class="form-check-label" for="flexSwitchCheckDefault">Activo</label>
+        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" name="activo">
+        <label class="form-check-label" for="flexSwitchCheckDefault" for="activo">Activo</label>
     </div>
-
+    <div class="mt-4">
+        <p>Documentación</p>
+        <div class="input-group mb-3">
+            <label class="input-group-text" for="inputGroupFile01">Título</label>
+            <input type="file" class="form-control" id="inputGroupFile01">
+        </div>
+        <div class="input-group mb-3">
+            <label class="input-group-text" for="inputGroupFile01">Copia DNI</label>
+            <input type="file" class="form-control" id="inputGroupFile01">
+        </div>
+        <div class="input-group mb-3">
+            <label class="input-group-text" for="inputGroupFile01">CV actualizado</label>
+            <input type="file" class="form-control" id="inputGroupFile01">
+          </div>
+    </div>
     <button type="submit" class="btn btn-primary">Crear miembro</button>
 </form>
 {% endblock %}
