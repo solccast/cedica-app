@@ -1,0 +1,151 @@
+{% extends 'navegacion.html' %}
+
+{% block listado %}
+<!-- Tabla con los usuarios, junto a los botones con el resto de operaciones. -->
+{% if 'user_index' in permisos %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario in usuarios %}
+        {% if usuario.id != usuario_actual.id %}
+        <tr>
+            <td>{{ usuario.email }}</td>
+            <td>
+                <!-- Verifica si el usuario tiene permiso para ver detalles. -->
+                {% if 'user_show' in permisos %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#detallesModal{{ usuario.id }}">
+                    Ver Detalles
+                </button>
+
+                <!-- Modal para el manejo de información del usuario. -->
+                <div class="modal fade" id="detallesModal{{ usuario.id }}" tabindex="-1"
+                    aria-labelledby="detallesModalLabel{{ usuario.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="detallesModalLabel{{ usuario.id }}">Detalles de {{
+                                    usuario.alias }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Email:</strong> {{ usuario.email }}</p>
+                                <p><strong>Alias:</strong> {{ usuario.alias }}</p>
+                                <p><strong>Activo:</strong> {{ 'SI' if usuario.activo else 'NO' }}</p>
+                                <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
+                                <p><strong>Fecha de Creación:</strong> {{
+                                    usuario.created_at.strftime('%Y-%m-%d%H:%M:%S') }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
+                {% if 'user_destroy' in permisos %}
+                <form action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id) }}" method="POST"
+                    class="d-inline">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
+                </form>
+                {% endif %}
+
+                <!-- Verifica si el usuario es system_admin para poder bloquear. -->
+                {% if usuario_actual.system_admin %}
+                <form action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id) }}" method="POST"
+                    class="d-inline">
+                    <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                        {{ 'Desbloquear' if usuario.bloqueado else 'Bloquear' }}
+                    </button>
+                </form>
+                {% endif %}
+
+                <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
+                {% if 'user_update' in permisos %}
+                <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id) }}"
+                    class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
+                {% endif %}
+
+                <!-- Verifica si el usuario es system_admin para poder asignar roles. -->
+                {% if usuario_actual.system_admin %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#rolesModal{{ usuario.id }}">
+                    Manejo de Roles
+                </button>
+
+                <!-- Modal para el manejo de roles. -->
+                <div class="modal fade" id="rolesModal{{ usuario.id }}" tabindex="-1" aria-labelledby="rolesModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="rolesModalLabel">Asignar Roles a {{ usuario.alias }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <!-- Formulario para elegir roles -->
+                                <form action="{{ url_for('usuarios.asignar_desasignar_rol', user_id=usuario.id) }}"
+                                    method="POST">
+                                    <div class="mb-3">
+                                        <label for="rolSelect" class="form-label">Seleccionar Rol</label>
+                                        <select class="form-select" id="rolSelect" name="rol">
+                                            <option value="">Ninguno</option>
+                                            {% for rol in roles %}
+                                            <option value="{{ rol.id }}">
+                                                {{ rol.nombre }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">Cerrar</button>
+                                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <div class="alert alert-danger" role="alert">
+        No tienes permisos para ver la lista de usuarios.
+    </div>
+{% endif %}
+
+<!-- Paginación de los usuarios. -->
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if usuarios.has_prev %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% if usuarios.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endblock %}

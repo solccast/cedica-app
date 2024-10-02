@@ -1,0 +1,81 @@
+from datetime import datetime
+from src.core.database import db
+from src.core.users.models.usuario import Usuario
+from src.core.users.models.rol import Rol
+from src.core.users.models.permiso import Permiso
+from src.core.bcrypt import bcrypt
+
+def cargar_datos_iniciales():
+    # Asegúrate de que la base de datos esté limpia antes de cargar datos
+    db.drop_all()
+    db.create_all()
+
+    # Crear roles
+    rol_tecnica = Rol(nombre="Técnica")
+    rol_ecuestre = Rol(nombre="Ecuestre")
+    rol_voluntariado = Rol(nombre="Voluntariado")
+    rol_administracion = Rol(nombre="Administración")
+
+    # Agregar roles a la sesión
+    db.session.add(rol_tecnica)
+    db.session.add(rol_ecuestre)
+    db.session.add(rol_voluntariado)
+    db.session.add(rol_administracion)
+
+    # Crear permisos
+    permiso_user_index = Permiso(nombre="user_index")
+    permiso_user_new = Permiso(nombre="user_new")
+    permiso_user_destroy = Permiso(nombre="user_destroy")
+    permiso_user_update = Permiso(nombre="user_update")
+    permiso_user_show = Permiso(nombre="user_show")
+
+    # Agregar permisos a la sesión
+    db.session.add(permiso_user_index)
+    db.session.add(permiso_user_new)
+    db.session.add(permiso_user_destroy)
+    db.session.add(permiso_user_update)
+    db.session.add(permiso_user_show)
+
+    # Asignar permisos específicos a cada rol
+    rol_tecnica.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_update,
+        permiso_user_show,
+    ])
+
+    rol_ecuestre.permisos.extend([
+        permiso_user_destroy,
+        permiso_user_show,
+    ])
+
+    rol_voluntariado.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_show,
+    ])
+
+    rol_administracion.permisos.extend([
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_update,
+        permiso_user_destroy,
+        permiso_user_show,
+    ])
+
+    # Crear 100 usuarios dinámicamente con el rol de "Ecuestre"
+    for i in range(1, 10):
+        usuario_ecuestre = Usuario(
+            email=f"{i}@example.com",
+            alias=f"Ecuestre{i}",
+            password=bcrypt.generate_password_hash(f"contraseña{i}").decode('utf-8'),
+            activo=True,
+            bloqueado=False,
+            system_admin=True,
+            rol=rol_ecuestre
+        )
+        db.session.add(usuario_ecuestre)
+
+    # Confirmar los cambios en la base de datos
+    db.session.commit()
+    print("Datos iniciales cargados exitosamente.")

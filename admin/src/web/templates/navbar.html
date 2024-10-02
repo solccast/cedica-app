@@ -44,6 +44,7 @@
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Portal y más</a>
           <ul class="dropdown-menu">
+            <a href="{{url_for('auth.login')}}">Inicia sesion</a>
             <li><a class="dropdown-item" href="#">Acceder a Portal</a></li>
             <li><a class="dropdown-item" href="#">Registrarme</a></li>
             <li><a class="dropdown-item" href="#">Olvid&eacute; mi contrase&ntilde;a</a></li>
@@ -64,7 +65,7 @@
           <li>
             <hr class="dropdown-divider">
           </li>
-          <li><a class="dropdown-item" href="#">Cerrar Sesi&oacute;n</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
         </ul>
       </div>
 

@@ -259,4 +259,6 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
+flask_session/
+.DS_store/
 # End of https://www.toptal.com/developers/gitignore/api/python,flask

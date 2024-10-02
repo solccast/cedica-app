@@ -42,4 +42,3 @@ config  = {
     "development": DevelopmentConfig,
     "test": TestingConfig,
 }
-

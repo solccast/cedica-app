@@ -1,0 +1,194 @@
+from flask import Blueprint, request, render_template, flash, redirect, url_for, session
+from src.core.users.services import services
+from src.core.users.validations import validations
+from src.core.users.models.rol import Rol
+from src.core.users.models.usuario import Usuario
+from src.core.auth import find_user_by_email
+from src.core.users.decorators.decorators import tiene_permiso, requiere_system_admin
+
+"""Definición del blueprint."""
+usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
+
+"""
+Ruta para obtener usuarios.
+Recibe los parámetros opcionales:
+1. email: string(120).
+2. activo: 'si'/'no'.
+3. rol_id: 1/2/3/4.
+4. sort_by: 'email'/'created_at'.
+5. order: 'asc'/'desc'.
+6. page: integer.
+"""
+@usuarios.route('/', methods=['GET'])
+@tiene_permiso('user_index')
+def listar_usuarios():
+    query_params = request.args
+
+    usuarios = services.obtener_usuarios(query_params)
+    roles = Rol.query.all()
+    email = session.get('user')
+    usuario_actual = find_user_by_email(email) if email else None
+
+    """Obtención de permisos del usuario actual."""
+    permisos = []
+    if usuario_actual:
+        permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
+
+    """Renderización de la plantilla."""
+    return render_template('listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)
+
+
+"""
+Ruta para crear un usuario.
+Recibe los campos:
+1. email: string(120).
+2. alias: string(120).
+3. password: string(256).
+4. activo: boolean.
+5. rol_id: 1/2/3/4.
+"""
+@usuarios.route('/crear', methods=['GET', 'POST'])
+@tiene_permiso('user_new')
+def crear_usuario():
+    if request.method == 'POST':
+        data = {
+            'email': request.form['email'],
+            'alias': request.form['alias'],
+            'password': request.form['password'],
+
+            """Conversión de la cadena a booleano."""
+            'activo': request.form['activo'] == 'true',
+
+            """Conversión de la cadena a booleano."""
+            'bloqueado': request.form['bloqueado'] == 'true',
+
+            'rol_id': int(request.form['rol_id'])
+        }
+        try:
+            validations.validar_crear_usuario(data)
+            services.crear_usuario(data)
+
+            """Redirección al listado de usuarios."""
+            return redirect(url_for('usuarios.listar_usuarios'))
+        except Exception as error:
+            """Mensaje de error."""
+            flash(f'{error}', 'danger')
+
+            """En caso de haber un error se redirecciona al formulario de creación de usuarios."""
+            return redirect(url_for('usuarios.crear_usuario'))
+
+    """Renderización del formulario en caso de ser una petición GET."""
+    return render_template('crear_usuario.html')
+
+
+"""
+Ruta para eliminar un usuario.
+Recibe los parámetros:
+1. user_id: integer.
+"""
+@usuarios.route('/eliminar/<int:user_id>', methods=['POST'])
+@tiene_permiso('user_destroy')
+def eliminar_usuario(user_id):
+    try:
+        services.eliminar_usuario(user_id)
+    except Exception as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+        
+    """Redirección al listado de usuarios."""
+    return redirect(url_for('usuarios.listar_usuarios'))
+
+
+"""
+Ruta para bloquear/desbloquear un usuario.
+Recibe los campos:
+1. bloqueado: boolean.
+"""
+@usuarios.route('/bloquear_desbloquear/<int:user_id>', methods=['POST'])
+@requiere_system_admin
+def bloquear_desbloquear_usuario(user_id):
+    try:
+        """Conversión del campo a booleano."""
+        bloqueado = request.form.get('bloqueado') == 'true'
+        
+        services.activar_bloquear_usuario(user_id, bloqueado)
+    except Exception as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+    
+    """Redirección al listado de usuarios."""
+    return redirect(url_for('usuarios.listar_usuarios'))
+
+
+"""
+Ruta para asignar/desasignar el rol a un usuario.
+Recibe los campos:
+1. email: string(120).
+2. alias: string(120).
+"""
+@usuarios.route('/asignar_rol/<int:user_id>', methods=['POST'])
+@requiere_system_admin
+def asignar_desasignar_rol(user_id):
+    try:
+        """Verificación si se le asignó un rol o no."""
+        rol_id = request.form.get('rol')
+        asignar = rol_id != ""
+        
+        """En caso de que no tenga un rol se le envia el valor none."""
+        services.gestionar_rol_usuario(user_id, rol_id if asignar else None, asignar)
+    except Exception as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+
+    """Redirección al listado de usuarios."""
+    return redirect(url_for('usuarios.listar_usuarios'))
+
+
+"""
+Ruta para actualizar un usuario.
+Recibe los campos:
+1. email: string(120).
+2. alias: string(120).
+3. password: string(256).
+4. activo: boolean.
+5. rol_id: 1/2/3/4.
+Recibe los parámetros:
+1. user_id: integer.
+"""
+@usuarios.route('/actualizar/<int:user_id>', methods=['GET', 'POST'])
+@tiene_permiso('user_update')
+def actualizar_usuario(user_id):
+    usuario = Usuario.query.get(user_id)
+
+    if request.method == 'POST':
+        data = {
+            'email': request.form['email'],
+            'alias': request.form['alias'],
+
+            """Conversión del campo a boolean."""
+            'activo': request.form['activo'] == 'true',
+
+            """Conversión del campo a boolean."""
+            'bloqueado': request.form['bloqueado'] == 'true',
+            'rol_id': int(request.form['rol_id'])
+        }
+        
+        """Solo actualiza la contraseña en caso de que sea actualizada."""
+        if request.form['password']:
+            data['password'] = request.form['password']
+
+        try:
+            validations.validar_actualizar_usuario(user_id, data)
+            services.actualizar_usuario(user_id, data)
+
+            """Redirección al listado de usuarios."""
+            return redirect(url_for('usuarios.listar_usuarios'))
+        except Exception as error:
+            """Mensaje de error."""
+            flash(f'{error}', 'danger')
+
+            """Redirección al formulario en caso de error."""
+            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id))
+
+    """Renderización del formulario en caso de ser una petición GET."""
+    return render_template('actualizar_usuario.html', usuario=usuario)
