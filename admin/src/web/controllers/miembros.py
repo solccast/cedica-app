@@ -1,23 +1,27 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash, session
+from flask import Blueprint, render_template, request, url_for, redirect, flash, session, jsonify
 from src.core import equipo
-
+from src.web.helpers import validators
+from src.core.equipo.miembro import PuestoLaboral
+from src.core.equipo.miembro import Condicion   
+from src.core.equipo.miembro import Profesion
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")
 
 @bp_miembros.get("/listar")
 def listar_miembros():
     miembros = equipo.list_miembros()
-    return render_template("miembros/listar.html", miembros=miembros)
-
+    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Profesion", "Puesto Laboral", "Condicion", "Activo", "OPERACIONES"]
+    return render_template("miembros/lista.html", miembros=miembros, headers=headers)
+    
 
 @bp_miembros.get("/crear")
 def crear_miembro():
     """
     Retorna el formulario para crear un miembro
     """
-    profesiones = equipo.obtener_profesiones() 
-    puestos = equipo.obtener_puestos_laborales()
-    condicion = equipo.obtener_condiciones()
+    profesiones = Profesion
+    puestos = PuestoLaboral
+    condicion = Condicion
 
     return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos)
 
@@ -27,6 +31,22 @@ def crear_miembro_post():
     """
     Crea un miembro con los datos del formulario y redirige a la lista de miembros
     """
+
+    if not validators.validar_profesion(request.form.get("profesion")):
+        #flash("Profesion invalida")
+        return jsonify({"message": "Profesion invalida"}), 400
+
+
+    if not validators.validar_puesto_laboral(request.form.get("puesto_laboral")):
+        #flash("Puesto laboral invalido")
+        return jsonify({"message": "Puesto laboral invalido"}), 400
+    
+
+    if not validators.validar_condicion(request.form.get("condicion")): 
+        #flash("Condicion invalida")
+        return jsonify({"message": "Condicion invalida"}), 400
+    
+
     miembro_data = {
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),
@@ -35,24 +55,21 @@ def crear_miembro_post():
         "localidad": request.form.get("localidad"),
         "telefono": request.form.get("telefono"),
         "fecha_inicio": request.form.get("fecha_inicio"),
-        "fecha_cese": request.form.get("fecha_cese"),
+        "fecha_cese": validators.corregir_fecha(request.form.get("fecha_cese")),
         "nombre_contacto_emergencia": request.form.get("nombre_contacto_emergencia"),
         "telefono_contacto_emergencia": request.form.get("telefono_contacto_emergencia"),
-        "profesion": request.form.get("profesion"),
-        "puesto_laboral": request.form.get("puesto_laboral"),
+        "puesto_laboral": PuestoLaboral[request.form.get('puesto_laboral')],
+        "profesion": Profesion[request.form.get("profesion")],
         "obra_social": request.form.get("obra_social"),
         "nro_afiliado": request.form.get("nro_afiliado"),
-        "condicion": request.form.get("condicion"),
-        "activo": request.form.get("activo"),
-        "usuario_id": request.form.get("usuario_id")
+        "condicion": Condicion[request.form.get("condicion")],
+        "activo": bool(request.form.get("activo"))  # Convertir a booleano
     }
-
-    print('que ondas xd', miembro_data)
-    #equipo.create_miembro(**miembro_data)
+    
+    equipo.create_miembro(**miembro_data)
     #flash("Miembro creado correctamente")
 
-
-    return redirect(url_for("miembros.listar_miembros"))
+    return (jsonify({"message": "Miembro creado correctamente"}), 200)
 
 
 @bp_miembros.get("/editar/<int:id>")

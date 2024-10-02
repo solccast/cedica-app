@@ -13,6 +13,12 @@ def create_miembro(**kwargs):
     return miembro
 
 
+def list_miembros():
+    """
+        Metodo que lista los miembros
+    """
+    return Miembro.query.all()
+
 
 def find_miembro_by_id(id):
     """
@@ -71,8 +77,30 @@ def obtener_puestos_laborales():
     """
     return PuestoLaboral.valores()
 
+
 def obtener_condiciones():
     """
         Metodo que obtiene las condiciones
     """
     return Condicion.valores()
+
+
+def condicion_existe(nombre_condicion):
+    """
+        Metodo que verifica si una condicion existe
+    """
+    return (nombre_condicion in obtener_condiciones())
+
+
+def puesto_laboral_existe(nombre_puesto):
+    """
+        Metodo que verifica si un puesto laboral existe
+    """
+    return (nombre_puesto in obtener_puestos_laborales())
+
+
+def profesion_existe(nombre_profesion):
+    """
+        Metodo que verifica si una profesion existe
+    """
+    return (nombre_profesion in obtener_profesiones())

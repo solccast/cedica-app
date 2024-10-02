@@ -49,10 +49,11 @@ class Condicion(enum.Enum):
 
 class Miembro(db.Model): 
     __tablename__ = "miembros"
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nombre = db.Column(db.String(120), nullable=False)
     apellido = db.Column(db.String(120), nullable=False)
     dni = db.Column(db.String(10), nullable=False)
+    email = db.Column(db.String(255), nullable=False)
     domicilio = db.Column(db.String(255), nullable=False)
     localidad = db.Column(db.String(120), nullable=False)
     telefono = db.Column(db.String(50), nullable=False)
@@ -67,14 +68,17 @@ class Miembro(db.Model):
     condicion = db.Column(db.Enum(Condicion), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
     eliminado = db.Column(db.Boolean, default=False)
-    usuario_id = db.relationship('User', backref='miembro', uselist=False)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     
+
     def __repr__(self):
         return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"
     
+
     def update(self, **kwargs):
         for key, value in kwargs.items():
             setattr(self, key, value)
+
 
     def eliminar(self):
         self.eliminado = True

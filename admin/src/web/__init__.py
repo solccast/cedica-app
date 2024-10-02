@@ -18,6 +18,7 @@ def create_app(env="development", static_folder="../../static"):
 
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
+    
     #Init database
     database.init_app(app)
 
