@@ -145,3 +145,23 @@ def gestionar_rol_usuario(user_id, rol_id, asignar):
         else:
             usuario.rol_id = None
         db.session.commit()
+
+
+def find_user_by_email(email):
+    user = Usuario.query.filter_by(email=email).first()
+    return user
+
+
+
+
+def check_user(email, password):
+    '''
+        Verifica si el usuario existe y si la contraseña es correcta.
+    '''
+    user = find_user_by_email(email)
+    
+    if user and bcrypt.check_password_hash(user.password, password):
+        print(user)
+        return user
+
+    return None

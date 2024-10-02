@@ -3,7 +3,7 @@ from src.core.users.services import services
 from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
 from src.core.users.models.usuario import Usuario
-from src.core.auth import find_user_by_email
+from src.core.users.services.services import find_user_by_email
 from src.core.users.decorators.decorators import tiene_permiso, requiere_system_admin
 
 """Definición del blueprint."""
