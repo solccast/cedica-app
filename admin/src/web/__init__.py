@@ -9,6 +9,7 @@ from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.usuarios import bp_usuarios
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
+from src.core import seed
 
 session = Session()
 
@@ -31,6 +32,11 @@ def create_app(env="development", static_folder="../../static"):
     #Init session
     session.init_app(app)
 
+    #Route principal
+    @app.route("/")
+    def home():
+        return render_template("home.html")
+
     @app.cli.command(name="reset-db")
     def reset_db():
         database.reset()
@@ -38,6 +44,16 @@ def create_app(env="development", static_folder="../../static"):
     @app.cli.command(name="crear-tablas")
     def crear_tablas():
         cargar_datos_iniciales()
+
+    @app.cli.command(name="seed-basic")
+    def seed_basic():
+        seed.run()
+
+    @app.route("/")
+    def home():
+        return render_template("home.html")
+    
+    # Error handler
 
     #Route principal
     @app.route('/')

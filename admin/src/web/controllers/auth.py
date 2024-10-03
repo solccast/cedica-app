@@ -31,7 +31,7 @@ def authenticate():
     session["user"] = user.email
     flash("Bienvenido, la sesión se inició correctamente", "success")    
     print("Bienvenido, la sesión se inició correctamente")    
-    #return redirect(url_for("usuarios.inicio"))
+
     return redirect(url_for("home"))
 
 

@@ -68,7 +68,7 @@ class Miembro(db.Model):
     condicion = db.Column(db.Enum(Condicion), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
     eliminado = db.Column(db.Boolean, default=False)
-    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
     
 
     def __repr__(self):

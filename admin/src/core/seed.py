@@ -1,6 +1,5 @@
-from src.core import auth
 from src.core import equipo
-from src.core.equipo.miembro import Profesion, PuestoLaboral, Condicion
+from src.core.equipo.miembro import  Condicion, Profesion, PuestoLaboral
 from src.core.models.amazonas import create_amazona
 
 
@@ -10,11 +9,11 @@ def run():
         crearlos de cero a mano ;)
     """
     miembro_prueba1 = equipo.create_miembro(
-        id=1,
-        nombre="Juan",
+        nombre="Tomas",
         apellido="Perez",
         dni="12345678",
         domicilio="Calle falsa 123",
+        email="probanding@mailsito",
         localidad="CABA",
         telefono="123456789",
         fecha_inicio="2021-01-01",
@@ -27,11 +26,11 @@ def run():
     )
 
     miembro_prueba2 = equipo.create_miembro(
-        id=2,
         nombre="Pedro",
         apellido="Gomez",
         dni="87654321",
         domicilio="Calle verdadera 456",
+        email="gomez@mail.com",
         localidad="CABA",
         telefono="987654321",
         fecha_inicio="2021-01-01",
@@ -43,25 +42,11 @@ def run():
         activo=True
     )
 
-    test_user = auth.create_user(
-        id=4,
-        alias="Giovanni",
-        email="giovanni.giorgio@gmail.com",
-        password="123456"
-    )
-
-    user2 = auth.create_user(
-        id=5,
-        alias="Pablo",
-        email="mail@prueba.com",
-        password="789456"
-    )
-
-    miembro_sin_usuario = equipo.create_miembro(
-        id=3,
+    miembro3 = equipo.create_miembro(
         nombre="Juan",
         apellido="Perez",
         dni="12345678",
+        email="pruebajuan@mailsito",
         domicilio="Calle falsa 123",
         localidad="CABA",
         telefono="123456789",
@@ -74,7 +59,11 @@ def run():
         activo=True
     )
     
-    print("User creado")
+    print("Miembros creados")
+
+
+    
+    
     create_amazona(nombre="Maria", apellido="Lopez", dni="12345678", edad=25, fecha_nacimiento="1999-05-14", lugar_nacimiento="Buenos Aires, Buenos Aires", domicilio_actual="Calle Falsa 123, Depto 4, Buenos Aires, Buenos Aires", telefono_actual="123456789", contacto_emergencia="Juan Lopez", tel_emergencia="987654321")
     create_amazona(nombre="Laura", apellido="Perez", dni="23456789", edad=30, fecha_nacimiento="1994-08-20", lugar_nacimiento="Córdoba, Córdoba", domicilio_actual="Avenida Siempre Viva 456, Córdoba, Córdoba", telefono_actual="223456789", contacto_emergencia="Maria Perez", tel_emergencia="987654322")
     create_amazona(nombre="Sofia", apellido="Garcia", dni="34567890", edad=22, fecha_nacimiento="2002-02-10", lugar_nacimiento="Rosario, Santa Fe", domicilio_actual="Calle Corrientes 789, Rosario, Santa Fe", telefono_actual="323456789", contacto_emergencia="Pedro Garcia", tel_emergencia="987654323")
