@@ -1,5 +1,6 @@
 from src.core.database import db
 from src.core.users.models.usuario import Usuario
+from src.core.users.models.rol import Rol
 from src.core.bcrypt import bcrypt
 from sqlalchemy import asc, desc
 
@@ -145,3 +146,27 @@ def gestionar_rol_usuario(user_id, rol_id, asignar):
         else:
             usuario.rol_id = None
         db.session.commit()
+
+
+"""Obtención de todos los roles."""
+def obtener_roles():
+    return Rol.query.all()
+
+
+"""Obtener usuario a partir de su id."""
+def obtener_usuario_id(user_id):
+    return Usuario.query.get(user_id)
+
+
+"""Encontrar usuario a partir de su email."""
+def obtener_usuario_email(email):
+    return Usuario.query.filter_by(email=email).first()
+
+
+"""Validación de la contraseña de un usuario."""
+def validar_contraseña(email, password):
+    user = obtener_usuario_email(email)
+    if user and bcrypt.check_password_hash(user.password, password):
+        return user
+    else:
+        return None

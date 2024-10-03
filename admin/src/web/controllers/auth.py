@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, session
-from src.core import auth
+from src.core.users.services import services
 
 bp_auth = Blueprint("auth", __name__, url_prefix="/acceso")
 
@@ -21,7 +21,7 @@ def authenticate():
     """
     params = request.form #se obtenemos los parametros en cada request
     
-    user = auth.check_user(params["email"], params["password"])
+    user = services.validar_contraseña(params["email"], params["password"])
 
     if user is None:
         flash("Usuario o contraseña incorrecta", "error")

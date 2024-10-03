@@ -6,9 +6,9 @@ from src.core import database
 from src.web.controllers.auth import bp_auth
 from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
+from src.web.controllers.usuarios import bp_usuarios
 from src.core.bcrypt import bcrypt
-from src.web.crear_tablas import cargar_datos_iniciales
-from admin.src.web.controllers.usuarios import usuarios
+from src.core.crear_tablas import cargar_datos_iniciales
 
 session = Session()
 
@@ -16,14 +16,14 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
+    #Blueprints
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
-    
-    app.register_blueprint(usuarios)
+    app.register_blueprint(bp_amazonas)
+    app.register_blueprint(bp_usuarios)
 
     #Init database
     database.init_app(app)
-    app.register_blueprint(bp_amazonas)
 
     #Init bcrypt
     bcrypt.init_app(app)
@@ -39,12 +39,12 @@ def create_app(env="development", static_folder="../../static"):
     def crear_tablas():
         cargar_datos_iniciales()
 
-    # Route principal
+    #Route principal
     @app.route('/')
     def index():
-        return render_template('home.html')  # Asegúrate de tener esta plantilla
+        return render_template('home.html')
 
-    # Error handler
+    #Error handler
     app.register_error_handler(404, handler.not_found_error)
     
     return app

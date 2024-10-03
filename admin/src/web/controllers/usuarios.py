@@ -3,11 +3,10 @@ from src.core.users.services import services
 from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
 from src.core.users.models.usuario import Usuario
-from src.core.auth import find_user_by_email
 from src.core.users.decorators.decorators import tiene_permiso, requiere_system_admin
 
 """Definición del blueprint."""
-usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
+bp_usuarios = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
 """
 Ruta para obtener usuarios.
@@ -19,15 +18,18 @@ Recibe los parámetros opcionales:
 5. order: 'asc'/'desc'.
 6. page: integer.
 """
-@usuarios.route('/', methods=['GET'])
+@bp_usuarios.route('/', methods=['GET'])
 @tiene_permiso('user_index')
 def listar_usuarios():
     query_params = request.args
 
     usuarios = services.obtener_usuarios(query_params)
-    roles = Rol.query.all()
+    roles = services.obtener_roles()
     email = session.get('user')
-    usuario_actual = find_user_by_email(email) if email else None
+    if email:
+        usuario_actual = services.obtener_usuario_email(email)
+    else:
+        usuario_actual = None
 
     """Obtención de permisos del usuario actual."""
     permisos = []
@@ -47,7 +49,7 @@ Recibe los campos:
 4. activo: boolean.
 5. rol_id: 1/2/3/4.
 """
-@usuarios.route('/crear', methods=['GET', 'POST'])
+@bp_usuarios.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('user_new')
 def crear_usuario():
     if request.method == 'POST':
@@ -86,7 +88,7 @@ Ruta para eliminar un usuario.
 Recibe los parámetros:
 1. user_id: integer.
 """
-@usuarios.route('/eliminar/<int:user_id>', methods=['POST'])
+@bp_usuarios.route('/eliminar/<int:user_id>', methods=['POST'])
 @tiene_permiso('user_destroy')
 def eliminar_usuario(user_id):
     try:
@@ -104,7 +106,7 @@ Ruta para bloquear/desbloquear un usuario.
 Recibe los campos:
 1. bloqueado: boolean.
 """
-@usuarios.route('/bloquear_desbloquear/<int:user_id>', methods=['POST'])
+@bp_usuarios.route('/bloquear_desbloquear/<int:user_id>', methods=['POST'])
 @requiere_system_admin
 def bloquear_desbloquear_usuario(user_id):
     try:
@@ -126,7 +128,7 @@ Recibe los campos:
 1. email: string(120).
 2. alias: string(120).
 """
-@usuarios.route('/asignar_rol/<int:user_id>', methods=['POST'])
+@bp_usuarios.route('/asignar_rol/<int:user_id>', methods=['POST'])
 @requiere_system_admin
 def asignar_desasignar_rol(user_id):
     try:
@@ -155,10 +157,10 @@ Recibe los campos:
 Recibe los parámetros:
 1. user_id: integer.
 """
-@usuarios.route('/actualizar/<int:user_id>', methods=['GET', 'POST'])
+@bp_usuarios.route('/actualizar/<int:user_id>', methods=['GET', 'POST'])
 @tiene_permiso('user_update')
 def actualizar_usuario(user_id):
-    usuario = Usuario.query.get(user_id)
+    usuario = services.obtener_usuario_id(user_id)
 
     if request.method == 'POST':
         data = {
