@@ -8,6 +8,7 @@ from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
 from src.core.bcrypt import bcrypt
 from src.web.crear_tablas import cargar_datos_iniciales
+from src.core import seed
 from src.web.users.routes import usuarios
 
 session = Session()
@@ -39,6 +40,14 @@ def create_app(env="development", static_folder="../../static"):
     def crear_tablas():
         cargar_datos_iniciales()
 
+    @app.cli.command(name="seed-basic")
+    def seed_basic():
+        seed.run()
+
+    @app.route("/")
+    def home():
+        return render_template("home.html")
+    
     # Error handler
     app.register_error_handler(404, handler.not_found_error)
     
