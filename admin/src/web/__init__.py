@@ -49,17 +49,6 @@ def create_app(env="development", static_folder="../../static"):
     def seed_basic():
         seed.run()
 
-    @app.route("/")
-    def home():
-        return render_template("home.html")
-    
-    # Error handler
-
-    #Route principal
-    @app.route('/')
-    def index():
-        return render_template('home.html')
-
     #Error handler
     app.register_error_handler(404, handler.not_found_error)
     
