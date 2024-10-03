@@ -35,7 +35,7 @@ def listar_usuarios():
         permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
 
     """Renderización de la plantilla."""
-    return render_template('listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)
 
 
 """
@@ -78,7 +78,7 @@ def crear_usuario():
             return redirect(url_for('usuarios.crear_usuario'))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('crear_usuario.html')
+    return render_template('usuarios/crear_usuario.html')
 
 
 """
@@ -191,4 +191,4 @@ def actualizar_usuario(user_id):
             return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('actualizar_usuario.html', usuario=usuario)
+    return render_template('usuarios/actualizar_usuario.html', usuario=usuario)

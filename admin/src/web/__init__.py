@@ -8,7 +8,7 @@ from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
 from src.core.bcrypt import bcrypt
 from src.web.crear_tablas import cargar_datos_iniciales
-from src.web.users.routes import usuarios
+from admin.src.web.controllers.usuarios import usuarios
 
 session = Session()
 
@@ -38,6 +38,11 @@ def create_app(env="development", static_folder="../../static"):
     @app.cli.command(name="crear-tablas")
     def crear_tablas():
         cargar_datos_iniciales()
+
+    # Route principal
+    @app.route('/')
+    def index():
+        return render_template('home.html')  # Asegúrate de tener esta plantilla
 
     # Error handler
     app.register_error_handler(404, handler.not_found_error)
