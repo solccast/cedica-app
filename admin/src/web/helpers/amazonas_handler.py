@@ -10,7 +10,6 @@ def amazonas_module_render():
     provinces =  get_json_data_by("localities-and-provinces.json", None)
     amazonas = amazons.list_amazonas(num_page=1, per_page=5)
     kwargs = {
-    "show_navbar": True,
     "diagnostics": diagnostics,
     "provinces": provinces.keys(),
     "localities": [comuna for sublist in provinces.values() for comuna in sublist],
@@ -24,8 +23,8 @@ def create_amazon():
     # Obtengo datos de Selects.
     diagnostics = get_json_data_by("posible-diagnostic.json", "afecciones") #Podría ser Enum
     provinces =  get_json_data_by("localities-and-provinces.json", None)
+
     kwargs = {
-    "show_navbar": True,
     "diagnostics": diagnostics,
     "provinces": provinces.keys(),
     "localities": [comuna for sublist in provinces.values() for comuna in sublist],
@@ -37,7 +36,6 @@ def create_amazon():
 def list_amazons():
     amazonas = amazons.list_amazonas(num_page=1, per_page=5)
     kwargs = {
-    "show_navbar": True,
     "amazonas":amazonas
     }
     return kwargs

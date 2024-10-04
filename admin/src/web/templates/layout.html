@@ -20,6 +20,7 @@
     {% endblock %}
 </head>
 
+{% set show_navbar = show_navbar | default(True) %}
 <body>
     <main>
         <div class="d-flex flex-column min-vh-100">
@@ -35,4 +36,5 @@
     </main>
     {% include 'footer.html' %}
 </body>
+
 </html>
