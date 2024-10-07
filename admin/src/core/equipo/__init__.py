@@ -55,7 +55,7 @@ def delete_miembro(id):
     """
         Metodo que elimina un miembro
     """
-
+    # FALTA ELIMINAR POR CASCADA 
     miembro = find_miembro_by_id(id)
     if miembro:
         miembro.eliminar()
