@@ -3,13 +3,10 @@ from src.core.database import db
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
 from src.core.users.models.permiso import Permiso
+from src.core.cobros.models.cobro import Cobro
 from src.core.bcrypt import bcrypt
 
 def cargar_datos_iniciales():
-    # Asegúrate de que la base de datos esté limpia antes de cargar datos
-    db.drop_all()
-    db.create_all()
-
     # Crear roles
     rol_tecnica = Rol(nombre="Técnica")
     rol_ecuestre = Rol(nombre="Ecuestre")
@@ -63,7 +60,8 @@ def cargar_datos_iniciales():
         permiso_user_show,
     ])
 
-    # Crear 100 usuarios dinámicamente con el rol de "Ecuestre"
+    # Crear 10 usuarios dinámicamente con el rol de "Ecuestre"
+    usuarios_creados = []
     for i in range(1, 10):
         usuario_ecuestre = Usuario(
             email=f"{i}@example.com",
@@ -75,7 +73,23 @@ def cargar_datos_iniciales():
             rol=rol_ecuestre
         )
         db.session.add(usuario_ecuestre)
+        usuarios_creados.append(usuario_ecuestre)
+
+    # Confirmar la creación de los usuarios antes de asociarlos con cobros
+    db.session.commit()
+
+    # Crear algunos cobros para los usuarios creados
+    for i, usuario in enumerate(usuarios_creados, start=1):
+        cobro = Cobro(
+            fecha_pago=datetime.now(),
+            medio_pago="EFECTIVO" if i % 2 == 0 else "TARJETA_CREDITO",
+            monto=1000 * i,
+            observaciones=f"Cobro número {i}",
+            esta_al_dia=True if i % 2 == 0 else False,
+            recibido_por_id=usuario.id  # Asignar al usuario creado
+        )
+        db.session.add(cobro)
 
     # Confirmar los cambios en la base de datos
     db.session.commit()
-    print("Datos iniciales cargados exitosamente.")
+    print("Datos iniciales cargados exitosamente, incluyendo cobros.")

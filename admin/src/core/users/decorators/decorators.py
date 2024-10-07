@@ -1,5 +1,5 @@
 from functools import wraps
-from flask import request, redirect, url_for, flash, session
+from flask import redirect, url_for, session
 from src.core.users.models.usuario import Usuario
 from src.web.controllers.auth import bp_auth
 

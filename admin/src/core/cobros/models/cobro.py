@@ -1,10 +1,11 @@
 from datetime import datetime
 from sqlalchemy import Enum
+import enum
 from src.core.database import db
 from src.core.users.models.usuario import Usuario
 
 """Enum para los medios de pago."""
-class MedioDePagoEnum(Enum):
+class MedioDePagoEnum(enum.Enum):
     EFECTIVO = "Efectivo"
     TARJETA_CREDITO = "Tarjeta de Crédito"
     TARJETA_DEBITO = "Tarjeta de Débito"
@@ -25,7 +26,7 @@ class Cobro(db.Model):
     recibido_por_id = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
 
     """Relación entre cobro y usuario que recibe el dinero."""
-    usuario = db.relationship("Usuario", back_populates="usuarios")
+    usuario = db.relationship("Usuario", back_populates="cobros")
 
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())
