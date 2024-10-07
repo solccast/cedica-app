@@ -1,4 +1,3 @@
-from src.core.database import db
 from src.core.users.models.usuario import Usuario
 
 """Validación de los datos ingresados para crear un usuario."""
