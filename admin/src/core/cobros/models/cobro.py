@@ -22,7 +22,7 @@ class Cobro(db.Model):
     esta_al_dia = db.Column(db.Boolean, nullable=False, default=True)
 
     """Clave foránea para acceder al usuario que recibe el dinero."""
-    recibido_por = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
+    recibido_por_id = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
 
     """Relación entre cobro y usuario que recibe el dinero."""
     usuario = db.relationship("Usuario", back_populates="usuarios")
