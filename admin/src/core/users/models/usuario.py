@@ -17,9 +17,6 @@ class Usuario(db.Model):
 
     """Relación entre usuario y rol."""
     rol = db.relationship("Rol", back_populates="usuarios")
-
-    """Relación entre cobro y usuario que recibe el dinero."""
-    cobros = db.relationship("Cobro", back_populates="usuario")
     
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())

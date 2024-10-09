@@ -2,8 +2,8 @@ from src.core.database import db
 from datetime import datetime
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import asc, desc
-from src.core.cobros.models.cobro import Cobro
-from src.core.users.models.usuario import Usuario
+from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
+from src.core.equipo.miembro import Miembro
 
 """Creación de un cobro."""
 def crear_cobro(data):
@@ -14,7 +14,6 @@ def crear_cobro(data):
             medio_pago=data['medio_pago'],
             monto=data['monto'],
             observaciones=data['observaciones'],
-            esta_al_dia=data['esta_al_dia'],
             recibido_por_id=data['recibido_por_id']
         )
 
@@ -33,7 +32,7 @@ def crear_cobro(data):
 def obtener_cobros(query_params):
 
     """Obtención de todos los cobros junto con el usuario que recibe el dinero."""
-    query = Cobro.query.join(Usuario, Cobro.recibido_por_id == Usuario.id)
+    query = Cobro.query.join(Miembro, Cobro.recibido_por_id == Miembro.id)
 
     """Búsqueda opcional de los cobros por fecha, chequeando que no esté vacío."""
     if 'fecha_inicio' in query_params and query_params['fecha_inicio'] and 'fecha_fin' in query_params and query_params['fecha_fin']:
@@ -43,15 +42,16 @@ def obtener_cobros(query_params):
 
     """Búsqueda opcional de los cobros por medio de pago, chequeando que no esté vacío."""
     if 'medio_pago' in query_params and query_params['medio_pago']:
-        query = query.filter_by(medio_pago=query_params['medio_pago'])
+        medio_pago_enum = MedioDePagoEnum[query_params['medio_pago'].replace(" ", "_").upper()]
+        query = query.filter(Cobro.medio_pago == medio_pago_enum)
 
     """Búsqueda opcional de los cobros por nombre del usuario que lo recibe, chequeando que no esté vacío."""
     if 'nombre_recibido_por' in query_params and query_params['nombre_recibido_por']:
-        query = query.filter(Usuario.nombre.ilike(f"%{query_params['nombre_recibido_por']}%"))
+        query = query.filter(Miembro.nombre.ilike(f"%{query_params['nombre_recibido_por']}%"))
 
     """Búsqueda opcional de los cobros por apellido del usuario que lo recibe, chequeando que no esté vacío."""
     if 'apellido_recibido_por' in query_params and query_params['apellido_recibido_por']:
-        query = query.filter(Usuario.apellido.ilike(f"%{query_params['apellido_recibido_por']}%"))
+        query = query.filter(Miembro.apellido.ilike(f"%{query_params['apellido_recibido_por']}%"))
 
     """
     Ordenamiento de los cobros, sort_by indica la condición de ordenamiento que es la fecha de pago,
@@ -71,7 +71,19 @@ def obtener_cobros(query_params):
     Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    cobros_paginados = query.paginate(page=pagina, per_page=25, error_out=False)
+    cobros_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
 
     """Retorno de los cobros paginados."""
     return cobros_paginados
+
+
+"""Eliminación de un cobro."""
+def eliminar_cobro(cobro_id):
+
+    """Se obtiene el cobro."""
+    cobro = Cobro.query.get(cobro_id)
+    
+    """Eliminación del cobro en la BD."""
+    if cobro:
+        db.session.delete(cobro)
+        db.session.commit()

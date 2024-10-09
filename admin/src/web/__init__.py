@@ -7,6 +7,7 @@ from src.web.controllers.auth import bp_auth
 from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.usuarios import bp_usuarios
+from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
@@ -16,12 +17,14 @@ session = Session()
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+    
 
     #Blueprints
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
     app.register_blueprint(bp_amazonas)
     app.register_blueprint(bp_usuarios)
+    app.register_blueprint(bp_cobros)
 
     #Init database
     database.init_app(app)

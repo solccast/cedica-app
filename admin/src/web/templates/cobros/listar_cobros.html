@@ -1,0 +1,101 @@
+{% extends 'cobros/navegacion.html' %}
+
+{% block listado %}
+<!-- Tabla de cobros, junto a los botones con el resto de operaciones. -->
+{% if 'cobro_index' in permisos %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Fecha de Pago</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if cobros.items %}
+        {% for cobro in cobros.items %}
+        <tr>
+            <td>{{ cobro.fecha_pago.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <!-- Verifica si el usuario tiene permiso para ver detalles. -->
+                {% if 'cobro_show' in permisos %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#detallesModal{{ cobro.id }}">
+                    Ver Detalles
+                </button>
+
+                <!-- Modal para el manejo de información del cobro. -->
+                <div class="modal fade" id="detallesModal{{ cobro.id }}" tabindex="-1"
+                    aria-labelledby="detallesModalLabel{{ cobro.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="detallesModalLabel{{ cobro.id }}">Detalles del Cobro</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Fecha de Pago:</strong> {{ cobro.fecha_pago.strftime('%Y-%m-%d') }}</p>
+                                <p><strong>Medio de Pago:</strong> {{ cobro.medio_pago.value }}</p>
+                                <p><strong>Nombre:</strong> {{ cobro.miembro.nombre }}</p>
+                                <p><strong>Apellido:</strong> {{ cobro.miembro.apellido }}</p>
+                                <p><strong>Monto:</strong> {{ cobro.monto }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Verifica si el usuario tiene permiso para eliminar un cobro. -->
+                {% if 'cobro_destroy' in permisos %}
+                <form action="{{ url_for('cobros.eliminar_cobro', cobro_id=cobro.id) }}" method="POST" class="d-inline">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
+                </form>
+                {% endif %}
+
+                <!-- Verifica si el usuario tiene permiso para actualizar un cobro. -->
+                {% if 'cobro_update' in permisos %}
+                <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id) }}"
+                    class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+            <td colspan="2" class="text-center">No se encontraron resultados</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- Paginación de los cobros. -->
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if cobros.has_prev %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('cobros.listar_cobros', page=cobros.prev_num, fecha_inicio=request.args.get('fecha_inicio'), fecha_fin=request.args.get('fecha_fin'), medio_pago=request.args.get('medio_pago'), nombre_recibido_por=request.args.get('nombre_recibido_por'), apellido_recibido_por=request.args.get('apellido_recibido_por'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">
+                Anterior
+            </a>
+        </li>
+        {% endif %}
+        {% if cobros.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('cobros.listar_cobros', page=cobros.next_num, fecha_inicio=request.args.get('fecha_inicio'), fecha_fin=request.args.get('fecha_fin'), medio_pago=request.args.get('medio_pago'), nombre_recibido_por=request.args.get('nombre_recibido_por'), apellido_recibido_por=request.args.get('apellido_recibido_por'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">
+                Siguiente
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% else %}
+<div class="alert alert-danger" role="alert">
+    No tienes permisos para ver la lista de cobros.
+</div>
+{% endif %}
+{% endblock %}

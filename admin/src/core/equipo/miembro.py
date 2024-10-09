@@ -70,6 +70,8 @@ class Miembro(db.Model):
     eliminado = db.Column(db.Boolean, default=False)
     usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
     
+    """Relación entre cobro y miembro que recibe el dinero."""
+    cobros = db.relationship("Cobro", back_populates="miembro")
 
     def __repr__(self):
         return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"

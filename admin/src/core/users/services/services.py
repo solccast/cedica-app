@@ -2,6 +2,7 @@ from src.core.database import db
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
 from src.core.bcrypt import bcrypt
+from flask import session
 from sqlalchemy import asc, desc
 
 """Creación de un usuario."""
@@ -28,8 +29,11 @@ def crear_usuario(data):
 """Obtener usuarios con búsqueda, ordenamiento y paginación."""
 def obtener_usuarios(query_params):
 
-    """Obtención de todos los usuarios."""
+    """Obtención de todos los usuarios exceptuando el que tiene la sesión actual."""
     query = Usuario.query
+    email = session.get('user')
+    if email:
+        query = query.filter(Usuario.email != email)
 
     """Búsqueda opcional de los usuarios por email, chequeando que no esté vacío."""
     if 'email' in query_params and query_params['email']:
@@ -78,7 +82,7 @@ def obtener_usuarios(query_params):
     Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    usuarios_paginados = query.paginate(page=pagina, per_page=25, error_out=False)
+    usuarios_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
 
     """Retorno de los usuarios paginados."""
     return usuarios_paginados

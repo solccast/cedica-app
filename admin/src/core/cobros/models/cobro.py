@@ -2,7 +2,7 @@ from datetime import datetime
 from sqlalchemy import Enum
 import enum
 from src.core.database import db
-from src.core.users.models.usuario import Usuario
+from src.core.equipo.miembro import Miembro
 
 """Enum para los medios de pago."""
 class MedioDePagoEnum(enum.Enum):
@@ -20,13 +20,12 @@ class Cobro(db.Model):
     medio_pago = db.Column(Enum(MedioDePagoEnum), nullable=False)
     monto = db.Column(db.Float, nullable=False)
     observaciones = db.Column(db.Text, nullable=True)
-    esta_al_dia = db.Column(db.Boolean, nullable=False, default=True)
 
-    """Clave foránea para acceder al usuario que recibe el dinero."""
-    recibido_por_id = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
+    """Clave foránea para acceder al miembro del equipo que recibe el dinero."""
+    recibido_por_id = db.Column(db.Integer, db.ForeignKey('miembros.id'), nullable=False)
 
-    """Relación entre cobro y usuario que recibe el dinero."""
-    usuario = db.relationship("Usuario", back_populates="cobros")
+    """Relación entre cobro y miembre del equipo que recibe el dinero."""
+    miembro = db.relationship("Miembro", back_populates="cobros")
 
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())

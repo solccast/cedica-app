@@ -18,7 +18,3 @@ def validar_crear_cobro(data):
     """Verificación de que el campo recibido_por_id no esté vacío y referencie a un usuario válido."""
     if 'recibido_por_id' not in data or not Usuario.query.get(data['recibido_por_id']):
         raise ValueError("Debe seleccionar un miembro válido que recibe el dinero.")
-
-    """Verificación de que el campo esta_al_dia no esté vacío y sea de tipo boolean."""
-    if 'esta_al_dia' not in data or not isinstance(data['esta_al_dia'], bool):
-        raise ValueError("El campo 'esta_al_dia' debe ser verdadero o falso.")

@@ -25,6 +25,11 @@ def cargar_datos_iniciales():
     permiso_user_destroy = Permiso(nombre="user_destroy")
     permiso_user_update = Permiso(nombre="user_update")
     permiso_user_show = Permiso(nombre="user_show")
+    permiso_cobro_show = Permiso(nombre="cobro_show")
+    permiso_cobro_index = Permiso(nombre="cobro_index")
+    permiso_cobro_update = Permiso(nombre="cobro_update")
+    permiso_cobro_create = Permiso(nombre="cobro_create")
+    permiso_cobro_destroy = Permiso(nombre="cobro_destroy")
 
     # Agregar permisos a la sesión
     db.session.add(permiso_user_index)
@@ -39,11 +44,19 @@ def cargar_datos_iniciales():
         permiso_user_new,
         permiso_user_update,
         permiso_user_show,
+        permiso_cobro_show,
+        permiso_cobro_index,
+        permiso_cobro_update,
+        permiso_cobro_create,
+        permiso_cobro_destroy
     ])
 
     rol_ecuestre.permisos.extend([
-        permiso_user_destroy,
+        permiso_user_index,
+        permiso_user_new,
+        permiso_user_update,
         permiso_user_show,
+        permiso_user_destroy
     ])
 
     rol_voluntariado.permisos.extend([
@@ -70,7 +83,7 @@ def cargar_datos_iniciales():
             activo=True,
             bloqueado=False,
             system_admin=True,
-            rol=rol_ecuestre
+            rol=rol_tecnica if i % 2 == 1 else rol_administracion,
         )
         db.session.add(usuario_ecuestre)
         usuarios_creados.append(usuario_ecuestre)
@@ -85,8 +98,7 @@ def cargar_datos_iniciales():
             medio_pago="EFECTIVO" if i % 2 == 0 else "TARJETA_CREDITO",
             monto=1000 * i,
             observaciones=f"Cobro número {i}",
-            esta_al_dia=True if i % 2 == 0 else False,
-            recibido_por_id=usuario.id  # Asignar al usuario creado
+            recibido_por_id=1 if i % 2 == 0 else 2
         )
         db.session.add(cobro)
 

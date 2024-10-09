@@ -14,7 +14,7 @@ def login():
 
 @bp_auth.post("/")
 def authenticate():
-    from admin.src.web.controllers.usuarios import usuarios
+    from src.web.controllers.usuarios import bp_usuarios
     """
     Valida los datos recibidos para confirmar el acceso al sitio o no.
 
@@ -32,7 +32,7 @@ def authenticate():
     flash("Bienvenido, la sesión se inició correctamente", "success")    
     print("Bienvenido, la sesión se inició correctamente")    
 
-    return redirect(url_for("home"))
+    return redirect(url_for("usuarios.listar_usuarios"))
 
 
 @bp_auth.get("/salir")
