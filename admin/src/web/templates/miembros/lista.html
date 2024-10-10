@@ -6,7 +6,7 @@
   {{ super() }}
 {% endblock %}
 
-{% block contenido %}
+{% block content %}
 
 <div> <!--Contenedor de toda la table -->
     <table class="table">
@@ -25,12 +25,17 @@
                 <td>{{miembro.apellido}}</td>
                 <td>{{miembro.dni}}</td>
                 <td>{{miembro.email}}</td>
-                <td>{{miembro.profesion.value}}</td>
-                <td>{{miembro.puesto_laboral.value}}</td>
-                <td>{{miembro.condicion.value}}</td>
-                <td>{{miembro.activo}}</td>
-                <td>{% include 'auxiliares/botones_crud.html' %}</td>
-            </tr>
+                <td>{{'Si' if miembro.usuario_id else 'No'}}</td>
+                <td>{{'Si' if miembro.activo else 'No'}}</td>
+                <td>
+                  <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
+                    <button type="submit" class="btn btn-primary">Ver</button>
+                  </form>
+                  <form action="{{url_for('miembros.asociar_usuario')}}" method="get">
+                    <button type="submit" class="btn btn-primary"> Asociar usuario</button>
+                  </form>
+                </td>
+              </tr>
             {% endfor %}
         </tbody>
       </table>
