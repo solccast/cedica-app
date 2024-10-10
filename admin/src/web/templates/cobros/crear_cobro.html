@@ -10,10 +10,11 @@
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select class="form-select" id="medio_pago" name="medio_pago" required>
                 <option value="">Seleccionar Medio de Pago</option>
-                <option value="Efectivo">Efectivo</option>
-                <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
-                <option value="Tarjeta de Débito">Tarjeta de Débito</option>
-                <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TARJETA_CREDITO">Tarjeta de Crédito</option>
+                <option value="TARJETA_DEBITO">Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA">Transferencia Bancaria</option>
+                <option value="OTRO">Otro</option>
             </select>
         </div>
         <div class="mb-3">
@@ -36,9 +37,9 @@
             </select>
         </div>
         <div class="mb-3">
-            <label for="amazona_id" class="form-label">Amazona/Jinete</label>
+            <label for="amazona_id" class="form-label">Jinete/Amazona</label>
             <select class="form-select" id="amazona_id" name="amazona_id" required>
-                <option value="">Seleccionar Amazona/Jinete</option>
+                <option value="">Seleccionar Jinete/Amazona</option>
                 {% for amazona in amazonas %}
                     <option value="{{ amazona.id }}">Dni: {{ amazona.dni }} - Nombre: {{ amazona.nombre }} - Apellido: {{ amazona.apellido }}</option>
                 {% endfor %}

@@ -12,7 +12,7 @@ def crear_cobro(data):
         """Creación del cobro."""
         cobro = Cobro(
             fecha_pago=datetime.now(),
-            medio_pago=data['medio_pago'],
+            medio_pago=MedioDePagoEnum[data['medio_pago']],
             monto=data['monto'],
             observaciones=data['observaciones'],
             recibido_por_id=data['recibido_por_id'],
@@ -27,7 +27,8 @@ def crear_cobro(data):
     except SQLAlchemyError as error:
         """Manejo del error en caso que la BD falle."""
         db.session.rollback()
-        return {"error": f"Error al registrar el cobro: {str(error)}."}
+
+        raise Exception(f"Error al registrar el cobro.")
     
 
 """Obtener cobros con búsqueda, ordenamiento y paginación."""
@@ -109,7 +110,8 @@ def actualizar_cobro(cobro_id, data):
     except SQLAlchemyError as error:
         """Manejo del error en caso que la BD falle."""
         db.session.rollback()
-        return {"error": f"Error al actualizar el cobro: {str(error)}."}
+
+        raise Exception(f"Error al actualizar el cobro.")
 
 
 """Eliminación de un cobro."""
@@ -128,7 +130,8 @@ def eliminar_cobro(cobro_id):
     except SQLAlchemyError as error:
         """Manejo del error en caso que la BD falle."""
         db.session.rollback()
-        return {"error": f"Error al eliminar el cobro: {str(error)}."}
+
+        raise Exception(f"Error al eliminar el cobro.")
 
 
 """Obtener cobro a partir del id."""

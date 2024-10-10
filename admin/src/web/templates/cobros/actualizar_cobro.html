@@ -42,7 +42,7 @@
             </select>
         </div>
         <div class="mb-3">
-            <label for="amazona_id" class="form-label">Jinete y amazona</label>
+            <label for="amazona_id" class="form-label">Jinete/Amazona</label>
             <select name="amazona_id" class="form-select" id="amazona_id" required>
                 {% for amazona in amazonas %}
                 <option value="{{ amazona.id }}" {% if cobro.amazona_id==amazona.id %}selected{% endif %}>

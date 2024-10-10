@@ -9,9 +9,9 @@ from src.core.database import db
 def validar_crear_cobro(data):
 
     """Verificación de que el campo medio_pago no esté vacío y sea válido."""
-    medios_de_pago_permitidos = ['Efectivo', 'Tarjeta de Crédito', 'Tarjeta de Débito', 'Transferencia Bancaria']
-    if 'medio_pago' not in data or data['medio_pago'] not in medios_de_pago_permitidos:
-        raise ValueError(f"El medio de pago debe ser uno de los siguientes: {', '.join(medios_de_pago_permitidos)}.")
+    medios_permitidos = [medio.name for medio in MedioDePagoEnum]
+    if 'medio_pago' in data and data['medio_pago'] not in medios_permitidos:
+        raise ValueError("El medio de pago proporcionado no es válido.")
 
     """Verificación de que el monto no esté vacío y sea un número positivo."""
     if 'monto' not in data or not isinstance(data['monto'], (int, float)) or data['monto'] <= 0:

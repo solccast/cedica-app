@@ -133,6 +133,8 @@ def crear_cobro():
             'recibido_por_id': int(request.form['recibido_por_id']),
             'amazona_id': int(request.form['amazona_id'])
         }
+
+        print(data)
         
         try:
             validations.validar_crear_cobro(data)
@@ -148,8 +150,14 @@ def crear_cobro():
             """En caso de haber un error se redirecciona al formulario de creación de cobros."""
             return redirect(url_for('cobros.crear_cobro'))
 
+    """Obtención de la lista de miembros."""
+    miembros = services.obtener_miembros()
+
+    """Obtención de la lista de amazonas."""
+    amazonas = services.obtener_amazonas()
+
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('cobros/crear_cobro.html')
+    return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas)
 
 
 
