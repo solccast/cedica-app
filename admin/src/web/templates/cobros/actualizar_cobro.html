@@ -10,7 +10,7 @@
         <div class="mb-3">
             <label for="fecha_pago" class="form-label">Fecha de Pago</label>
             <input type="datetime-local" name="fecha_pago" class="form-control" id="fecha_pago"
-                value="{{ cobro.fecha_pago.strftime('%Y-%m-%dT%H:%M') }}" required>
+                value="{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M:%S') }}" required>
         </div>
         <div class="mb-3">
             <label for="medio_pago" class="form-label">Medio de Pago</label>
