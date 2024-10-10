@@ -3,6 +3,7 @@ from sqlalchemy import Enum
 import enum
 from src.core.database import db
 from src.core.equipo.miembro import Miembro
+from src.core.models.amazonas import Amazona
 
 """Enum para los medios de pago."""
 class MedioDePagoEnum(enum.Enum):
@@ -24,8 +25,14 @@ class Cobro(db.Model):
     """Clave foránea para acceder al miembro del equipo que recibe el dinero."""
     recibido_por_id = db.Column(db.Integer, db.ForeignKey('miembros.id'), nullable=False)
 
-    """Relación entre cobro y miembre del equipo que recibe el dinero."""
+    """Relación entre cobro y miembro del equipo que recibe el dinero."""
     miembro = db.relationship("Miembro", back_populates="cobros")
+
+    """Clave foránea para acceder al amazona."""
+    amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
+
+    """Relación entre cobro y amazona."""
+    amazona = db.relationship("Amazona", back_populates="cobros")
 
     created_at = db.Column(db.DateTime, default=datetime.now())
     updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())

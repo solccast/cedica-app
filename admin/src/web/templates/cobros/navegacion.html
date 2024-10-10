@@ -40,7 +40,8 @@
         <label for="medio_pago" class="form-label">Ordenar por</label>
         <select name="sort_by" class="form-select">
             <option value="">Seleccionar</option>
-            <option value="fecha_pago" {% if request.args.get('sort_by')=='fecha_pago' %}selected{% endif %}>Fecha de Pago</option>
+            <option value="fecha_pago" {% if request.args.get('sort_by')=='fecha_pago' %}selected{% endif %}>Fecha de
+                Pago</option>
         </select>
     </div>
     <div class="col-md-2">
@@ -51,12 +52,16 @@
             <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
         </select>
     </div>
-
-    <!-- Botones -->
     <div class="col-md-4">
         <button type="submit" class="btn btn-primary">Buscar</button>
-        <a href="{{ url_for('cobros.buscar_cobros') }}" class="btn btn-secondary">Limpiar</a>
     </div>
+
+    <!-- Verifica si el usuario tiene permiso para crear un cobro. -->
+    {% if 'cobro_new' in permisos %}
+    <div class="col-md-1">
+        <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro') }}">Crear</a>
+    </div>
+    {% endif %}
 </form>
 
 <!-- Bloque para el contenido específico de cada plantilla. -->

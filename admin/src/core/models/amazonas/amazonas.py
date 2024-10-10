@@ -20,6 +20,8 @@ class Amazona(db.Model):
     contacto_emergencia = db.Column(db.String(20))
     tel_emergencia = db.Column(db.String(20))
     
+    """Relación entre cobro y amazona."""
+    cobros = db.relationship("Cobro", back_populates="amazona")
     
     def __repr__(self):
         return f'<Amazona {self.nombre} {self.apellido} - DNI: {self.dni}>'

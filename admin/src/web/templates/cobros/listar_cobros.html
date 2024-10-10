@@ -36,8 +36,9 @@
                             <div class="modal-body">
                                 <p><strong>Fecha de Pago:</strong> {{ cobro.fecha_pago.strftime('%Y-%m-%d') }}</p>
                                 <p><strong>Medio de Pago:</strong> {{ cobro.medio_pago.value }}</p>
-                                <p><strong>Nombre:</strong> {{ cobro.miembro.nombre }}</p>
-                                <p><strong>Apellido:</strong> {{ cobro.miembro.apellido }}</p>
+                                <p><strong>Dni del jinete y amazona:</strong> {{ cobro.amazona.dni }}</p>
+                                <p><strong>Nombre miembro:</strong> {{ cobro.miembro.nombre }}</p>
+                                <p><strong>Apellido miembro:</strong> {{ cobro.miembro.apellido }}</p>
                                 <p><strong>Monto:</strong> {{ cobro.monto }}</p>
                             </div>
                             <div class="modal-footer">
@@ -59,7 +60,7 @@
                 <!-- Verifica si el usuario tiene permiso para actualizar un cobro. -->
                 {% if 'cobro_update' in permisos %}
                 <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id) }}"
-                    class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
+                    class="btn btn-outline-primary btn-sm">Actualizar cobro</a>
                 {% endif %}
             </td>
         </tr>

@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import asc, desc
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
+from src.core.models.amazonas import Amazona
 
 """Creación de un cobro."""
 def crear_cobro(data):
@@ -14,7 +15,8 @@ def crear_cobro(data):
             medio_pago=data['medio_pago'],
             monto=data['monto'],
             observaciones=data['observaciones'],
-            recibido_por_id=data['recibido_por_id']
+            recibido_por_id=data['recibido_por_id'],
+            amazona_id=data['amazona_id']
         )
 
         """Almacenamiento del cobro en la BD."""
@@ -77,13 +79,68 @@ def obtener_cobros(query_params):
     return cobros_paginados
 
 
+"""Actualizar un cobro."""
+def actualizar_cobro(cobro_id, data):
+    try:
+        """Se obtiene el cobro."""
+        cobro = obtener_cobro(cobro_id)
+
+        """Actualización del cobro con los datos provistos."""
+        if cobro:
+            if 'fecha_pago' in data:
+                cobro.fecha_pago = data['fecha_pago']
+            if 'medio_pago' in data:
+                medio_pago = data['medio_pago']
+                cobro.medio_pago = MedioDePagoEnum[medio_pago]
+            if 'monto' in data:
+                cobro.monto = data['monto']
+            if 'observaciones' in data:
+                cobro.observaciones = data['observaciones']
+            if 'recibido_por_id' in data:
+                cobro.recibido_por_id = data['recibido_por_id']
+            if 'amazona_id' in data:
+                cobro.amazona_id = data['amazona_id']
+
+            """Almacenamiento del cobro en la BD."""
+            db.session.commit()
+
+        return {"mensaje": "Cobro actualizado exitosamente."}
+    
+    except SQLAlchemyError as error:
+        """Manejo del error en caso que la BD falle."""
+        db.session.rollback()
+        return {"error": f"Error al actualizar el cobro: {str(error)}."}
+
+
 """Eliminación de un cobro."""
 def eliminar_cobro(cobro_id):
+    try:
+        """Se obtiene el cobro."""
+        cobro = Cobro.query.get(cobro_id)
+        
+        """Eliminación del cobro en la BD."""
+        if cobro:
+            db.session.delete(cobro)
+            db.session.commit()
 
-    """Se obtiene el cobro."""
-    cobro = Cobro.query.get(cobro_id)
-    
-    """Eliminación del cobro en la BD."""
-    if cobro:
-        db.session.delete(cobro)
-        db.session.commit()
+        return {"mensaje": "Cobro eliminado exitosamente."}
+
+    except SQLAlchemyError as error:
+        """Manejo del error en caso que la BD falle."""
+        db.session.rollback()
+        return {"error": f"Error al eliminar el cobro: {str(error)}."}
+
+
+"""Obtener cobro a partir del id."""
+def obtener_cobro(cobro_id):
+    return Cobro.query.get(cobro_id)
+
+
+"""Obtener todos los miembros."""
+def obtener_miembros():
+    return Miembro.query.all()
+
+
+"""Obtener todos los amazonas."""
+def obtener_amazonas():
+    return Amazona.query.all()

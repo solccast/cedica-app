@@ -1,0 +1,55 @@
+{% extends 'usuarios/base.html' %}
+
+{% block title %}Crear Cobro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="my-4">Crear Nuevo Cobro</h1>
+    <form method="POST" action="{{ url_for('cobros.crear_cobro') }}">
+        <div class="mb-3">
+            <label for="medio_pago" class="form-label">Medio de Pago</label>
+            <select class="form-select" id="medio_pago" name="medio_pago" required>
+                <option value="">Seleccionar Medio de Pago</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="monto" class="form-label">Monto</label>
+            <input type="number" class="form-control" id="monto" name="monto" placeholder="Monto" min="0" step="0.01"
+                required>
+        </div>
+        <div class="mb-3">
+            <label for="observaciones" class="form-label">Observaciones</label>
+            <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                placeholder="Observaciones"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="recibido_por_id" class="form-label">Recibido por</label>
+            <select class="form-select" id="recibido_por_id" name="recibido_por_id" required>
+                <option value="">Seleccionar Miembro</option>
+                {% for miembro in miembros %}
+                    <option value="{{ miembro.id }}">Dni: {{ miembro.dni }} - Nombre: {{ miembro.nombre }} - Apellido: {{ miembro.apellido }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="amazona_id" class="form-label">Amazona/Jinete</label>
+            <select class="form-select" id="amazona_id" name="amazona_id" required>
+                <option value="">Seleccionar Amazona/Jinete</option>
+                {% for amazona in amazonas %}
+                    <option value="{{ amazona.id }}">Dni: {{ amazona.dni }} - Nombre: {{ amazona.nombre }} - Apellido: {{ amazona.apellido }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Botón para crear cobro. -->
+        <button type="submit" class="btn btn-primary">Crear Cobro</button>
+    </form>
+
+    <!-- Botón para volver al listado. -->
+    <a href="{{ url_for('cobros.listar_cobros') }}" class="btn btn-secondary mt-3">Volver al listado de cobros</a>
+</div>
+{% endblock %}
