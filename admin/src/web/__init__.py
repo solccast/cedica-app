@@ -7,6 +7,7 @@ from src.web.controllers.auth import bp_auth
 from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.usuarios import bp_usuarios
+from src.web.controllers.payments import bp_payments
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
@@ -22,6 +23,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_miembros)
     app.register_blueprint(bp_amazonas)
     app.register_blueprint(bp_usuarios)
+    app.register_blueprint(bp_payments)
 
     #Init database
     database.init_app(app)
