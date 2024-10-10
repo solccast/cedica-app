@@ -22,9 +22,9 @@
     <div class="mb-3">
         <label for="tipo_pago" class="form-label">Tipo de Pago</label>
         <select class="form-control" id="tipo_pago" name="tipo_pago" required>
-            <option value="transferencia" {% if pago and pago.tipo_pago == 'transferencia' %}selected{% endif %}>Transferencia</option>
-            <option value="efectivo" {% if pago and pago.tipo_pago == 'efectivo' %}selected{% endif %}>Efectivo</option>
-            <option value="cheque" {% if pago and pago.tipo_pago == 'cheque' %}selected{% endif %}>Cheque</option>
+            <option value="honorarios" {% if pago and pago.tipo_pago == 'honorarios' %}selected{% endif %}>Honorarios</option>
+            <option value="proveedor" {% if pago and pago.tipo_pago == 'proveedor' %}selected{% endif %}>Proveedor</option>
+            <option value="gastos_varios" {% if pago and pago.tipo_pago == 'gastos_varios' %}selected{% endif %}>Gastos Varios</option>
         </select>
     </div>
     <div class="mb-3">

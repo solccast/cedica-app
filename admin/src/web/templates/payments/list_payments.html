@@ -6,6 +6,31 @@
 
 {% block content %}
 <h1>Lista de Pagos</h1>
+
+<!-- Formulario para filtrar los pagos -->
+<form method="GET" action="{{ url_for('payments.list_pagos') }}" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="fecha_inicio" class="form-label">Fecha Inicio</label>
+        <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio" value="{{ request.args.get('fecha_inicio') }}">
+    </div>
+    <div class="col-md-4">
+        <label for="fecha_fin" class="form-label">Fecha Fin</label>
+        <input type="date" class="form-control" id="fecha_fin" name="fecha_fin" value="{{ request.args.get('fecha_fin') }}">
+    </div>
+    <div class="col-md-4">
+        <label for="tipo_pago" class="form-label">Tipo de Pago</label>
+        <select class="form-control" id="tipo_pago" name="tipo_pago">
+            <option value="">-- Todos --</option>
+            <option value="honorarios" {% if request.args.get('tipo_pago') == 'honorarios' %}selected{% endif %}>Honorarios</option>
+            <option value="proveedor" {% if request.args.get('tipo_pago') == 'proveedor' %}selected{% endif %}>Proveedor</option>
+            <option value="gastos_varios" {% if request.args.get('tipo_pago') == 'gastos_varios' %}selected{% endif %}>Gastos Varios</option>
+        </select>
+    </div>
+    <div class="col-md-12">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+    </div>
+</form>
+
 <a href="{{ url_for('payments.nuevo_pago') }}" class="btn btn-primary">Nuevo Pago</a>
 <table class="table">
     <thead>

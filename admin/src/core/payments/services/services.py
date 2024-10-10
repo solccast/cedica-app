@@ -3,18 +3,14 @@ from src.core.payments.models.pay import Pago
 
 def obtener_pagos(filtros):
     query = db.session.query(Pago)
-    
-    if 'beneficiario' in filtros:
-        query = query.filter(Pago.beneficiario.like(f"%{filtros['beneficiario']}%"))
-    if 'fecha_inicio' in filtros and 'fecha_fin' in filtros:
-        query = query.filter(Pago.fecha_pago.between(filtros['fecha_inicio'], filtros['fecha_fin']))
-    if 'tipo_pago' in filtros:
-        query = query.filter(Pago.tipo_pago == filtros['tipo_pago'])
-    if 'sort_by' in filtros:
-        order = filtros.get('order', 'asc')
-        query = query.order_by(getattr(Pago, filtros['sort_by']).desc() if order == 'desc' else getattr(Pago, filtros['sort_by']).asc())
+       
+    # Ordenación por fecha de pago (ascendente o descendente)
+    if 'sort_by' in filtros and filtros['sort_by'] == 'fecha_pago':
+        order = filtros.get('order', 'asc')  # Orden ascendente por defecto
+        query = query.order_by(Pago.fecha_pago.desc() if order == 'desc' else Pago.fecha_pago.asc())
     
     return query.all()
+
 
 def crear_pago(data):
     nuevo_pago = Pago(**data)

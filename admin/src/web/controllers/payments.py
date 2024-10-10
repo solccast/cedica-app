@@ -7,7 +7,12 @@ bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 # Ruta para listar todos los pagos
 @bp_payments.get('/')
 def list_pagos():
-    pagos = obtener_pagos({})
+    filtros = {
+        'fecha_inicio': request.args.get('fecha_inicio'),
+        'fecha_fin': request.args.get('fecha_fin'),
+        'tipo_pago': request.args.get('tipo_pago'),
+    }
+    pagos = obtener_pagos(filtros)
     headers = ["ID", "Beneficiario", "Monto", "Fecha de Pago", "Tipo de Pago", "Descripción", "Acciones"]
     return render_template('payments/list_payments.html', pagos=pagos, headers=headers)
 
