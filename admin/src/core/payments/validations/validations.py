@@ -1,6 +1,6 @@
 from datetime import datetime
 from src.core.database import db
-from src.core.pagos.models.pago import Pago
+from src.core.payments.models.pay import Pago
 
 """Validación de los datos ingresados para registrar un pago."""
 def validar_registro_pago(data):
