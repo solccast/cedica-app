@@ -52,7 +52,7 @@ class Miembro(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nombre = db.Column(db.String(120), nullable=False)
     apellido = db.Column(db.String(120), nullable=False)
-    dni = db.Column(db.String(10), nullable=False)
+    dni = db.Column(db.String(10), nullable=False, unique=True)
     email = db.Column(db.String(255), nullable=False)
     domicilio = db.Column(db.String(255), nullable=False)
     localidad = db.Column(db.String(120), nullable=False)
@@ -83,4 +83,5 @@ class Miembro(db.Model):
     def eliminar(self):
         self.eliminado = True
 
-        
+    def asociar_usuario(self, usuario_id):
+        self.usuario_id = usuario_id

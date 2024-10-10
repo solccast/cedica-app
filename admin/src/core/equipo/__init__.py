@@ -17,7 +17,8 @@ def list_miembros():
     """
         Metodo que lista los miembros
     """
-    return Miembro.query.all()
+    return Miembro.query.filter_by(eliminado = False).all()
+
 
 
 def find_miembro_by_id(id):
@@ -31,8 +32,14 @@ def find_miembro_by_email(email):
     """
         Metodo que obtiene un miembro por su email
     """
-    return Miembro.query.filter_by(email=email).first()
+    return Miembro.query.filter_by(email=email, eliminado=False).first()
 
+
+def find_miembro_by_dni(dni):
+    """
+        Metodo que obtiene un miembro por su dni
+    """
+    return Miembro.query.filter_by(dni=dni, eliminado=False).first()
 
 
 def update_miembro(**kwargs):
@@ -59,7 +66,7 @@ def delete_miembro(id):
     miembro = find_miembro_by_id(id)
     if miembro:
         miembro.eliminar()
-        miembro.commit() 
+        db.session.commit()
 
     return miembro
 
@@ -104,3 +111,27 @@ def profesion_existe(nombre_profesion):
         Metodo que verifica si una profesion existe
     """
     return (nombre_profesion in obtener_profesiones())
+
+
+def asociar_miembro_a_usuario(miembro_id, usuario_id):
+    """
+        Metodo que asocia un miembro a la cuenta de un usuario
+    """
+    
+    miembro = find_miembro_by_id(miembro_id)
+    miembro.asociar_usuario(usuario_id)
+    db.session.commit()
+    return miembro
+
+
+def busqueda_miembro(queryparams):
+    """
+        Metodo que realiza una busqueda de miembros por nombre o apellido
+    """
+
+    if queryparams.get("nombre") is not None:
+        return Miembro.query.filter_by(nombre=queryparams.get("nombre")).all()
+    elif queryparams.get("apellido") is not None:
+        return Miembro.query.filter_by(apellido=queryparams.get("apellido")).all()
+    else:
+        return None

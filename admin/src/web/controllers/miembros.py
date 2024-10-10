@@ -4,15 +4,30 @@ from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
+#from src.core.users.services.services import obtener_usuarios
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")
+
 
 @bp_miembros.get("/listar")
 def listar_miembros():
     miembros = equipo.list_miembros()
-    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Profesion", "Puesto Laboral", "Condicion", "Activo", "OPERACIONES"]
+    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
     return render_template("miembros/lista.html", miembros=miembros, headers=headers)
     
+
+@bp_miembros.get("/ver/<int:id>")
+def ver_miembro(id):
+    headers=["Datos", ""]
+    miembro = equipo.find_miembro_by_id(id)
+
+    if not miembro:
+        #flash("Miembro no encontrado")
+        return jsonify({"message": "Miembro no encontrado"}), 404
+    
+    detalle = ["Nombre", "Apellido", "DNI", "Email", "Domicilio", "Localidad", "Telefono", "Fecha de Inicio", "Fecha de Cese", "Contacto de Emergencia", "Profesion", "Puesto Laboral", "Obra Social", "Nro de Afiliado", "Condicion", "Activo"]
+    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle)
+
 
 @bp_miembros.get("/crear")
 def crear_miembro():
@@ -31,6 +46,10 @@ def crear_miembro_post():
     """
     Crea un miembro con los datos del formulario y redirige a la lista de miembros
     """
+
+    if not validators.verificar_dni(request.form.get("dni")):
+        #flash("DNI invalido")
+        return jsonify({"message": "DNI existente"}), 400
 
     if not validators.validar_profesion(request.form.get("profesion")):
         #flash("Profesion invalida")
@@ -69,7 +88,7 @@ def crear_miembro_post():
     equipo.create_miembro(**miembro_data)
     #flash("Miembro creado correctamente")
 
-    return (jsonify({"message": "Miembro creado correctamente"}), 200)
+    return redirect(url_for("miembros.listar_miembros"))
 
 
 @bp_miembros.get("/editar/<int:id>")
@@ -114,8 +133,71 @@ def editar_miembro_post(id):
     return redirect(url_for("miembros.listar_miembros"))
 
 
-@bp_miembros.delete("/eliminar")
-def eliminar_miembro():
-    id = request.args.get("id")
-    equipo.delete_miembro(id)
+
+@bp_miembros.post("/eliminar/<int:miembro_id>")
+def eliminar_miembro(miembro_id):
+    equipo.delete_miembro(miembro_id)
     flash("Miembro eliminado correctamente")
+    return redirect(url_for("miembros.listar_miembros"))
+
+
+@bp_miembros.get("/asociar_usuario")
+def asociar_usuario():
+    #usuarios = obtener_usuarios('email')
+    miembros = equipo.list_miembros()
+    #return render_template("miembros/asociar_usuario.html", usuarios=usuarios, miembros=miembros)
+    miembros_serializables = []
+    for miembro in miembros:
+        miembros_serializables.append({
+            "id": miembro.id,
+            "nombre": miembro.nombre,
+            "apellido": miembro.apellido,
+            "dni": miembro.dni,
+            "email": miembro.email,
+            "profesion": miembro.profesion.value,  # Asumiendo que profesión es un enum
+            "puesto_laboral": miembro.puesto_laboral.value,  # Asumiendo lo mismo para puesto_laboral
+            "condicion": miembro.condicion.value,  # Asumiendo que condición también es un enum
+            "activo": miembro.activo,
+            "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
+            "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
+        })
+    
+    # Devuelve los miembros en formato JSON serializable
+    return jsonify({"miembros": miembros_serializables})
+    return jsonify(miembros)
+
+
+@bp_miembros.post("/asociar_usuario")
+def asociar_usuario_post():
+    miembro_id = request.get("miembro_id")
+    usuario_id = request.form.get("usuario_id")
+    equipo.asociar_usuario_a_miembro(miembro_id=miembro_id, usuario_id=usuario_id)
+    return redirect(url_for("miembros.listar_miembros"))
+
+
+@bp_miembros.get("/buscar")
+def buscar_miembro():
+    queryparams = request.args
+    print(queryparams)
+    resultado = equipo.busqueda_miembro(queryparams)
+
+    """
+    Esto hay que mejorarlo obviamente. Investigar sobre objetos serializables
+    """
+    resultado_serializable = []
+    for miembro in resultado:
+        resultado_serializable.append({
+            "id": miembro.id,
+            "nombre": miembro.nombre,
+            "apellido": miembro.apellido,
+            "dni": miembro.dni,
+            "email": miembro.email,
+            "profesion": miembro.profesion.value,
+            "puesto_laboral": miembro.puesto_laboral.value,
+            "condicion": miembro.condicion.value,
+            "activo": miembro.activo,
+            "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
+            "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
+        })
+    return jsonify(resultado_serializable)
+    return render_template("miembros/buscar_miembro.html")
