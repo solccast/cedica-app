@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
-from src.core.payments.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago
+from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago
 
 # Definir el Blueprint para el módulo de pagos
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
@@ -11,10 +11,11 @@ def list_pagos():
         'fecha_inicio': request.args.get('fecha_inicio'),
         'fecha_fin': request.args.get('fecha_fin'),
         'tipo_pago': request.args.get('tipo_pago'),
+        'sort_by': 'fecha_pago',
+        'order': request.args.get('order', 'asc')
     }
     pagos = obtener_pagos(filtros)
-    headers = ["ID", "Beneficiario", "Monto", "Fecha de Pago", "Tipo de Pago", "Descripción", "Acciones"]
-    return render_template('payments/list_payments.html', pagos=pagos, headers=headers)
+    return render_template('payments/list_payments.html', pagos=pagos)
 
 # Ruta para crear un nuevo pago
 @bp_payments.get('/nuevo')

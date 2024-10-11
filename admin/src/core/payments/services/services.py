@@ -3,10 +3,20 @@ from src.core.payments.models.pay import Pago
 
 def obtener_pagos(filtros):
     query = db.session.query(Pago)
-       
-    # Ordenación por fecha de pago (ascendente o descendente)
+    
+    # Filtrar por rango de fechas
+    if filtros.get('fecha_inicio'):
+        query = query.filter(Pago.fecha_pago >= filtros['fecha_inicio'])
+    if filtros.get('fecha_fin'):
+        query = query.filter(Pago.fecha_pago <= filtros['fecha_fin'])
+    
+    # Filtrar por tipo de pago
+    if filtros.get('tipo_pago') and filtros['tipo_pago'] != "":
+        query = query.filter(Pago.tipo_pago == filtros['tipo_pago'])
+    
+    # Ordenación por fecha de pago
     if 'sort_by' in filtros and filtros['sort_by'] == 'fecha_pago':
-        order = filtros.get('order', 'asc')  # Orden ascendente por defecto
+        order = filtros.get('order', 'asc')  # Ascendente por defecto
         query = query.order_by(Pago.fecha_pago.desc() if order == 'desc' else Pago.fecha_pago.asc())
     
     return query.all()
@@ -28,5 +38,7 @@ def actualizar_pago(pago_id, data):
 
 def eliminar_pago(pago_id):
     pago = Pago.query.get(pago_id)
+    if not pago:
+        raise ValueError("El pago no existe")
     db.session.delete(pago)
     db.session.commit()
