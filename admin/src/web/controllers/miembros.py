@@ -8,10 +8,10 @@ from src.core.equipo.miembro import Profesion
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")
 
-
-@bp_miembros.get("/listar")
-def listar_miembros():
-    miembros = equipo.list_miembros()
+@bp_miembros.get('/listar')
+@bp_miembros.get("/listar/<int:page_num>")
+def listar_miembros(page_num=1):
+    miembros = equipo.list_miembros(page_num)
     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
     return render_template("miembros/lista.html", miembros=miembros, headers=headers)
     
@@ -175,29 +175,31 @@ def asociar_usuario_post():
     return redirect(url_for("miembros.listar_miembros"))
 
 
-@bp_miembros.get("/buscar")
-def buscar_miembro():
+@bp_miembros.get("/buscar/")
+@bp_miembros.get("/buscar/<int:page_num>")
+def buscar_miembros(page_num=1):
     queryparams = request.args
     print(queryparams)
-    resultado = equipo.busqueda_miembro(queryparams)
+    resultado = equipo.busqueda_miembros(queryparams, page_num=page_num) #Los resultados acá ya deberían estar paginados
 
     """
     Esto hay que mejorarlo obviamente. Investigar sobre objetos serializables
     """
     resultado_serializable = []
-    for miembro in resultado:
-        resultado_serializable.append({
-            "id": miembro.id,
-            "nombre": miembro.nombre,
-            "apellido": miembro.apellido,
-            "dni": miembro.dni,
-            "email": miembro.email,
-            "profesion": miembro.profesion.value,
-            "puesto_laboral": miembro.puesto_laboral.value,
-            "condicion": miembro.condicion.value,
-            "activo": miembro.activo,
-            "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
-            "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
-        })
+    if resultado:
+        for miembro in resultado:
+            resultado_serializable.append({
+                "id": miembro.id,
+                "nombre": miembro.nombre,
+                "apellido": miembro.apellido,
+                "dni": miembro.dni,
+                "email": miembro.email,
+                "profesion": miembro.profesion.value,
+                "puesto_laboral": miembro.puesto_laboral.value,
+                "condicion": miembro.condicion.value,
+                "activo": miembro.activo,
+                "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
+                "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
+            })
     return jsonify(resultado_serializable)
     return render_template("miembros/buscar_miembro.html")

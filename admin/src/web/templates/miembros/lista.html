@@ -6,6 +6,8 @@
   {{ super() }}
 {% endblock %}
 
+{% include 'miembros/buscador.html' %}
+
 {% block content %}
 
 <div> <!--Contenedor de toda la table -->
@@ -43,3 +45,7 @@
 </div>
 
 {% endblock %}
+
+{% set base_url = 'miembros/listar' %}
+{% set pagination_items = miembros %} {% set url_redirect = base_url %}
+{% include 'pagination.html' %}

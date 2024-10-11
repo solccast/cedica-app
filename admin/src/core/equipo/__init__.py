@@ -13,11 +13,11 @@ def create_miembro(**kwargs):
     return miembro
 
 
-def list_miembros():
+def list_miembros(page_num):
     """
         Metodo que lista los miembros
     """
-    return Miembro.query.filter_by(eliminado = False).all()
+    return Miembro.query.filter_by(eliminado = False).paginate(page=page_num,per_page=3,error_out=True)
 
 
 
@@ -124,14 +124,43 @@ def asociar_miembro_a_usuario(miembro_id, usuario_id):
     return miembro
 
 
-def busqueda_miembro(queryparams):
+def busqueda_miembros(queryparams, page_num):
     """
-        Metodo que realiza una busqueda de miembros por nombre o apellido
+        Método que realiza una búsqueda de miembros por los campos:
+        Nombre, Apellido, DNI, Email, Puesto Laboral.
+        Además permite ordenar los resultados por nombre, apellido o fecha de creación
+        de manera ascendente o descendente.
     """
 
-    if queryparams.get("nombre") is not None:
-        return Miembro.query.filter_by(nombre=queryparams.get("nombre")).all()
-    elif queryparams.get("apellido") is not None:
-        return Miembro.query.filter_by(apellido=queryparams.get("apellido")).all()
+    query = Miembro.query
+
+    # Filtros opcionales
+    if queryparams.get("nombre"):
+        query = query.filter(Miembro.nombre.ilike(f"%{queryparams.get('nombre')}%"))
+    if queryparams.get("apellido"):
+        query = query.filter(Miembro.apellido.ilike(f"%{queryparams.get('apellido')}%"))
+    if queryparams.get("dni"):
+        query = query.filter(Miembro.dni == queryparams.get("dni"))
+    if queryparams.get("email"):
+        query = query.filter(Miembro.email.ilike(f"%{queryparams.get('email')}%"))
+    if queryparams.get("puesto_laboral"):
+        query = query.filter(Miembro.puesto_laboral == queryparams.get("puesto_laboral"))
+
+
+    # Ordenamiento
+    ordenar_por = queryparams.get("ordenar_por", "nombre")  # Por defecto se ordena por nombre
+    direccion = queryparams.get("direccion", "asc")  # Por defecto ascendente
+
+    if ordenar_por == "nombre":
+        orden = Miembro.nombre.asc() if direccion == "asc" else Miembro.nombre.desc()
+    elif ordenar_por == "apellido":
+        orden = Miembro.apellido.asc() if direccion == "asc" else Miembro.apellido.desc()
+    elif ordenar_por == "fecha_creacion":
+        orden = Miembro.fecha_creacion.asc() if direccion == "asc" else Miembro.fecha_creacion.desc()
     else:
-        return None
+        orden = Miembro.nombre.asc()  # Ordenar por nombre si no se especifica otro campo
+    
+    # Aplicar orden
+    query = query.order_by(orden)
+
+    return query.paginate(page=page_num,per_page=2,error_out=True)
