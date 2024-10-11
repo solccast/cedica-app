@@ -23,7 +23,6 @@ def create_amazon():
     # Obtengo datos de Selects.
     diagnostics = get_json_data_by("posible-diagnostic.json", "afecciones") #Podría ser Enum
     provinces =  get_json_data_by("localities-and-provinces.json", None)
-
     kwargs = {
     "diagnostics": diagnostics,
     "provinces": provinces.keys(),
@@ -33,9 +32,23 @@ def create_amazon():
     return kwargs
 
 
-def list_amazons():
-    amazonas = amazons.list_amazonas(num_page=1, per_page=5)
+def list_amazons(num_page):
     kwargs = {
-    "amazonas":amazonas
+        "amazonas" : amazons.list_amazonas(num_page=num_page, per_page=5),
+        "seeker_filters" : list_and_filters()
     }
     return kwargs
+
+
+def filter_by(nombre, tipo, orden):
+    amazona = amazons.Amazona()
+    filtered = amazona.buscar_por_tipo(tipo=tipo, valor=nombre)
+    return filtered
+
+
+def list_and_filters():
+    return { "seeker_options": ["Nombre", "Apellido", "DNI", "Profesionales que lo atienden"] }
+
+
+def validar_filtros(match_string, category, order):
+    return category != "Seleccionar tipo" and match_string and order == ('asc' or 'desc')

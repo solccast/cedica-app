@@ -19,72 +19,67 @@ class Amazona(db.Model):
     telefono_actual = db.Column(db.String(20))
     contacto_emergencia = db.Column(db.String(20))
     tel_emergencia = db.Column(db.String(20))
+    profesionales_asociados = db.Column(db.String(200), nullable=True)  # Campo para los profesionales asociados
+
+
+    @staticmethod
+    def buscar_por_nombre(nombre, num_page=1, per_page=5, campo=None, orden=None):
+        """Filtra amazonas por nombre con paginación y ordenación."""
+        query = Amazona.query.filter(Amazona.nombre.ilike(f"%{nombre}%"))
+        if campo and orden:
+            query = Amazona.ordenar_por_campo(query, campo, orden)
+        return query.paginate(page=num_page, per_page=per_page)
+
+    @staticmethod
+    def buscar_por_apellido(apellido, num_page=1, per_page=5, campo=None, orden=None):
+        """Filtra amazonas por apellido con paginación y ordenación."""
+        query = Amazona.query.filter(Amazona.apellido.ilike(f"%{apellido}%"))
+        if campo and orden:
+            query = Amazona.ordenar_por_campo(query, campo, orden)
+        return query.paginate(page=num_page, per_page=per_page)
+
+    @staticmethod
+    def buscar_por_profesionales(profesionales, num_page=1, per_page=5, campo=None, orden=None):
+        """Filtra amazonas por profesionales asociados con paginación y ordenación."""
+        query = Amazona.query.filter(Amazona.profesionales_asociados.ilike(f"%{profesionales}%"))
+        if campo and orden:
+            query = Amazona.ordenar_por_campo(query, campo, orden)
+        return query.paginate(page=num_page, per_page=per_page)
     
-    
+    @staticmethod
+    def buscar_por_dni(profesionales, num_page=1, per_page=5, campo=None, orden=None):
+        """Filtra amazonas por profesionales asociados con paginación y ordenación."""
+        query = Amazona.query.filter(Amazona.profesionales_asociados.ilike(f"%{profesionales}%"))
+        if campo and orden:
+            query = Amazona.ordenar_por_campo(query, campo, orden)
+        return query.paginate(page=num_page, per_page=per_page)
+
+    @staticmethod
+    def buscar_por_tipo(tipo, valor):
+        funciones_busqueda = {
+            'Nombre': Amazona.buscar_por_nombre,
+            'Apellido': Amazona.buscar_por_apellido,
+            'DNI': Amazona.buscar_por_dni,
+            'Profesionales': Amazona.buscar_por_profesionales
+        }
+        # Llama a la función correspondiente y retorna el resultado
+        buscar_func = funciones_busqueda.get(tipo)
+        if buscar_func:
+            return buscar_func(valor)
+        else:
+            raise ValueError(f"Tipo de búsqueda no válido. (Tipo => {tipo}, Valor => {valor})")
+
+
+    @staticmethod
+    def ordenar_por_campo(query, campo, orden):
+        """Ordena los resultados por un campo especificado antes de paginar."""
+        if orden == 'asc':
+            return query.order_by(getattr(Amazona, campo).asc())
+        elif orden == 'desc':
+            return query.order_by(getattr(Amazona, campo).desc())
+        else:
+            raise ValueError("El orden debe ser 'asc' o 'desc'.")
+
+
     def __repr__(self):
         return f'<Amazona {self.nombre} {self.apellido} - DNI: {self.dni}>'
-    # Información de becado
-    # becado = db.Column(db.Boolean, default=False)
-    # observaciones_becado = db.Column(db.Text)
-    
-    # # Certificado de Discapacidad
-    # certificado_discapacidad = db.Column(db.Boolean, default=False)
-    # diagnostico = db.Column(db.String(255))  # Se llena si tiene certificado
-    # otro_diagnostico = db.Column(db.String(255))  # En caso de ser OTRO
-    # tipo_discapacidad = db.Column(db.String(50))  # Mental, Motora, Sensorial, Visceral
-    
-    # # Asignaciones y pensiones
-    # percibe_asignacion = db.Column(db.Boolean, default=False)
-    # asignacion_tipo = db.Column(db.String(100))  # Universal, por hijo con discapacidad, ayuda escolar anual
-    # pension = db.Column(db.String(50))  # Provincial, Nacional, None
-    
-    # # Situación previsional
-    # obra_social = db.Column(db.String(100))
-    # nro_afiliado = db.Column(db.String(50))
-    # curatela = db.Column(db.Boolean, default=False)
-    # observaciones_previsional = db.Column(db.Text)
-    
-    # # Institución escolar
-    # institucion_nombre = db.Column(db.String(150))
-    # institucion_direccion = db.Column(db.String(250))
-    # institucion_telefono = db.Column(db.String(20))
-    # institucion_grado = db.Column(db.String(50))
-    # institucion_observaciones = db.Column(db.Text)
-    
-    # # Profesionales que lo atienden
-    # profesionales = db.Column(db.Text)
-    
-    # # Datos de familiares/tutores responsables (se puede ampliar a más responsables si es necesario)
-    # parentesco1 = db.Column(db.String(50))
-    # nombre_familiar1 = db.Column(db.String(100))
-    # apellido_familiar1 = db.Column(db.String(100))
-    # dni_familiar1 = db.Column(db.String(20))
-    # domicilio_familiar1 = db.Column(db.String(300))
-    # celular_familiar1 = db.Column(db.String(20))
-    # email_familiar1 = db.Column(db.String(100))
-    # escolaridad_familiar1 = db.Column(db.String(50))  # Primario, Secundario, Terciario, Universitario
-    # ocupacion_familiar1 = db.Column(db.String(100))
-    
-    # parentesco2 = db.Column(db.String(50))
-    # nombre_familiar2 = db.Column(db.String(100))
-    # apellido_familiar2 = db.Column(db.String(100))
-    # dni_familiar2 = db.Column(db.String(20))
-    # domicilio_familiar2 = db.Column(db.String(300))
-    # celular_familiar2 = db.Column(db.String(20))
-    # email_familiar2 = db.Column(db.String(100))
-    # escolaridad_familiar2 = db.Column(db.String(50))
-    # ocupacion_familiar2 = db.Column(db.String(100))
-    
-    # # Trabajo en la institución
-    # propuesta_trabajo = db.Column(db.String(50))  # Hipoterapia, Monta Terapéutica, etc.
-    # condicion_trabajo = db.Column(db.String(50))  # REGULAR, DE BAJA
-    # sede = db.Column(db.String(50))  # CASJ, HLP, OTRO
-    # dias = db.Column(db.String(100))  # Lunes, Martes, etc. (almacenar como string de días seleccionados)
-    # profesor = db.Column(db.String(100))  # Profesor/a o terapeuta
-    # conductor_caballo = db.Column(db.String(100))  # Conductor/a del caballo
-    # caballo = db.Column(db.String(100))  # Nombre del caballo
-    # auxiliar_pista = db.Column(db.String(100))  # Auxiliar de pista
-    
-    
-
-

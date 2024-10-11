@@ -4,7 +4,6 @@
 
 {% block head %}
 {{ super() }}
-<link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/checkout/">
 <script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
 <script> const localities = {{ localities_dict| tojson }} </script>
 {% endblock %}

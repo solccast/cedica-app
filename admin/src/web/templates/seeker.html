@@ -1,21 +1,22 @@
 <div class="container d-flex justify-content-center mt-4">
     <div class="col-md-8">
-        <form method="GET" action="{{ url_for('amazonas.amazonas_y_jinetes') }}">
+        <form method="GET" action="{{ url_for('amazonas.filter_amazonas') }}">
             <div class="row mb-3">
                 <!-- Campo de Búsqueda por Nombre -->
+                 
                 <div class="col-md-4">
-                    <label for="nombre" class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Buscar...">
+                    <label for="nombre" class="form-label">Campo de búsqueda:</label>
+                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Buscar..." required>
                 </div>
 
                 <!-- Filtro por Tipo -->
                 <div class="col-md-4">
-                    <label for="tipo" class="form-label">Tipo</label>
+                    <label for="tipo" class="form-label">Criterio de búsqueda:</label>
                     <select class="form-select" id="tipo" name="tipo">
                         <option selected>Seleccionar tipo</option>
-                        <option value="documental">Documental</option>
-                        <option value="entrevista">Entrevista</option>
-                        <option value="planificaciones">Planificaciones</option>
+                        {% for field in data["seeker_options"] %}
+                            <option value={{field}}>{{field}}</option>
+                        {% endfor %}
                     </select>
                 </div>
 
@@ -29,9 +30,9 @@
                     <div>
                         <label for="orden" class="form-label">Ordenar:</label>
                         <select class="form-select" id="orden" name="orden">
-                            <option value="nombre-asc">Nombre A-Z ↑</option>
-                            <option value="nombre-desc">Nombre Z-A ↓</option>
-                        </select>
+                            <option value="asc">Nombre A-Z ↑</option>
+                            <option value="desc">Nombre Z-A ↓</option>
+                        </select>   
                     </div>
                 </div>
             </div>
