@@ -12,7 +12,7 @@ class Config(object):
     
 class ProductionConfig(Config):
     """Production configuration."""
-    SQLALCHEMY_DATABASE_URI = os.getenv("database_url")
+    SQLALCHEMY_DATABASE_URI = os.getenv("database.url")
 
 
 
