@@ -1,4 +1,4 @@
-{% extends 'home.html' %}
+{% extends 'layout.html' %}
 {% block title %} Listado de miembros {% endblock %}
 
 {% block head %}
@@ -9,6 +9,8 @@
 {% include 'miembros/buscador.html' %}
 
 {% block content %}
+
+<h1 class="text-center">{{url}}</h1>
 
 <div> <!--Contenedor de toda la table -->
     <table class="table">
@@ -46,6 +48,5 @@
 
 {% endblock %}
 
-{% set base_url = 'miembros/listar' %}
-{% set pagination_items = miembros %} {% set url_redirect = base_url %}
+{% set pagination_items = miembros %} 
 {% include 'pagination.html' %}

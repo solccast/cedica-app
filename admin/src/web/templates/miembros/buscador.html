@@ -1,9 +1,57 @@
-<div>
-    <form action="{{url_for('miembros.buscar_miembros')}}" method="get">
-        <div class="input-group mb-3">
-            <span class="input-group-text" id="basic-addon1">Búsqueda</span>
-            <input type="text" class="form-control" placeholder="texto a buscar" aria-label="Username" aria-describedby="basic-addon1" name="apellido">
-        </div>
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </form>
+<div class="container d-flex justify-content-center mt-4">
+    <div class="col-md-8">
+        <form method="GET" action="{{ url_for('miembros.buscar_miembros') }}">
+            <div class="row mb-3">
+                
+                <div class="col-md-4">
+                    <label for="term" class="form-label">Texto</label>
+                    <input type="text" class="form-control" id="texto" name="term" placeholder="Buscar..." value="{{query.term if query else ''}}">
+                </div>
+
+                <!-- Filtro por Tipo -->
+                <div class="col-md-4">
+                    <label for="tipo" class="form-label">Tipo</label>
+                    <select class="form-select" id="tipo" name="tipo" required>
+                        <option value="nombre" {% if query.tipo == 'nombre' %}selected{% endif %}>Nombre</option>
+                        <option value="apellido"{% if query.tipo == 'apellido' %}selected{% endif %}>Apellido</option>
+                        <option value="dni" {% if query.dni== 'dni' %}selected{% endif %}>DNI</option>
+                        <option value="email" {% if query.dni == 'email' %}selected{% endif %}>Email</option>
+                    </select>
+                </div>
+
+                <!-- Botón de Filtrar y Select de Orden en la misma fila -->
+                <div class="col-md-4 d-flex align-items-end justify-content-between">
+                    <!-- Select de Ordenar -->
+                    <div>
+                        <label for="criterio" class="form-label">Ordenar:</label>
+                        <select class="form-select" id="orden" name="orden">
+                            <option value="nombre">Nombre</option>
+                            <option value="apellido">Apellido</option>
+                            <option value="fecha_creacion">Fecha de creación</option>
+                        </select>
+                        <label for="ordenacion" class="form-label"> Forma: </label>
+                        <select class="form-select" id="ordenacion" name="ordenacion">
+                            <option value="asc" {% if query.ordenacion == "asc" %}selected{% endif %}>Ascendente</option>
+                            <option value="desc" {% if query.ordenacion == "desc" %}selected{% endif %}>Descendente</option>
+                        </select>
+                        <label for="profesion" class="form-label">Puesto laboral</label>
+                        <select class="form-select" id="profesion" name="puesto_laboral">
+                            <option selected disabled>Seleccionar puesto laboral (opcional)</option>
+                            {% for puesto in puestos %}
+                            {%if query.puesto_laboral == puesto.name %}
+                            <option value="{{ puesto.name }}" selected>{{ puesto.value }}</option>
+                            {% else %}
+                            <option value="{{ puesto.name }}">{{ puesto.value }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <!-- Botón de Filtrar -->
+                    <div>
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
