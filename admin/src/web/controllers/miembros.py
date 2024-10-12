@@ -4,16 +4,18 @@ from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
-#from src.core.users.services.services import obtener_usuarios
+#from src.core.users.services import obtener_usuarios
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")
 
-@bp_miembros.get('/listar')
-@bp_miembros.get("/listar/<int:page_num>")
-def listar_miembros(page_num=1):
-    miembros = equipo.list_miembros(page_num)
-    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
-    return render_template("miembros/lista.html", miembros=miembros, headers=headers)
+# @bp_miembros.get('/listar')
+# @bp_miembros.get("/listar/<int:page_num>")
+# def listar_miembros(page_num=1):
+#     miembros = equipo.busqueda_miembros(queryparams={}, page_num=page_num)
+#     puestos=PuestoLaboral
+#     print(request.url)
+#     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
+#     return render_template("miembros/lista.html", url={request.url},miembros=miembros, headers=headers, puestos=puestos)
     
 
 @bp_miembros.get("/ver/<int:id>")
@@ -138,7 +140,7 @@ def editar_miembro_post(id):
 def eliminar_miembro(miembro_id):
     equipo.delete_miembro(miembro_id)
     flash("Miembro eliminado correctamente")
-    return redirect(url_for("miembros.listar_miembros"))
+    return redirect(url_for("miembros.buscar_miembros"))
 
 
 @bp_miembros.get("/asociar_usuario")
@@ -164,42 +166,37 @@ def asociar_usuario():
     
     # Devuelve los miembros en formato JSON serializable
     return jsonify({"miembros": miembros_serializables})
-    return jsonify(miembros)
 
 
-@bp_miembros.post("/asociar_usuario")
-def asociar_usuario_post():
-    miembro_id = request.get("miembro_id")
+@bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
+def des_asociar_usuario_post(miembro_id):
     usuario_id = request.form.get("usuario_id")
-    equipo.asociar_usuario_a_miembro(miembro_id=miembro_id, usuario_id=usuario_id)
+
+    try:
+        equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_id=usuario_id)
+    except:
+        flash("No se pudo asociar el miembro al usuario")
+    
     return redirect(url_for("miembros.listar_miembros"))
 
 
-@bp_miembros.get("/buscar/")
-@bp_miembros.get("/buscar/<int:page_num>")
-def buscar_miembros(page_num=1):
-    queryparams = request.args
-    print(queryparams)
-    resultado = equipo.busqueda_miembros(queryparams, page_num=page_num) #Los resultados acá ya deberían estar paginados
+@bp_miembros.get("/listar")
+def buscar_miembros():
+    """
+    
+    """
 
-    """
-    Esto hay que mejorarlo obviamente. Investigar sobre objetos serializables
-    """
-    resultado_serializable = []
-    if resultado:
-        for miembro in resultado:
-            resultado_serializable.append({
-                "id": miembro.id,
-                "nombre": miembro.nombre,
-                "apellido": miembro.apellido,
-                "dni": miembro.dni,
-                "email": miembro.email,
-                "profesion": miembro.profesion.value,
-                "puesto_laboral": miembro.puesto_laboral.value,
-                "condicion": miembro.condicion.value,
-                "activo": miembro.activo,
-                "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
-                "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
-            })
-    return jsonify(resultado_serializable)
-    return render_template("miembros/buscar_miembro.html")
+    queryparams = request.args.to_dict()
+    pagina_actual = request.args.get('page', 1, type=int)
+    queryparams.pop('page', None)
+    print(queryparams)
+    resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
+
+    # return jsonify(resultado_serializable)
+    puestos=PuestoLaboral
+    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
+
+    return render_template("miembros/lista.html", controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, )
+
+
+

@@ -17,7 +17,7 @@ def list_miembros(page_num):
     """
         Metodo que lista los miembros
     """
-    return Miembro.query.filter_by(eliminado = False).paginate(page=page_num,per_page=3,error_out=True)
+    return Miembro.query.paginate(page=page_num,per_page=15,error_out=True)
 
 
 
@@ -65,10 +65,9 @@ def delete_miembro(id):
     # FALTA ELIMINAR POR CASCADA 
     miembro = find_miembro_by_id(id)
     if miembro:
-        miembro.eliminar()
+        db.session.delete(miembro)
         db.session.commit()
 
-    return miembro
 
 
 def obtener_profesiones():
@@ -113,18 +112,19 @@ def profesion_existe(nombre_profesion):
     return (nombre_profesion in obtener_profesiones())
 
 
-def asociar_miembro_a_usuario(miembro_id, usuario_id):
+def des_asociar_miembro_a_usuario(miembro_id, usuario_id):
     """
         Metodo que asocia un miembro a la cuenta de un usuario
     """
     
     miembro = find_miembro_by_id(miembro_id)
-    miembro.asociar_usuario(usuario_id)
+    if (miembro.user_id):
+        miembro.asociar_usuario(usuario_id)
     db.session.commit()
     return miembro
 
 
-def busqueda_miembros(queryparams, page_num):
+def busqueda_miembros(queryparams, page_num=1):
     """
         Método que realiza una búsqueda de miembros por los campos:
         Nombre, Apellido, DNI, Email, Puesto Laboral.
@@ -134,33 +134,38 @@ def busqueda_miembros(queryparams, page_num):
 
     query = Miembro.query
 
-    # Filtros opcionales
-    if queryparams.get("nombre"):
-        query = query.filter(Miembro.nombre.ilike(f"%{queryparams.get('nombre')}%"))
-    if queryparams.get("apellido"):
-        query = query.filter(Miembro.apellido.ilike(f"%{queryparams.get('apellido')}%"))
-    if queryparams.get("dni"):
-        query = query.filter(Miembro.dni == queryparams.get("dni"))
-    if queryparams.get("email"):
-        query = query.filter(Miembro.email.ilike(f"%{queryparams.get('email')}%"))
-    if queryparams.get("puesto_laboral"):
-        query = query.filter(Miembro.puesto_laboral == queryparams.get("puesto_laboral"))
+    # Filtro de búsqueda
+    term = queryparams.get("term", "")
+    tipo = queryparams.get("tipo", "nombre")  # Por defecto se busca por nombre
 
+    if tipo == "nombre":
+        query = query.filter(Miembro.nombre.ilike(f"%{term}%"))
+    elif tipo == "apellido":
+        query = query.filter(Miembro.apellido.ilike(f"%{term}%"))
+    elif tipo == "dni":
+        query = query.filter(Miembro.dni.ilike(f"%{term}%"))
+    elif tipo == "email":
+        query = query.filter(Miembro.email.ilike(f"%{term}%"))
+    
+    if queryparams.get("puesto_laboral"):
+        print(queryparams.get("puesto_laboral"))
+        query = query.filter(Miembro.puesto_laboral == PuestoLaboral[queryparams.get("puesto_laboral")])
 
     # Ordenamiento
-    ordenar_por = queryparams.get("ordenar_por", "nombre")  # Por defecto se ordena por nombre
-    direccion = queryparams.get("direccion", "asc")  # Por defecto ascendente
+    ordenar_por = queryparams.get("orden", "nombre")  # Por defecto se ordena por nombre
+    direccion = queryparams.get("ordenacion", "asc")  # Por defecto ascendente
 
     if ordenar_por == "nombre":
         orden = Miembro.nombre.asc() if direccion == "asc" else Miembro.nombre.desc()
     elif ordenar_por == "apellido":
         orden = Miembro.apellido.asc() if direccion == "asc" else Miembro.apellido.desc()
     elif ordenar_por == "fecha_creacion":
-        orden = Miembro.fecha_creacion.asc() if direccion == "asc" else Miembro.fecha_creacion.desc()
+        orden = Miembro.created_at.asc() if direccion == "asc" else Miembro.created_at.desc()
     else:
         orden = Miembro.nombre.asc()  # Ordenar por nombre si no se especifica otro campo
-    
+
     # Aplicar orden
     query = query.order_by(orden)
 
-    return query.paginate(page=page_num,per_page=2,error_out=True)
+    # Devolver los resultados paginados
+    return query.paginate(page=page_num, per_page=1, error_out=True)

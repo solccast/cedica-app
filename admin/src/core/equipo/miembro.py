@@ -1,5 +1,6 @@
 import enum
 from src.core.database import db
+from datetime import datetime
 
 class Profesion(enum.Enum):
     PSICOLOGO = 'Psicologo/a'
@@ -67,9 +68,8 @@ class Miembro(db.Model):
     nro_afiliado = db.Column(db.Integer, nullable=True)
     condicion = db.Column(db.Enum(Condicion), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
-    eliminado = db.Column(db.Boolean, default=False)
     usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
-    
+    created_at = db.Column(db.DateTime, default=datetime.now())
 
     def __repr__(self):
         return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"
@@ -80,8 +80,9 @@ class Miembro(db.Model):
             setattr(self, key, value)
 
 
-    def eliminar(self):
-        self.eliminado = True
-
     def asociar_usuario(self, usuario_id):
         self.usuario_id = usuario_id
+
+    
+    def desasociar_usuario(self):
+        self.usuario_id = None
