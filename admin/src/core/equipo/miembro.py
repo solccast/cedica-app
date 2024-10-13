@@ -82,5 +82,3 @@ class Miembro(db.Model):
 
     def eliminar(self):
         self.eliminado = True
-
-        
