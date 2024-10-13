@@ -1,4 +1,4 @@
-{% extends 'usuarios/base.html' %}
+{% extends 'layout.html' %}
 
 {% block title %}Listado de usuarios{% endblock %}
 
@@ -46,7 +46,7 @@
     <!-- Verifica si el usuario tiene permiso para crear un usuario. -->
     {% if 'user_new' in permisos %}
     <div class="col-md-1">
-        <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario') }}">Crear</a>
+        <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario', **request.args) }}">Crear</a>
     </div>
     {% endif %}
 </form>

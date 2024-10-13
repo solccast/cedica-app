@@ -52,18 +52,14 @@ Recibe los campos:
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('user_new')
 def crear_usuario():
+    query_params = request.args.to_dict()
     if request.method == 'POST':
         data = {
             'email': request.form['email'],
             'alias': request.form['alias'],
             'password': request.form['password'],
-
-            """Conversión de la cadena a booleano."""
             'activo': request.form['activo'] == 'true',
-
-            """Conversión de la cadena a booleano."""
             'bloqueado': request.form['bloqueado'] == 'true',
-
             'rol_id': int(request.form['rol_id'])
         }
         try:
@@ -71,16 +67,16 @@ def crear_usuario():
             services.crear_usuario(data)
 
             """Redirección al listado de usuarios."""
-            return redirect(url_for('usuarios.listar_usuarios'))
+            return redirect(url_for('usuarios.listar_usuarios', **query_params))
         except Exception as error:
             """Mensaje de error."""
             flash(f'{error}', 'danger')
 
             """En caso de haber un error se redirecciona al formulario de creación de usuarios."""
-            return redirect(url_for('usuarios.crear_usuario'))
+            return redirect(url_for('usuarios.crear_usuario', **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/crear_usuario.html')
+    return render_template('usuarios/crear_usuario.html', **query_params)
 
 
 """
@@ -98,7 +94,8 @@ def eliminar_usuario(user_id):
         flash(f'{error}', 'danger')
         
     """Redirección al listado de usuarios."""
-    return redirect(url_for('usuarios.listar_usuarios'))
+    query_params = request.args.to_dict()
+    return redirect(url_for('usuarios.listar_usuarios', **query_params))
 
 
 """
@@ -119,7 +116,8 @@ def bloquear_desbloquear_usuario(user_id):
         flash(f'{error}', 'danger')
     
     """Redirección al listado de usuarios."""
-    return redirect(url_for('usuarios.listar_usuarios'))
+    query_params = request.args.to_dict()
+    return redirect(url_for('usuarios.listar_usuarios', **query_params))
 
 
 """
@@ -143,7 +141,8 @@ def asignar_desasignar_rol(user_id):
         flash(f'{error}', 'danger')
 
     """Redirección al listado de usuarios."""
-    return redirect(url_for('usuarios.listar_usuarios'))
+    query_params = request.args.to_dict()
+    return redirect(url_for('usuarios.listar_usuarios', **query_params))
 
 
 """
@@ -161,16 +160,13 @@ Recibe los parámetros:
 @tiene_permiso('user_update')
 def actualizar_usuario(user_id):
     usuario = services.obtener_usuario_id(user_id)
+    query_params = request.args.to_dict()
 
     if request.method == 'POST':
         data = {
             'email': request.form['email'],
             'alias': request.form['alias'],
-
-            """Conversión del campo a boolean."""
             'activo': request.form['activo'] == 'true',
-
-            """Conversión del campo a boolean."""
             'bloqueado': request.form['bloqueado'] == 'true',
             'rol_id': int(request.form['rol_id'])
         }
@@ -184,13 +180,13 @@ def actualizar_usuario(user_id):
             services.actualizar_usuario(user_id, data)
 
             """Redirección al listado de usuarios."""
-            return redirect(url_for('usuarios.listar_usuarios'))
+            return redirect(url_for('usuarios.listar_usuarios', **query_params))
         except Exception as error:
             """Mensaje de error."""
             flash(f'{error}', 'danger')
 
             """Redirección al formulario en caso de error."""
-            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id))
+            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/actualizar_usuario.html', usuario=usuario)
+    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params)

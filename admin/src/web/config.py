@@ -12,14 +12,11 @@ class Config(object):
     
 class ProductionConfig(Config):
     """Production configuration."""
-    #SQLALCHEMY_DATABASE_URI = None
-    #Acá hay que hacer lo mismo que con development config pero tomando el nombre de las variables de vault
-
-    pass
+    #SQLALCHEMY_DATABASE_URI = os.getenv("database.url")
 
 
 class DevelopmentConfig(Config):
-    """Production configuration."""
+    """Development configuration."""
 
     DB_USER = os.getenv("db_user")
     DB_HOST = os.getenv("db_host")
