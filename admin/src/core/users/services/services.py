@@ -1,6 +1,7 @@
 from src.core.database import db
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
+from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
 from sqlalchemy import asc, desc
 
@@ -170,3 +171,11 @@ def validar_contraseña(email, password):
         return user
     else:
         return None
+    
+
+def obtener_usuarios_sin_miembro():
+    """
+    Obtener los usuarios que no tienen un miembro asociado.
+    """
+    usuarios_sin_miembro = Usuario.query.outerjoin(Miembro, Usuario.id == Miembro.usuario_id).filter(Miembro.usuario_id.is_(None)).all()
+    return usuarios_sin_miembro

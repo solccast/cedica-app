@@ -18,7 +18,6 @@ class ProductionConfig(Config):
     MINIO_SECURE = True
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
 
-    pass
 
 
 class DevelopmentConfig(Config):

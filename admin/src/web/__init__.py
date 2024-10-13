@@ -12,6 +12,7 @@ from src.web.controllers.usuarios import bp_usuarios
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
+from src.web.helpers import validators
 
 session = Session()
 
@@ -40,7 +41,7 @@ def create_app(env="development", static_folder="../../static"):
     #Route principal
     @app.route("/")
     def home():
-        return render_template("home.html")
+        return render_template("home.html", show_navbar=True)
 
     @app.cli.command(name="reset-db")
     def reset_db():
