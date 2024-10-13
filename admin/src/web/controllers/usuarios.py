@@ -76,7 +76,7 @@ def crear_usuario():
             return redirect(url_for('usuarios.crear_usuario', **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/crear_usuario.html')
+    return render_template('usuarios/crear_usuario.html', **query_params)
 
 
 """
