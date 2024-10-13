@@ -57,13 +57,8 @@ def crear_usuario():
             'email': request.form['email'],
             'alias': request.form['alias'],
             'password': request.form['password'],
-
-            """Conversión de la cadena a booleano."""
             'activo': request.form['activo'] == 'true',
-
-            """Conversión de la cadena a booleano."""
             'bloqueado': request.form['bloqueado'] == 'true',
-
             'rol_id': int(request.form['rol_id'])
         }
         try:
