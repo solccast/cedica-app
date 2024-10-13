@@ -76,6 +76,21 @@ function toggleRadiosForPension() {
   }
 }
 
+document.addEventListener('DOMContentLoaded', function() {
+  const provinceSelect = document.getElementById('province2');
+  const localitySelect = document.getElementById('locality2');
+
+  // Cargar localidades iniciales
+  filterLocalities('province2', 'locality2', localities);
+
+  // Si hay una localidad asociada a la amazona, seleccionarla
+  const localidadSeleccionada = "{{ amazona.localidad_actual }}"; // Asegúrate de que este campo tenga el nombre correcto
+  if (localidadSeleccionada) {
+      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad por defecto
+  }
+});
+
+// Cargar las localidades según la provincia seleccionada
 function filterLocalities(provinceSelectId, localitySelectId, localities) {
   const provinceSelect = document.getElementById(provinceSelectId);
   const localitySelect = document.getElementById(localitySelectId);
@@ -84,13 +99,18 @@ function filterLocalities(provinceSelectId, localitySelectId, localities) {
   // Limpiar el select de localidades
   localitySelect.innerHTML = '<option value="">Selecciona una localidad</option>';
 
+  // Llenar el select de localidades basadas en la provincia seleccionada
   if (selectedProvince && localities[selectedProvince]) {
-      // Llenar el select con las localidades correspondientes a la provincia seleccionada
       localities[selectedProvince].forEach(locality => {
           const option = document.createElement('option');
           option.value = locality;
           option.textContent = locality;
-          localitySelect.appendChild(option);
+          localitySelect.appendChild(option); // Añadir la opción al select
       });
+  }
+
+  // Seleccionar la localidad si coincide con la localidad de la amazona
+  if (localidadSeleccionada) {
+      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad por defecto
   }
 }

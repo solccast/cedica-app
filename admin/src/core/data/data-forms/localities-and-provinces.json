@@ -1110,7 +1110,10 @@
         "Villa del Carmen",
         "Zanjitas"
     ],
-    "Santa Cruz": [],
+    "Santa Cruz": [
+        "El Chaltén",
+        "Caleta Olivia"
+    ],
     "Santa Fe": [
         "Alcorta",
         "Aldao",
@@ -1213,7 +1216,10 @@
         "Villa Ocampo",
         "Zenón Pereyra"
     ],
-    "Santiago del Estero": [],
+    "Santiago del Estero": [
+        "Choya",
+        "Robles"
+    ],
     "Tierra del Fuego, Antártida e Islas del Atlántico Sur": [
         "Río Grande",
         "Tolhuin",

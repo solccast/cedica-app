@@ -1,55 +1,90 @@
 {% extends "layout.html" %}
 
-{% block title %}Generar amazona/jinete{% endblock %}
+{% block title %}{% endblock %}
+{% if amazona %}
+Editar amazona/jinete
+{% else %}
+Generar amazona/jinete
+{% endif %}
 
 {% block head %}
 {{ super() }}
-<link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/checkout/">
+<script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
 <script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
-<script> const localities = {{ localities_dict| tojson }} </script>
+<script>const localities = {{ localities_dict | tojson | safe }};</script>
 {% endblock %}
 {% block content %}
 <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
     <div class="col-md-8 offset-md-2">
         <h4 class="mb-3">Ingrese los datos para registrar Jinete/Amazona</h4>
-        <form class="needs-validation" novalidate="">
+        <form class="needs-validation" method="POST" action="{{ url_for('amazonas.editar_amazona', id=amazona.id) if amazona else url_for('amazonas.create_new_amazon') }}">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="firstName" class="form-label">Nombre/s</label>
-                    <input type="text" class="form-control" id="firstName" placeholder="Ej. Julieta" required="">
+                    <input type="text" class="form-control" name="first-name" id="firstName" placeholder="Ej. Julieta"
+                        required="" value={{ amazona.nombre if amazona else '' }}>
                     <div class="invalid-feedback">Se requiere un nombre v&aacute;lido.</div>
                 </div>
 
                 <div class="col-md-6">
                     <label for="lastName" class="form-label">Apellido/s</label>
-                    <input type="text" class="form-control" id="lastName" placeholder="Ej. Messi" required="">
+                    <input type="text" class="form-control" name="last-name" id="lastName" placeholder="Ej. Messi"
+                        required="" value={{ amazona.apellido if amazona else '' }}>
                     <div class="invalid-feedback">Se requiere apellido.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="dni" class="form-label">Dni</label>
+                    <input type="text" class="form-control" name="dni" id="dni" placeholder="Ej. 43806751"
+                        required="Se requiere DNI" value={{ amazona.dni if amazona else '' }}>
+                    <div class="invalid-feedback">Se requiere un DNI v&aacute;lido.</div>
                 </div>
 
                 <div class="col-md-6">
+                    <label for="edad" class="form-label">Edad</label>
+                    <input type="number" class="form-control" name="edad" id="edad" required="" value={{ amazona.edad if
+                        amazona else '' }}>
+                    <div class="invalid-feedback">Se requiere apellido.</div>
+                </div>
+                <div class="col-md-6">
                     <label for="province1" class="form-label">Provincia de nacimiento</label>
-                    <select class="form-select" id="province1" name="province1"
-                        onchange="filterLocalities('province1', 'locality1', localities)" required="">
-                        <option value="">Selecciona una provincia</option>
+                    <select class="form-select" name="province-born" id="province1" onchange="filterLocalities('province1', 'locality1', localities)" required="">
+                        <option value="" {% if not amazona %}selected{% endif %}>Selecciona una provincia</option>
                         {% for prov in provinces %}
-                        <option value="{{ prov }}">{{ prov }}</option>
+                        <option value="{{ prov }}" {% if amazona and prov==amazona.provincia_nacimiento %}selected{% endif %}>
+                            {{ prov }}
+                        </option>
                         {% endfor %}
                     </select>
                     <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
                 </div>
-
+                
                 <div class="col-md-6">
                     <label for="locality1" class="form-label">Localidad de nacimiento</label>
-                    <select class="form-select" id="locality1" name="locality1" required="">
-                        <option value="">Selecciona una localidad</option>
+                    <select class="form-select" name="locality-born" id="locality1" required="">
+                        <option value="">Selecciona una localidad</option> <!-- Opción por defecto -->
+                        <!-- Las opciones se llenarán mediante JavaScript -->
                     </select>
                     <div class="invalid-feedback">Debe proveer una localidad</div>
                 </div>
+                
                 <hr class="my-4">
                 <h4>Contacto y Domicilio</h4>
                 <div class="col-sm-6">
                     <label for="personalPhone" class="form-label">Tel&eacute;fono personal:</label>
-                    <input type="text" class="form-control" id="personalPhone" placeholder="" value="" required="">
+                    <input type="text" class="form-control" name="personal-phone" id="personalPhone" placeholder=""
+                        required="" value={{ amazona.numero_personal if amazona else '' }}>
                     <div class="invalid-feedback">
                         Se requiere un tel&eacute;fono v&aacute;lido.
                     </div>
@@ -57,7 +92,8 @@
                 <div class="col-sm-6">
                     <label for="erPhone" class="form-label">Tel. de emergencia<span
                             class="text-body-secondary">(Opcional)</span>:</label>
-                    <input type="text" class="form-control" id="erPhone" placeholder="" value="" required="">
+                    <input type="text" class="form-control" name="emergency-phone" id="erPhone" placeholder=""
+                        value="{{ amazona.numero_de_emergencia if amazona else '' }}" required="">
                     <div class="invalid-feedback">
                         Se requiere un tel&eacute;fono v&aacute;lido.
                     </div>
@@ -65,133 +101,168 @@
 
                 <div class="col-md-3">
                     <label for="address-street" class="form-label">Calle</label>
-                    <input type="text" class="form-control" id="address-street" placeholder="Ej. Alsina" required="">
+                    <input type="text" class="form-control" name="address-street" id="address-street"
+                        placeholder="Ej. Alsina" required="" value={{ amazona.calle_dir if amazona else '' }}>
                     <div class="invalid-feedback">Por favor ingrese su calle actual.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="zip" class="form-label">Código Postal</label>
-                    <input type="text" class="form-control" id="zip" placeholder="" required="">
+                    <input type="text" class="form-control" name="zip" id="zip" placeholder="" required="" value={{
+                        amazona.codigo_postal if amazona else '' }}>
                     <div class="invalid-feedback">
                         Se requiere código postal.
                     </div>
                 </div>
                 <div class="col-md-3">
                     <label for="address-number" class="form-label">Número</label>
-                    <input type="text" class="form-control" id="address-number" placeholder="Ej. 2348" required="">
+                    <input type="text" class="form-control" name="number-house" id="address-number"
+                        placeholder="Ej. 2348" required="" value={{ amazona.nro_casa_dir if amazona else '' }}>
                     <div class="invalid-feedback">Por favor ingrese el número de domicilio.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="address-flat" class="form-label">N° depto.<span
                             class="text-body-secondary">(Opcional)</span></label>
-                    <input type="text" class="form-control" id="address-flat" placeholder="Ej. 4F">
+                    <input type="text" class="form-control" name="flat-number" id="address-flat" placeholder="Ej. 4F"
+                        value={{ amazona.nro_dpto if amazona else '' }}>
                 </div>
+                
                 <div class="col-md-6">
                     <label for="province2" class="form-label">Provincia actual</label>
-                    <select class="form-select" id="province2" name="province2"
-                        onchange="filterLocalities('province2', 'locality2', localities)" required="">
-                        <option value="">Selecciona una provincia</option>
+                    <select class="form-select" name="province-now" id="province2" onchange="filterLocalities('province2', 'locality2', localities)" required="">
+                        <option value="" {% if not amazona %}selected{% endif %}>Selecciona una provincia</option>
                         {% for prov in provinces %}
-                        <option value="{{ prov }}">{{ prov }}</option>
+                        <option value="{{ prov }}" {% if amazona and prov == amazona.provincia_actual %}selected{% endif %}>
+                            {{ prov }}
+                        </option>
                         {% endfor %}
                     </select>
                     <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
                 </div>
+                
                 <div class="col-md-6">
                     <label for="locality2" class="form-label">Localidad actual</label>
-                    <select class="form-select" id="locality2" name="locality2" required="">
-                        <option value="">Selecciona una localidad</option>
+                    <select class="form-select" name="locality-now" id="locality2" required="">
+                        <option value="">Selecciona una localidad</option> <!-- Opción por defecto -->
+                        <!-- Las opciones se llenarán mediante JavaScript -->
                     </select>
                     <div class="invalid-feedback">Debe proveer una localidad</div>
                 </div>
-
                 <hr class="my-4">
                 <div>
                     <h4>Información personal</h4>
                 </div>
                 <div class="col-sm-6 my-4 mb-0">
                     <label for="grant" class="form-label">¿Posee beca actualmente?</label>
+                    <!-- Radio button para "Sí" -->
                     <div class="form-check form-check-inline mb-1 my-4">
-                        <input class="form-check-input" type="radio" id="radio_yes" name="textOption" value="yes"
-                            onclick="toggleTextField()">
-                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                        <input class="form-check-input" type="radio" id="radio_yes" name="beca-option" value="yes"
+                            onclick="toggleTextField()" {% if amazona and amazona.beca %} checked {% endif %}>
+                        <label class="form-check-label" for="flexRadioDefault1">Sí</label>
                     </div>
+
+                    <!-- Radio button para "No" -->
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radioNo" name="textOption" value="no"
-                            onclick="toggleTextField()">
+                        <input class="form-check-input" type="radio" id="radioNo" name="beca-option" value="no"
+                            onclick="toggleTextField()" {% if amazona and not amazona.beca %} checked {% endif %}>
                         <label class="form-check-label" for="flexRadioDefault2">No</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <label for="observations" class="form-label">Observaciones:</label>
-                    <input type="text" class="form-control" id="observations" disabled>
+                    <input type="text" class="form-control" name="beca-observaciones" id="observations" disabled
+                        value={{ amazona.beca_observaciones if amazona and amazona.beca_observaciones else '' }}>
                 </div>
                 <div class="col-sm-3">
                     <label for="percentageGrant" class="form-label">Ingrese % de Beca:</label>
-                    <input type="number" class="form-control" id="beca-percentage" disabled>
+                    <input type="number" class="form-control" name="beca-percentage" id="beca-percentage" disabled
+                        value={{ amazona.porcentaje_beca if amazona and amazona.porcentaje_beca else '' }}>
                 </div>
                 <div class="col-sm-6 my-4 mb-0">
                     <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
-                    <div class="form-check form-check-inline  mb-3 my-4">
-                        <input class="form-check-input" type="radio" id="radioYes" for="radioYes" name="selectOption"
-                            value="yes" onclick="toggleSelectField()">
-                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                    <div class="form-check form-check-inline mb-3 my-4">
+                        <input class="form-check-input" type="radio" id="radioYes" name="select-disc-option" value="yes"
+                            onclick="toggleSelectField()" {% if amazona and amazona.certificado_disc %} checked {% endif
+                            %}>
+                        <label class="form-check-label" for="flexRadioDefault1">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radioNo" name="selectOption" value="no"
-                            onclick="toggleSelectField()">
+                        <input class="form-check-input" type="radio" id="radioNo" name="select-disc-option" value="no"
+                            onclick="toggleSelectField()" {% if amazona and not amazona.certificado_disc %} checked {%
+                            endif %} <!-- Valor por defecto al crear -->
                         <label class="form-check-label" for="flexRadioDefault2">No</label>
                     </div>
                 </div>
+
                 <div class="col-sm-6">
                     <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
-                    <select class="form-select" id="selectField-disc-type" disabled>
-                        <option value="Mental">Mental</option>
-                        <option value="Motora">Motora</option>
-                        <option value="Sensorial">Sensorial</option>
-                        <option value="Viseral">Viseral</option>
+                    <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or
+                        amazona.certificado_disc %} disabled {% endif %}>
+                        <option value="Mental" {% if amazona and amazona.tipo_disc=='Mental' %} selected {% endif %}>
+                            Mental</option>
+                        <option value="Motora" {% if amazona and amazona.tipo_disc=='Motora' %} selected {% endif %}>
+                            Motora</option>
+                        <option value="Sensorial" {% if amazona and amazona.tipo_disc=='Sensorial' %} selected {% endif
+                            %}>Sensorial</option>
+                        <option value="Viseral" {% if amazona and amazona.tipo_disc=='Viseral' %} selected {% endif %}>
+                            Viseral</option>
                     </select>
                 </div>
                 <div class="col-sm-6">
                     <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
-                    <select class="form-select" id="selectField-diagnostic" onchange="enableOtherTextField()" disabled>
+                    <select class="form-select" name="selectField-diagnostic" id="selectField-diagnostic" {% if not
+                        amazona or amazona.certificado_disc %} disabled {% endif %} onchange="enableOtherTextField()">
                         {% for diagnostic in diagnostics %}
-                        <option value="{{ diagnostic }}">{{ diagnostic }}</option>
+                        <option value="{{ diagnostic }}" {% if amazona and amazona.diagnostico_referido==diagnostic %}
+                            selected {% endif %}>
+                            {{ diagnostic }}
+                        </option>
                         {% endfor %}
                     </select>
                 </div>
+
                 <div class="col-sm-6 my-4">
                     <div class="form-group my-4">
                         <label for="description_diagnostic">Especifica "Otro":</label>
-                        <input type="text" id="description_diagnostic" disabled>
+                        <input type="text" name="description_diagnostic" id="description_diagnostic" disabled value=""
+                            value={{ amazona.descripcion_diagnostico if amazona and amazona.descripcion_diagnostico
+                            else '' }}>
                     </div>
                 </div>
-                <hr>
+                <hr class="my-4">
+                <div>
+                    <h4>Datos y Certificaciones</h4>
+                </div>
                 <div class="col-sm-6">
                     <label for="state" class="form-label">¿Posee alguna Asignación Familiar?</label>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radio_yes_asignation" name="textOption"
-                            value="yes" onclick="toggleCheckboxes()">
+                        <input class="form-check-input" type="radio" id="radio_yes_asignation" name="posee-asignacion"
+                            value="yes" onclick="toggleCheckboxes()" {% if amazona and amazona.asignacion_familiar %}
+                            checked {% endif %}>
                         <label class="form-check-label" for="radio_yes_asignation">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radio_no_asignation" name="textOption"
-                            value="no" onclick="toggleCheckboxes()">
+                        <input class="form-check-input" type="radio" id="radio_no_asignation" name="posee-asignacion"
+                            value="no" onclick="toggleCheckboxes()" {% if amazona and not amazona.asignacion_familiar %}
+                            checked {% endif %} <!-- Valor por defecto al crear -->
                         <label class="form-check-label" for="radio_no_asignation">No</label>
                     </div>
                 </div>
                 <!-- Checkboxes que serán habilitados o deshabilitados -->
                 <div class="col-sm-6" id="div1">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1" disabled>
+                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="option1"
+                            {% if amazona and amazona.auh %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option2" disabled>
+                        <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2"
+                            value="option2" {% if amazona and amazona.auh_disc %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con
                             Discapacidad.</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" id="inlineCheckbox3" value="option3" disabled>
+                        <input class="form-check-input" type="checkbox" name="au-ayuda-escolar" id="inlineCheckbox3"
+                            value="option3" {% if amazona and amazona.au_ayuda_escolar %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox3">Asignación por ayuda escolar
                             anual.</label>
                     </div>
@@ -199,192 +270,253 @@
                 <div class="col-sm-6 mb-4">
                     <label for="pension" class="form-label">¿Es beneficiario de alguna pensión?</label>
                     <div class="form-check form-check-inline my-4">
-                        <input class="form-check-input" type="radio" id="radioPensionYes" for="radioPension"
-                            name="selectOption" value="yes" onclick="toggleRadiosForPension()">
-                        <label class="form-check-label" for="flexRadioDefault1">Si</label>
+                        <input class="form-check-input" type="radio" id="radioPensionYes" name="selectOption"
+                            value="yes" onclick="toggleRadiosForPension()" {% if amazona and amazona.pension %} checked
+                            {% endif %}>
+                        <label class="form-check-label" for="radioPensionYes">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioPensionNo" name="selectOption" value="no"
-                            onclick="toggleRadiosForPension()">
-                        <label class="form-check-label" for="flexRadioDefault2">No</label>
+                            onclick="toggleRadiosForPension()" {% if amazona and not amazona.pension %} checked {% endif
+                            %} <!-- Valor por defecto al crear -->
+                        <label class="form-check-label" for="radioPensionNo">No</label>
                     </div>
                 </div>
                 <div class="col-sm-6 my-0 d-flex align-items-center">
                     <label for="selectFieldPension" class="form-label me-2">¿Cuál?:</label>
-                    <select class="form-select" id="selectFieldPension" disabled>
+                    <select class="form-select" id="selectFieldPension" name="pension-tipo" {% if not amazona or
+                        amazona.pension %} disabled {% endif %}>
                         <option value=""></option>
-                        <option value="Provincial">Provincial</option>
-                        <option value="Nacional">Nacional</option>
+                        <option value="Provincial" {% if amazona and amazona.tipo_pension=='Provincial' %} selected {%
+                            endif %}>Provincial</option>
+                        <option value="Nacional" {% if amazona and amazona.tipo_pension=='Nacional' %} selected {% endif
+                            %}>Nacional</option>
                     </select>
                 </div>
                 <!-- SITUACIÓN PREVISIONAL -->
                 <div class="col-sm-6">
                     <label for="socialSecurity" class="form-label">Obra Social del Alumno</label>
-                    <input type="text" class="form-control" id="socialSecurity" name="socialSecurity">
+                    <input type="text" class="form-control" id="socialSecurity" name="socialSecurity"
+                        value="{% if amazona and amazona.obra_social %}{{ amazona.obra_social }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="affiliateNumber" class="form-label">Nº afiliado</label>
-                    <input type="text" class="form-control" id="affiliateNumber" name="affiliateNumber">
+                    <input type="text" class="form-control" id="affiliateNumber" name="affiliateNumber"
+                        value="{% if amazona and amazona.numero_afiliado %}{{ amazona.numero_afiliado }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="curatela" class="form-label">¿Posee curatela?</label>
                     <select class="form-select" id="curatela" name="curatela">
-                        <option value="no">No</option>
-                        <option value="si">Sí</option>
+                        <option value="no" {% if amazona and amazona.curatela %}selected{% endif %}>No</option>
+                        <option value="si" {% if amazona and amazona.curatela=='si' %}selected{% endif %}>Sí</option>
                     </select>
                 </div>
 
                 <div class="col-sm-12">
                     <label for="observations" class="form-label">Observaciones</label>
-                    <textarea class="form-control" id="observations" name="observations"></textarea>
+                    <textarea class="form-control" id="observations"
+                        name="observations">{% if amazona and amazona.observaciones %}{{ amazona.observaciones }}{% endif %}</textarea>
                 </div>
 
                 <!-- INSTITUCIÓN ESCOLAR -->
+
+                <hr class="my-4">
+                <div>
+                    <h4>Información Escolar</h4>
+                </div>
                 <div class="col-sm-6">
                     <label for="schoolName" class="form-label">Nombre de la Institución</label>
-                    <input type="text" class="form-control" id="schoolName" name="schoolName">
+                    <input type="text" class="form-control" id="schoolName" name="schoolName"
+                        value="{% if amazona and amazona.nombre_institucion %}{{ amazona.nombre_institucion }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolAddress" class="form-label">Dirección</label>
-                    <input type="text" class="form-control" id="schoolAddress" name="schoolAddress">
+                    <input type="text" class="form-control" id="schoolAddress" name="schoolAddress"
+                        value="{% if amazona and amazona.direccion_institucion %}{{ amazona.direccion_institucion }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolPhone" class="form-label">Teléfono</label>
-                    <input type="tel" class="form-control" id="schoolPhone" name="schoolPhone">
+                    <input type="tel" class="form-control" id="schoolPhone" name="schoolPhone"
+                        value="{% if amazona and amazona.telefono_institucion %}{{ amazona.telefono_institucion }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolGrade" class="form-label">Grado / año actual</label>
-                    <input type="text" class="form-control" id="schoolGrade" name="schoolGrade">
+                    <input type="text" class="form-control" id="schoolGrade" name="schoolGrade"
+                        value="{% if amazona and amazona.grado %}{{ amazona.grado }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolObservations" class="form-label">Observaciones</label>
-                    <textarea class="form-control" id="schoolObservations" name="schoolObservations"></textarea>
+                    <textarea class="form-control" id="schoolObservations"
+                        name="schoolObservations">{% if amazona and amazona.observaciones_institucion %}{{ amazona.observaciones_institucion }}{% endif %}</textarea>
                 </div>
-                <!-- Debo cambiarlo por select con los profesionales registrados en la BBDD -->
+
                 <div class="col-sm-6">
                     <label for="professionals" class="form-label">Profesionales que lo Atienden</label>
-                    <textarea class="form-control" id="professionals" name="professionals"></textarea>
+                    <textarea class="form-control" id="professionals"
+                        name="professionals">{% if amazona and amazona.profesionales %}{{ amazona.profesionales }}{% endif %}</textarea>
+                </div>
+                <hr class="my-4">
+                <div>
+                    <h4>Información de contacto</h4>
                 </div>
                 <div class="col-sm-6">
                     <label for="relationship" class="form-label">Parentesco</label>
-                    <input type="text" class="form-control" id="relationship" name="relationship">
+                    <input type="text" class="form-control" id="relationship" name="relationship"
+                        value="{% if amazona and amazona.parentesco %}{{ amazona.parentesco }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="firstName" class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="firstName" name="firstName">
+                    <input type="text" class="form-control" id="firstName-parent" name="firstName"
+                        value="{% if amazona and amazona.nombre_padre %}{{ amazona.nombre_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="lastName" class="form-label">Apellido</label>
-                    <input type="text" class="form-control" id="lastName" name="lastName">
+                    <input type="text" class="form-control" id="lastName-parent" name="lastName"
+                        value="{% if amazona and amazona.apellido_pariente %}{{ amazona.apellido_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="dni" class="form-label">DNI</label>
-                    <input type="text" class="form-control" id="dni" name="dni">
+                    <input type="text" class="form-control" id="dni-parent" name="dni"
+                        value="{% if amazona and amazona.dni_pariente %}{{ amazona.dni_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-12">
                     <label for="address" class="form-label">Domicilio actual</label>
-                    <input type="text" class="form-control" id="address" name="address"
-                        placeholder="Calle, nº, piso, depto., localidad, provincia">
+                    <input type="text" class="form-control" id="address" name="address-parent"
+                        placeholder="Calle, nº, piso, depto., localidad, provincia"
+                        value="{% if amazona and amazona.domicilio_pariente %}{{ amazona.domicilio_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="phone" class="form-label">Celular actual</label>
-                    <input type="tel" class="form-control" id="phone" name="phone">
+                    <input type="tel" class="form-control" id="phone" name="phone-actual"
+                        value="{% if amazona and amazona.numero_celular_pariente %}{{ amazona.numero_celular_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="email" class="form-label">e-mail</label>
-                    <input type="email" class="form-control" id="email" name="email">
+                    <input type="email" class="form-control" id="email" name="email"
+                        value="{% if amazona and amazona.mail_pariente %}{{ amazona.mail_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="educationLevel" class="form-label">Nivel de escolaridad</label>
                     <select class="form-select" id="educationLevel" name="educationLevel">
-                        <option value="Primario">Primario</option>
-                        <option value="Secundario">Secundario</option>
-                        <option value="Terciario">Terciario</option>
-                        <option value="Universitario">Universitario</option>
+                        <option value="Primario" {% if amazona and amazona.nivel_escolar_alcanzado=='Primario'
+                            %}selected{% endif %}>Primario</option>
+                        <option value="Secundario" {% if amazona and amazona.nivel_escolar_alcanzado=='Secundario'
+                            %}selected{% endif %}>Secundario</option>
+                        <option value="Terciario" {% if amazona and amazona.nivel_escolar_alcanzado=='Terciario'
+                            %}selected{% endif %}>Terciario</option>
+                        <option value="Universitario" {% if amazona and amazona.nivel_escolar_alcanzado=='Universitario'
+                            %}selected{% endif %}>Universitario</option>
                     </select>
                 </div>
 
                 <div class="col-sm-6">
                     <label for="occupation" class="form-label">Actividad u ocupación</label>
-                    <input type="text" class="form-control" id="occupation" name="occupation">
+                    <input type="text" class="form-control" id="occupation" name="occupation"
+                        value="{% if amazona and amazona.ocupacion %}{{ amazona.ocupacion }}{% endif %}">
                 </div>
-
+                <hr class="my-4">
+                <div>
+                    <h4>Rol en institución</h4>
+                </div>
                 <!-- TRABAJO EN NUESTRA INSTITUCIÓN -->
                 <div class="col-sm-6">
                     <label for="institutionWork" class="form-label">Propuesta de trabajo institucional</label>
                     <select class="form-select" id="institutionWork" name="institutionWork">
-                        <option value="Hipoterapia">Hipoterapia</option>
-                        <option value="Monta Terapéutica">Monta Terapéutica</option>
-                        <option value="Deporte Ecuestre Adaptado">Deporte Ecuestre Adaptado</option>
-                        <option value="Actividades Recreativas">Actividades Recreativas</option>
-                        <option value="Equitación">Equitación</option>
+                        <option value="Hipoterapia" {% if amazona and amazona.trabajo_institucional=='Hipoterapia'
+                            %}selected{% endif %}>Hipoterapia</option>
+                        <option value="Monta Terapéutica" {% if amazona and
+                            amazona.trabajo_institucional=='Monta Terapéutica' %}selected{% endif %}>Monta Terapéutica
+                        </option>
+                        <option value="Deporte Ecuestre Adaptado" {% if amazona and
+                            amazona.trabajo_institucional=='Deporte Ecuestre Adaptado' %}selected{% endif %}>Deporte
+                            Ecuestre Adaptado</option>
+                        <option value="Actividades Recreativas" {% if amazona and
+                            amazona.trabajo_institucional=='Actividades Recreativas' %}selected{% endif %}>Actividades
+                            Recreativas</option>
+                        <option value="Equitación" {% if amazona and amazona.trabajo_institucional=='Equitación'
+                            %}selected{% endif %}>Equitación</option>
                     </select>
                 </div>
 
                 <div class="col-sm-6">
                     <label for="condition" class="form-label">Condición</label>
                     <select class="form-select" id="condition" name="condition">
-                        <option value="REGULAR">REGULAR</option>
-                        <option value="DE BAJA">DE BAJA</option>
+                        <option value="REGULAR" {% if amazona and amazona.condicion=='REGULAR' %}selected{% endif %}>
+                            REGULAR</option>
+                        <option value="DE BAJA" {% if amazona and amazona.condicion=='DE BAJA' %}selected{% endif %}>DE
+                            BAJA</option>
                     </select>
                 </div>
 
                 <div class="col-sm-6">
                     <label for="location" class="form-label">SEDE</label>
                     <select class="form-select" id="location" name="location">
-                        <option value="CASJ">CASJ</option>
-                        <option value="HLP">HLP</option>
-                        <option value="OTRO">OTRO</option>
+                        <option value="CASJ" {% if amazona and amazona.sede=='CASJ' %}selected{% endif %}>CASJ</option>
+                        <option value="HLP" {% if amazona and amazona.sede=='HLP' %}selected{% endif %}>HLP</option>
+                        <option value="OTRO" {% if amazona and amazona.sede=='OTRO' %}selected{% endif %}>OTRO</option>
                     </select>
                 </div>
+
 
                 <div class="col-sm-6">
                     <label for="workDays" class="form-label">DÍA</label>
                     <select multiple class="form-select" id="workDays" name="workDays[]">
-                        <option value="Lunes">Lunes</option>
-                        <option value="Martes">Martes</option>
-                        <option value="Miércoles">Miércoles</option>
-                        <option value="Jueves">Jueves</option>
-                        <option value="Viernes">Viernes</option>
-                        <option value="Sábado">Sábado</option>
-                        <option value="Domingo">Domingo</option>
+                        <option value="Lunes" {% if amazona and 'Lunes' in amazona.dias_de_trabajo %}selected{% endif
+                            %}>Lunes</option>
+                        <option value="Martes" {% if amazona and 'Martes' in amazona.dias_de_trabajo %}selected{% endif
+                            %}>Martes</option>
+                        <option value="Miércoles" {% if amazona and 'Miércoles' in amazona.dias_de_trabajo %}selected{%
+                            endif %}>Miércoles</option>
+                        <option value="Jueves" {% if amazona and 'Jueves' in amazona.dias_de_trabajo %}selected{% endif
+                            %}>Jueves</option>
+                        <option value="Viernes" {% if amazona and 'Viernes' in amazona.dias_de_trabajo %}selected{%
+                            endif %}>Viernes</option>
+                        <option value="Sábado" {% if amazona and 'Sábado' in amazona.dias_de_trabajo %}selected{% endif
+                            %}>Sábado</option>
+                        <option value="Domingo" {% if amazona and 'Domingo' in amazona.dias_de_trabajo %}selected{%
+                            endif %}>Domingo</option>
                     </select>
                 </div>
 
                 <div class="col-sm-6">
                     <label for="teacher" class="form-label">Profesor/a o Terapeuta</label>
-                    <input type="text" class="form-control" id="teacher" name="teacher">
+                    <input type="text" class="form-control" id="teacher" name="teacher"
+                        value="{% if amazona and amazona.profesor %}{{ amazona.profesor }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="horseConductor" class="form-label">Conductor/a del Caballo</label>
-                    <input type="text" class="form-control" id="horseConductor" name="horseConductor">
+                    <input type="text" class="form-control" id="horseConductor" name="horseConductor"
+                        value="{% if amazona and amazona.conductor_caballo %}{{ amazona.conductor_caballo }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="horse" class="form-label">Caballo</label>
-                    <input type="text" class="form-control" id="horse" name="horse">
+                    <input type="text" class="form-control" id="horse" name="horse"
+                        value="{% if amazona and amazona.caballo %}{{ amazona.caballo }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="trackAssistant" class="form-label">Auxiliar de Pista</label>
-                    <input type="text" class="form-control" id="trackAssistant" name="trackAssistant">
+                    <input type="text" class="form-control" id="trackAssistant" name="trackAssistant"
+                        value="{% if amazona and amazona.auxiliar_pista %}{{ amazona.auxiliar_pista }}{% endif %}">
                 </div>
                 <div class="text-end">
-                    <button class="btn btn-primary" type="submit">Registrar</button>
+                    <button class="btn btn-primary" type="submit">{{ 'Actualizar información' if amazona else
+                        'Registrar' }}</button>
                 </div>
             </div>
         </form>

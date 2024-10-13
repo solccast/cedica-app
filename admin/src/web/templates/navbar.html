@@ -38,7 +38,7 @@
 
       <ul class="navbar-nav col-lg-6 justify-content-lg-center fs-5">
         <li class="nav-item ">
-          <a class="nav-link" href="{{ url_for('amazonas.amazonas_y_jinetes') }}">Jinetes/Amazonas</a>
+          <a class="nav-link" href="{{ url_for('amazonas.modulo_amazonas') }}">Jinetes/Amazonas</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#">Equestre</a>
@@ -49,7 +49,7 @@
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Portal y más</a>
           <ul class="dropdown-menu">
-            <a href="{{url_for('auth.login')}}">Inicia sesion</a>
+            <li><a href="{{url_for('auth.login')}}">Iniciar sesion</a></li>
             <li><a class="dropdown-item" href="#">Acceder a Portal</a></li>
             <li><a class="dropdown-item" href="#">Registrarme</a></li>
             <li><a class="dropdown-item" href="#">Olvid&eacute; mi contrase&ntilde;a</a></li>
