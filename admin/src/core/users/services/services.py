@@ -63,11 +63,14 @@ def obtener_usuarios(query_params):
     Ordenamiento de los usuarios, sort_by indica la condición de ordenamiento que puede ser
     el email o la fecha de creación, y order indica si es de forma ascendente o descendente.
     """
-    if 'sort_by' in query_params and 'order' in query_params:
+    if query_params.get('sort_by') and query_params.get('order'):
         if query_params['sort_by'] == 'email':
             query = query.order_by(asc(Usuario.email) if query_params['order'] == 'asc' else desc(Usuario.email))
         elif query_params['sort_by'] == 'created_at':
             query = query.order_by(asc(Usuario.created_at) if query_params['order'] == 'asc' else desc(Usuario.created_at))
+    else:
+        """Ordenamiento por defecto por alias si no se especifica otro."""
+        query = query.order_by(asc(Usuario.alias))
 
     """
     Obtención del número de página actual, en caso de no haber definido uno se pone por defecto la página 1.
