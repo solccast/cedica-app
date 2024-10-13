@@ -4,19 +4,9 @@ from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
-#from src.core.users.services import obtener_usuarios
+from src.core.users.services import services
 
-bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")
-
-# @bp_miembros.get('/listar')
-# @bp_miembros.get("/listar/<int:page_num>")
-# def listar_miembros(page_num=1):
-#     miembros = equipo.busqueda_miembros(queryparams={}, page_num=page_num)
-#     puestos=PuestoLaboral
-#     print(request.url)
-#     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
-#     return render_template("miembros/lista.html", url={request.url},miembros=miembros, headers=headers, puestos=puestos)
-    
+bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
 @bp_miembros.get("/ver/<int:id>")
 def ver_miembro(id):
@@ -170,33 +160,36 @@ def asociar_usuario():
 
 @bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
 def des_asociar_usuario_post(miembro_id):
-    usuario_id = request.form.get("usuario_id")
+    print('Esto es lo que se recibe: ', request.form.get('usuario_email'))
+    usuario_email = request.form.get("usuario_email")
 
     try:
-        equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_id=usuario_id)
+        equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_email=usuario_email)
+        flash("Acción realizada con éxito")
     except:
         flash("No se pudo asociar el miembro al usuario")
     
-    return redirect(url_for("miembros.listar_miembros"))
+    return redirect(url_for("miembros.buscar_miembros"))
 
 
 @bp_miembros.get("/listar")
 def buscar_miembros():
     """
-    
+
     """
 
     queryparams = request.args.to_dict()
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
-    print(queryparams)
+
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
 
     # return jsonify(resultado_serializable)
     puestos=PuestoLaboral
     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
+    usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
-    return render_template("miembros/lista.html", controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, )
+    return render_template("miembros/lista.html", controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles)
 
 
 

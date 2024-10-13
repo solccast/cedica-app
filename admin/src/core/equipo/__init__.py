@@ -113,7 +113,7 @@ def profesion_existe(nombre_profesion):
 
  
 
-def des_asociar_miembro_a_usuario(miembro_id, usuario_id):
+def des_asociar_miembro_a_usuario(miembro_id, usuario_email):
     """
         Metodo que asocia un miembro a la cuenta de un usuario
     """
@@ -124,15 +124,18 @@ def des_asociar_miembro_a_usuario(miembro_id, usuario_id):
     if not miembro:
         raise ValueError(f"Miembro con ID {miembro_id} no encontrado.")
 
-    if (miembro.user_id): 
+    if (miembro.usuario_id): 
         miembro.desasociar_usuario()
     else:    
-        #Buscar si el usuario ya tiene un miembro asociado
-        existe_miembro = Miembro.query.filter_by(user_id=usuario_id).first()
-        if existe_miembro:
-            raise ValueError(f"El usuario con ID {usuario_id} ya tiene asociado un miembro.")
-        
-        miembro.asociar_usuario(usuario_id)
+        #Buscar si el usuario ya tiene asociado un miembro
+        usuario = services.obtener_usuario_email(usuario_email)
+
+        miembro_asociado = Miembro.query.filter_by(usuario_id=usuario.id).first()
+
+        if not miembro_asociado:
+            miembro.asociar_usuario(usuario.id)
+        else:
+            raise ValueError(f"El usuario {usuario_email} ya tiene un miembro asociado")
     
     db.session.commit()
     
@@ -183,4 +186,4 @@ def busqueda_miembros(queryparams, page_num=1):
     query = query.order_by(orden)
 
     # Devolver los resultados paginados
-    return query.paginate(page=page_num, per_page=1, error_out=True)
+    return query.paginate(page=page_num, per_page=10, error_out=True)

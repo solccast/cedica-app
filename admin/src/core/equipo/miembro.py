@@ -69,6 +69,7 @@ class Miembro(db.Model):
     condicion = db.Column(db.Enum(Condicion), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
     usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
+    usuario = db.relationship("Usuario", backref="miembros")
     created_at = db.Column(db.DateTime, default=datetime.now())
 
     def __repr__(self):

@@ -295,7 +295,8 @@ def run():
         obra_social="Swiss Medical",
         nro_afiliado=321789,
         condicion=Condicion.PERSONAL_RENTADO,
-        activo=True
+        activo=True,
+        usuario_id=3
     )
 
     miembro20 = equipo.create_miembro(
@@ -312,7 +313,8 @@ def run():
         obra_social="Galeno",
         nro_afiliado=654987,
         condicion=Condicion.VOLUNTARIO,
-        activo=True
+        activo=True,
+        usuario_id=4
     )
 
     miembro21 = equipo.create_miembro(
