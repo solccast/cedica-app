@@ -21,6 +21,11 @@
 
 <nav class="navbar navbar-expand-lg bg-body-tertiary rounded" aria-label="Thirteenth navbar example">
   <div class="container-fluid">
+    {%if session.user %}
+    <h1>Hay una sesión iniciada</h1>
+    {%else%}
+    <h1> No hay sesion</h1>
+    {%endif%}
     <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample11"
       aria-controls="navbarsExample11" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -33,7 +38,7 @@
 
       <ul class="navbar-nav col-lg-6 justify-content-lg-center fs-5">
         <li class="nav-item ">
-          <a class="nav-link" href="{{ url_for('amazonas_y_jinetes') }}">Jinetes/Amazonas</a>
+          <a class="nav-link" href="{{ url_for('amazonas.amazonas_y_jinetes') }}">Jinetes/Amazonas</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#">Equestre</a>
