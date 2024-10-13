@@ -3,7 +3,6 @@ from src.core.database import db
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
 from src.core.users.models.permiso import Permiso
-from src.core.cobros.models.cobro import Cobro
 from src.core.bcrypt import bcrypt
 
 def cargar_datos_iniciales():
@@ -204,19 +203,3 @@ def cargar_datos_iniciales():
 
     # Confirmar la creación de los usuarios antes de asociarlos con cobros
     db.session.commit()
-
-    # Crear algunos cobros para los usuarios creados
-    for i, usuario in enumerate(usuarios_creados, start=1):
-        cobro = Cobro(
-            fecha_pago=datetime.now(),
-            medio_pago="EFECTIVO" if i % 2 == 0 else "TARJETA_CREDITO",
-            monto=1000 * i,
-            observaciones=f"Cobro número {i}",
-            recibido_por_id=1 if i % 2 == 0 else 2,
-            amazona_id=1 if i % 2 == 0 else 2
-        )
-        db.session.add(cobro)
-
-    # Confirmar los cambios en la base de datos
-    db.session.commit()
-    print("Datos iniciales cargados exitosamente, incluyendo cobros.")

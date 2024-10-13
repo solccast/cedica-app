@@ -64,6 +64,9 @@ class Amazona(db.Model):
     #dias_de_trabajo = db.Column(db.String(20), nullable=True)
     dias_de_trabajo = db.Column(db.JSON, nullable=True)
 
+    """Relación entre cobro y amazona."""
+    cobros = db.relationship("Cobro", back_populates="amazona")
+
     eliminado = db.Column(db.Boolean, default=False, nullable=False)
 
     @staticmethod
@@ -125,17 +128,6 @@ class Amazona(db.Model):
             print(f"Error en la ordenación: {e}")
             raise
         return ordered_query
-
-    edad = db.Column(db.Integer)
-    fecha_nacimiento = db.Column(db.Date)
-    lugar_nacimiento = db.Column(db.String(200))  # localidad y provincia
-    domicilio_actual = db.Column(db.String(300))  # calle, nro, depto., localidad, provincia
-    telefono_actual = db.Column(db.String(20))
-    contacto_emergencia = db.Column(db.String(20))
-    tel_emergencia = db.Column(db.String(20))
-    
-    """Relación entre cobro y amazona."""
-    cobros = db.relationship("Cobro", back_populates="amazona")
     
     def __repr__(self):
         return f'<Amazona {self.nombre} {self.apellido} - DNI: {self.dni}>'

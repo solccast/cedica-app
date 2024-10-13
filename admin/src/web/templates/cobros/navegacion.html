@@ -21,11 +21,13 @@
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select class="form-select" id="medio_pago" name="medio_pago">
                 <option value="">Seleccionar</option>
-                {% for medio in ['Efectivo', 'Tarjeta de Crédito', 'Tarjeta de Débito', 'Transferencia', 'Otro'] %}
-                <option value="{{ medio }}" {% if request.args.get('medio_pago')==medio %}selected{% endif %}>{{ medio }}</option>
-                {% endfor %}
+                <option value="EFECTIVO" {% if request.args.get('medio_pago') == 'EFECTIVO' %}selected{% endif %}>Efectivo</option>
+                <option value="TARJETA_CREDITO" {% if request.args.get('medio_pago') == 'TARJETA_CREDITO' %}selected{% endif %}>Tarjeta de Crédito</option>
+                <option value="TARJETA_DEBITO" {% if request.args.get('medio_pago') == 'TARJETA_DEBITO' %}selected{% endif %}>Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA" {% if request.args.get('medio_pago') == 'TRANSFERENCIA' %}selected{% endif %}>Transferencia</option>
+                <option value="OTRO" {% if request.args.get('medio_pago') == 'OTRO' %}selected{% endif %}>Otro</option>
             </select>
-        </div>
+        </div>        
         <div class="col-md-2">
             <label for="nombre_recibido_por" class="form-label">Nombre de quien recibe</label>
             <input type="text" class="form-control" id="nombre_recibido_por" name="nombre_recibido_por"

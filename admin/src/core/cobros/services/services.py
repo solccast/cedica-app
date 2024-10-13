@@ -45,8 +45,7 @@ def obtener_cobros(query_params):
 
     """Búsqueda opcional de los cobros por medio de pago, chequeando que no esté vacío."""
     if 'medio_pago' in query_params and query_params['medio_pago']:
-        medio_pago_enum = MedioDePagoEnum[query_params['medio_pago'].replace(" ", "_").upper()]
-        query = query.filter(Cobro.medio_pago == medio_pago_enum)
+        query = query.filter(Cobro.medio_pago == MedioDePagoEnum[query_params['medio_pago']])
 
     """Búsqueda opcional de los cobros por nombre del usuario que lo recibe, chequeando que no esté vacío."""
     if 'nombre_recibido_por' in query_params and query_params['nombre_recibido_por']:

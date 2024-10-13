@@ -14,7 +14,7 @@
         {% if cobros.items %}
         {% for cobro in cobros.items %}
         <tr>
-            <td>{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
                 {% if 'cobro_show' in permisos %}
@@ -34,7 +34,7 @@
                                     aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <p><strong>Fecha de Pago:</strong> {{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                <p><strong>Fecha de Pago:</strong> {{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}</p>
                                 <p><strong>Medio de Pago:</strong> {{ cobro.medio_pago.value }}</p>
                                 <p><strong>Dni del jinete/amazona:</strong> {{ cobro.amazona.dni }}</p>
                                 <p><strong>Nombre miembro:</strong> {{ cobro.miembro.nombre }}</p>

@@ -12,6 +12,7 @@
     </thead>
     <tbody>
         {% for usuario in usuarios %}
+        {% if usuario.id != usuario_actual.id %}
         <tr>
             <td>{{ usuario.email }}</td>
             <td>
@@ -120,6 +121,7 @@
                 {% endif %}
             </td>
         </tr>
+        {% endif %}
         {% endfor %}
     </tbody>
 </table>
@@ -129,5 +131,21 @@
     </div>
 {% endif %}
 
-7
+<!-- Paginación de los usuarios. -->
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if usuarios.has_prev %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% if usuarios.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
 {% endblock %}

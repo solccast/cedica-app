@@ -133,8 +133,6 @@ def crear_cobro():
             'recibido_por_id': int(request.form['recibido_por_id']),
             'amazona_id': int(request.form['amazona_id'])
         }
-
-        print(data)
         
         try:
             validations.validar_crear_cobro(data)

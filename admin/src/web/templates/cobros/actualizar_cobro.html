@@ -1,4 +1,4 @@
-{% extends 'usuarios/base.html' %}
+{% extends 'layout.html' %}
 
 {% block title %}Actualizar Cobro{% endblock %}
 
@@ -10,16 +10,16 @@
         <div class="mb-3">
             <label for="fecha_pago" class="form-label">Fecha de Pago</label>
             <input type="datetime-local" name="fecha_pago" class="form-control" id="fecha_pago"
-                value="{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M:%S') }}" required>
+                value="{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}" required>
         </div>
         <div class="mb-3">
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select name="medio_pago" class="form-select" id="medio_pago" required>
-                <option value="EFECTIVO" {% if cobro.medio_pago=='Efectivo' %}selected{% endif %}>Efectivo</option>
-                <option value="TARJETA_CREDITO" {% if cobro.medio_pago=='Tarjeta de Crédito' %}selected{% endif %}>Tarjeta de Crédito</option>
-                <option value="TARJETA_DEBITO" {% if cobro.medio_pago=='Tarjeta de Débito' %}selected{% endif %}>Tarjeta de Débito</option>
-                <option value="TRANSFERENCIA" {% if cobro.medio_pago=='Transferencia' %}selected{% endif %}>Transferencia</option>
-                <option value="OTRO" {% if cobro.medio_pago=='Otro' %}selected{% endif %}>Otro</option>
+                <option value="EFECTIVO" {% if cobro.medio_pago.value=='Efectivo' %}selected{% endif %}>Efectivo</option>
+                <option value="TARJETA_CREDITO" {% if cobro.medio_pago.value=='Tarjeta de Crédito' %}selected{% endif %}>Tarjeta de Crédito</option>
+                <option value="TARJETA_DEBITO" {% if cobro.medio_pago.value=='Tarjeta de Débito' %}selected{% endif %}>Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA" {% if cobro.medio_pago.value=='Transferencia' %}selected{% endif %}>Transferencia</option>
+                <option value="OTRO" {% if cobro.medio_pago.value=='Otro' %}selected{% endif %}>Otro</option>
             </select>
         </div>
         <div class="mb-3">
