@@ -1,6 +1,6 @@
 from src.core.equipo.miembro import Miembro, Profesion, PuestoLaboral, Condicion
 from src.core.database import db
-
+from src.core.users.services import services
 
 def create_miembro(**kwargs):
     """
@@ -111,6 +111,7 @@ def profesion_existe(nombre_profesion):
     """
     return (nombre_profesion in obtener_profesiones())
 
+ 
 
 def des_asociar_miembro_a_usuario(miembro_id, usuario_id):
     """
@@ -118,9 +119,23 @@ def des_asociar_miembro_a_usuario(miembro_id, usuario_id):
     """
     
     miembro = find_miembro_by_id(miembro_id)
-    if (miembro.user_id):
+    
+    # Manejo del caso donde no se encuentra el miembro
+    if not miembro:
+        raise ValueError(f"Miembro con ID {miembro_id} no encontrado.")
+
+    if (miembro.user_id): 
+        miembro.desasociar_usuario()
+    else:    
+        #Buscar si el usuario ya tiene un miembro asociado
+        existe_miembro = Miembro.query.filter_by(user_id=usuario_id).first()
+        if existe_miembro:
+            raise ValueError(f"El usuario con ID {usuario_id} ya tiene asociado un miembro.")
+        
         miembro.asociar_usuario(usuario_id)
+    
     db.session.commit()
+    
     return miembro
 
 

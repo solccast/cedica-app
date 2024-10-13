@@ -35,9 +35,42 @@
                   <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
                     <button type="submit" class="btn btn-primary">Ver</button>
                   </form>
-                  <form action="{{url_for('miembros.asociar_usuario')}}" method="get">
-                    <button type="submit" class="btn btn-primary"> Asociar usuario</button>
-                  </form>
+                  
+                  
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                    Asociar/Desasociar
+                  </button>
+
+                    <!--Ventana para asociar desaciar-->
+                    <div class="modal" tabindex="-1">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Asociar/desasociar miembro - usuario</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p>Asociar miembro a un usuario del sistema</p>
+                            <form action="#" method="#">
+                              <div class="mb-3">
+                                {% if not miembro.usuario_id %}
+                                <label for="usuario_email" class="form-label">Email del usuario</label> 
+                                <input type="email" class="form-control" name="usuario_email" id="usuario_email" aria-describedby="emailHelp" required>
+                                {% else %}
+                                <p>Este miembro ya tiene un usuario asociado a la cuenta: {{usuario.email}}</p>
+                                {% endif %}
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-primary">Save changes</button>    
+                              </div>
+                            </form>
+                          </div>
+                          
+                        </div>
+                      </div>
+                    </div>
+                    <!--Fin ventana modal-->
                 </td>
               </tr>
             {% endfor %}
@@ -46,7 +79,9 @@
 
 </div>
 
+
 {% endblock %}
 
 {% set pagination_items = miembros %} 
 {% include 'pagination.html' %}
+
