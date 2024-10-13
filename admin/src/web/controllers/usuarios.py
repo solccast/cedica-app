@@ -52,6 +52,7 @@ Recibe los campos:
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('user_new')
 def crear_usuario():
+    query_params = request.args.to_dict()
     if request.method == 'POST':
         data = {
             'email': request.form['email'],
@@ -66,7 +67,6 @@ def crear_usuario():
             services.crear_usuario(data)
 
             """Redirección al listado de usuarios."""
-            query_params = request.args.to_dict()
             return redirect(url_for('usuarios.listar_usuarios', **query_params))
         except Exception as error:
             """Mensaje de error."""
