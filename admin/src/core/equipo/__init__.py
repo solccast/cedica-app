@@ -187,3 +187,10 @@ def busqueda_miembros(queryparams, page_num=1):
 
     # Devolver los resultados paginados
     return query.paginate(page=page_num, per_page=10, error_out=True)
+
+
+def obtener_miembros_puesto_laboral(puesto_laboral):
+    """
+        Metodo que obtiene los miembros por puesto laboral
+    """
+    return Miembro.query.filter_by(puesto_laboral=puesto_laboral).all()

@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block title %}{% endblock %}
+{% if amazona %}
+Editar amazona/jinete
+{% else %}
+Generar amazona/jinete
+{% endif %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    <div class="col-md-8 offset-md-2">
+        <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
+        <form class="needs-validation" method="POST"
+            action="{{ url_for('documentos.editar_amazona', id=amazona.id) if amazona else url_for('documentos.crear_documento') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="title" class="form-label">Ingrese Titulo</label>
+                    <input type="text" class="form-control" name="title" id="title" placeholder="Ej. DNI" required=""
+                        value={{ doc.titulo if doc else '' }}>
+                    <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="tipo" class="form-label">Tipo del documento</label>
+                    <select class="form-select" name="tipo" id="tipo" required="">
+                        <option value="" {% if not doc %}selected{% endif %}>Seleccione el tipo</option>
+                        {% for tipo in data["tipo_documento"] %}
+                        <option value="{{ tipo }}" {% if doc and tipo==doc.tipo %}selected{% endif %}>
+                            {{ tipo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Por favor ingrese un tipo v&aacute;lido</div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-primary" type="submit">{{ 'Actualizar documento' if document else
+                        'Adjuntar documento' }}</button>
+                </div>
+            </div>
+        </form>
+        {% endblock %}

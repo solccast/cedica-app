@@ -5,10 +5,12 @@ from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
 from src.core.users.services import services
+from src.core.users.decorators.decorators import tiene_permiso
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
 @bp_miembros.get("/ver/<int:id>")
+@tiene_permiso("miembro_show")
 def ver_miembro(id):
     headers=["Datos", ""]
     miembro = equipo.find_miembro_by_id(id)
@@ -22,6 +24,7 @@ def ver_miembro(id):
 
 
 @bp_miembros.get("/crear")
+@tiene_permiso("miembro_new")
 def crear_miembro():
     """
     Retorna el formulario para crear un miembro
@@ -34,6 +37,7 @@ def crear_miembro():
 
 
 @bp_miembros.post("/crear")
+@tiene_permiso("miembro_create")
 def crear_miembro_post():
     """
     Crea un miembro con los datos del formulario y redirige a la lista de miembros
@@ -84,6 +88,7 @@ def crear_miembro_post():
 
 
 @bp_miembros.get("/editar/<int:id>")
+@tiene_permiso("miembro_edit")
 def editar_miembro(id):
     profesiones = Profesion
     puestos = PuestoLaboral
@@ -94,6 +99,7 @@ def editar_miembro(id):
 
 
 @bp_miembros.post("/editar/<int:id>")
+@tiene_permiso("miembro_update")
 def editar_miembro_post(id):
     if id is None:
         return jsonify({"mensaje": "Id invalido"})
@@ -118,48 +124,28 @@ def editar_miembro_post(id):
         "activo": bool(request.form.get("activo"))
     }
         
-    
-
     equipo.update_miembro(**miembro_nueva_info)
-    #flash("Miembro editado correctamente")
+    flash("Miembro editado correctamente")
     return redirect(url_for("miembros.listar_miembros"))
 
 
 
 @bp_miembros.post("/eliminar/<int:miembro_id>")
+@tiene_permiso("miembro_destroy")
 def eliminar_miembro(miembro_id):
+    """
+    Elimina un miembro y redirige a la lista de miembros
+    """
     equipo.delete_miembro(miembro_id)
     flash("Miembro eliminado correctamente")
     return redirect(url_for("miembros.buscar_miembros"))
 
 
-@bp_miembros.get("/asociar_usuario")
-def asociar_usuario():
-    #usuarios = obtener_usuarios('email')
-    miembros = equipo.list_miembros()
-    #return render_template("miembros/asociar_usuario.html", usuarios=usuarios, miembros=miembros)
-    miembros_serializables = []
-    for miembro in miembros:
-        miembros_serializables.append({
-            "id": miembro.id,
-            "nombre": miembro.nombre,
-            "apellido": miembro.apellido,
-            "dni": miembro.dni,
-            "email": miembro.email,
-            "profesion": miembro.profesion.value,  # Asumiendo que profesión es un enum
-            "puesto_laboral": miembro.puesto_laboral.value,  # Asumiendo lo mismo para puesto_laboral
-            "condicion": miembro.condicion.value,  # Asumiendo que condición también es un enum
-            "activo": miembro.activo,
-            "fecha_inicio": miembro.fecha_inicio.strftime('%d/%m/%Y') if miembro.fecha_inicio else None,
-            "fecha_cese": miembro.fecha_cese.strftime('%d/%m/%Y') if miembro.fecha_cese else None
-        })
-    
-    # Devuelve los miembros en formato JSON serializable
-    return jsonify({"miembros": miembros_serializables})
-
-
 @bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
 def des_asociar_usuario_post(miembro_id):
+    """
+    Desasocia o asocia, según corresponda, un miembro a un usuario  
+    """
     print('Esto es lo que se recibe: ', request.form.get('usuario_email'))
     usuario_email = request.form.get("usuario_email")
 
@@ -173,9 +159,10 @@ def des_asociar_usuario_post(miembro_id):
 
 
 @bp_miembros.get("/listar")
+@tiene_permiso("miembro_index")
 def buscar_miembros():
     """
-
+    Muestra la lista de miembros con opciones de filtrado y paginación
     """
 
     queryparams = request.args.to_dict()
@@ -184,7 +171,6 @@ def buscar_miembros():
 
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
 
-    # return jsonify(resultado_serializable)
     puestos=PuestoLaboral
     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
