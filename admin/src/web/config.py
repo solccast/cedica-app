@@ -12,12 +12,11 @@ class Config(object):
     
 class ProductionConfig(Config):
     """Production configuration."""
-    SQLALCHEMY_DATABASE_URI = os.getenv("database.url")
-
+    #SQLALCHEMY_DATABASE_URI = os.getenv("database.url")
 
 
 class DevelopmentConfig(Config):
-    """Production configuration."""
+    """Development configuration."""
 
     DB_USER = os.getenv("db_user")
     DB_HOST = os.getenv("db_host")
