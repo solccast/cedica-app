@@ -3,7 +3,7 @@ from src.core.cobros.services import services
 from src.core.cobros.validations import validations
 from src.core.users.models.permiso import Permiso
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_usuario_email
+from src.core.users.services.services import obtener_usuario_email, obtener_permisos_usuario
 from datetime import datetime
 from src.core.cobros.models.cobro import MedioDePagoEnum
 
@@ -37,9 +37,7 @@ def listar_cobros():
             usuario_actual = None
 
         """Obtención de permisos del usuario actual."""
-        permisos = []
-        if usuario_actual:
-            permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
+        permisos = obtener_permisos_usuario()
 
         """Renderización de la plantilla."""
         return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos)
@@ -178,8 +176,6 @@ def buscar_cobros():
         usuario_actual = None
 
     """Obtención de permisos del usuario actual."""
-    permisos = []
-    if usuario_actual:
-        permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
+    permisos = obtener_permisos_usuario()
 
-    return render_template('cobros/navegacion.html', permisos=permisos)  # La plantilla con el formulario
+    return render_template('cobros/navegacion.html', permisos=permisos)

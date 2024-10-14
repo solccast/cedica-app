@@ -184,3 +184,18 @@ def obtener_usuarios_sin_miembro():
     """Obtener los usuarios que no tienen un miembro asociado."""
     usuarios_sin_miembro = Usuario.query.outerjoin(Miembro, Usuario.id == Miembro.usuario_id).filter(Miembro.usuario_id.is_(None)).all()
     return usuarios_sin_miembro
+
+
+def obtener_permisos_usuario():
+    """Obtener los permisos del usuario actual."""
+    email = session.get('user')
+    if email:
+        usuario_actual = obtener_usuario_email(email)
+    else:
+        usuario_actual = None
+
+    permisos = []
+    if usuario_actual:
+        permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
+    
+    return permisos
