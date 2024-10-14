@@ -32,7 +32,7 @@ def listar_usuarios():
         usuario_actual = None
 
     """Obtención de permisos del usuario actual."""
-    permisos = services.obtener_permisos_usuario()
+    permisos = services.obtener_permisos_usuario(email)
 
     """Renderización de la plantilla."""
     return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)

@@ -37,7 +37,7 @@ def listar_cobros():
             usuario_actual = None
 
         """Obtención de permisos del usuario actual."""
-        permisos = obtener_permisos_usuario()
+        permisos = obtener_permisos_usuario(email)
 
         """Renderización de la plantilla."""
         return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos)
@@ -176,6 +176,6 @@ def buscar_cobros():
         usuario_actual = None
 
     """Obtención de permisos del usuario actual."""
-    permisos = obtener_permisos_usuario()
+    permisos = obtener_permisos_usuario(email)
 
     return render_template('cobros/navegacion.html', permisos=permisos)
