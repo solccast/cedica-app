@@ -4,6 +4,7 @@ from src.web.config import config
 from src.web.helpers import handler
 from src.core import database
 from src.web.controllers.auth import bp_auth
+from src.web.storage import storage
 from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.documents import bp_documents
@@ -29,6 +30,8 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_caballos)
 
    
+   #Registrar object storage
+    storage.init_app(app)
     #Init database
     database.init_app(app)
 
