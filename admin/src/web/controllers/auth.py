@@ -14,7 +14,6 @@ def login():
 
 @bp_auth.post("/")
 def authenticate():
-    from src.web.controllers.usuarios import bp_usuarios
     """
     Valida los datos recibidos para confirmar el acceso al sitio o no.
 

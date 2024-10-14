@@ -10,8 +10,7 @@ def crear_usuario(data):
     """Creación de un usuario."""
 
     """Hashing de la contraseña."""
-    password_hash = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
-
+    password_hash = bcrypt.generate_password_hash(data["password"]).decode('utf-8')
 
     """Creación del usuario."""
     usuario = Usuario(
@@ -19,6 +18,8 @@ def crear_usuario(data):
         alias=data['alias'],
         password=password_hash,
         activo=data['activo'],
+        bloqueado=data['bloqueado'],
+        system_admin=data['system_admin'],
         rol_id=data['rol_id']
     )
 
