@@ -1,13 +1,30 @@
 from src.core import equipo
-from src.core.equipo.miembro import  Condicion, Profesion, PuestoLaboral
+from src.core.equipo.miembro import Condicion, Profesion, PuestoLaboral
+from src.core.users.models.usuario import Usuario
+from src.core.cobros.models.cobro import Cobro
 from src.core.models.amazonas import create_amazona
-
+from src.core.users.services.services import crear_usuario
+from src.core.cobros.services.services import crear_cobro
 
 def run():
     """
         La idea de este metodo es crear datos prefijados en la base de datos de modo que no haya que 
         crearlos de cero a mano ;)
     """
+    for i in range(1, 10):
+        usuario = {
+            'email': f"{i}@example.com",
+            'alias': f"Ecuestre{i}",
+            'password': f"contraseña{i}",
+            'activo': True,
+            'bloqueado': False,
+            'system_admin': True,
+            'rol_id': 1
+        }
+        crear_usuario(usuario)
+    print("Usuarios creados correctamente.")
+
+
     miembro_prueba1 = equipo.create_miembro(
         nombre="Tomas",
         apellido="Perez",
@@ -401,12 +418,9 @@ def run():
         condicion=Condicion.PERSONAL_RENTADO,
         activo=True
     )
+    print("Miembros creados correctamente.")
 
-    print("Miembros creados")
 
-
-    
-    
     create_amazona(nombre="Maria", apellido="Lopez", dni="12345678", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=1, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
     create_amazona(nombre="Isabel", apellido="Lopez", dni="12345671", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=2, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
     create_amazona(nombre="Inti", apellido="Lopez", dni="12345672", edad=59, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=3, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
@@ -418,4 +432,15 @@ def run():
     create_amazona(nombre="Pedro", apellido="Lopez", dni="12345688", edad=29, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=9, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
     create_amazona(nombre="Asano", apellido="Lo", dni="12345679", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=11, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
     create_amazona(nombre="Carmen", apellido="Lop", dni="12345178", edad=23, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=10, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False)
-    print("Se crearon amazonas")
+    print("Amazonas creados correctamente.")
+
+
+    for i in range(1, 10):
+        cobro = {
+            'medio_pago': "EFECTIVO" if i % 2 == 0 else "TARJETA_CREDITO",
+            'monto': 1000 * i,
+            'observaciones': f"Cobro número {i}",
+            'recibido_por_id': 1 if i % 2 == 0 else 2,
+            'amazona_id': 1 if i % 2 == 0 else 2
+        }
+    print("Cobros creados correctamente.")

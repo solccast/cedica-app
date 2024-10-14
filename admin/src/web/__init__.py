@@ -12,7 +12,6 @@ from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
-from src.core.crear_cobros import crear_cobros_iniciales
 from src.core import seed
 from src.web.helpers import validators
 
@@ -54,10 +53,6 @@ def create_app(env="development", static_folder="../../static"):
     @app.cli.command(name="crear-tablas")
     def crear_tablas():
         cargar_datos_iniciales()
-
-    @app.cli.command(name="crear-cobros")
-    def crear_cobros():
-        crear_cobros_iniciales()
 
     @app.cli.command(name="seed-basic")
     def seed_basic():
