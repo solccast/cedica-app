@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
-from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago
+from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 
-# Definir el Blueprint para el módulo de pagos
+
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 
 # Ruta para listar todos los pagos
@@ -87,7 +87,7 @@ def editar_pago_post(id):
 @bp_payments.post('/<int:id>/eliminar')
 def eliminar_pago(id):
     try:
-        eliminar_pago(id)
+        eliminar_pago_por_id(id)  
         flash("Pago eliminado correctamente", "success")
     except Exception as e:
         flash(f"Error al eliminar el pago: {e}", "danger")

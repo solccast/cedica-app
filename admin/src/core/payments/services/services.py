@@ -36,7 +36,7 @@ def actualizar_pago(pago_id, data):
         setattr(pago, key, value)
     db.session.commit()
 
-def eliminar_pago(pago_id):
+def eliminar_pago_por_id(pago_id):
     pago = Pago.query.get(pago_id)
     if not pago:
         raise ValueError("El pago no existe")
