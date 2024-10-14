@@ -11,8 +11,7 @@
 
 {% block content %}
 
-<h1 class="text-center">{{url}}</h1>
-
+{% if 'miembro_index' in permisos %}
 <div> <!--Contenedor de toda la table -->
   <table class="table">
     <thead>
@@ -33,47 +32,58 @@
         <td>{{'Si' if miembro.usuario_id else 'No'}}</td>
         <td>{{'Si' if miembro.activo else 'No'}}</td>
         <td>
-          <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
-            <button type="submit" class="btn btn-primary">Ver</button>
-          </form>
-
-
-          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
-            Asociar/Desasociar usuario
-          </button>
-
-          <div class="modal fade" id="detallesModal{{miembro.id}}" tabindex="-1" aria-labelledby="detallesModalLabel{{miembro.id}}"
-            aria-hidden="true">
-            <div class="modal-dialog">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h5 class="modal-title" id="detallesModalLabel{{miembro.id}}"> {{'Desasignar usuario 'if miembro.usuario_id else 'Asignar usuario'}}</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                  <form action="{{url_for('miembros.des_asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
-                    {% if miembro.usuario_id %}
-                    <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario{{miembro.usuario.email}}</p>
-                    <button type="submit" class="btn btn-danger">Desasignar</button>
-                    {% else %}
-                    <label for="usuario_email">Seleccione el email del usuario a asociar: </label>
-                    <!-- <input type="email" class="form-control" id="usuario_email" name="usuario_email" placeholder="Email"> -->
-                    <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email">
-                      <option selected disabled>---</option>
-                      {% for usuario in usuarios_disponibles %}
-                      <option value="{{usuario.email}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
-                      {% endfor %}
-                    </select>
-
-                    <button type="submit" class="btn btn-primary">Asignar</button>
-                    {% endif %}
-                  </form>
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <div class="btn-group btn-group-sm" role="group">
+              {% if 'miembro_show' in permisos %}
+              <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
+                <button type="submit" class="btn btn-primary">Ver</button>
+              </form>
+              {% endif %}
+    
+              {% if 'miembro_des_assign_user' in permisos %}
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
+                Asociar/Desasociar usuario
+              </button>
+    
+              <div class="modal fade" id="detallesModal{{miembro.id}}" tabindex="-1" aria-labelledby="detallesModalLabel{{miembro.id}}"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="detallesModalLabel{{miembro.id}}"> {{'Desasignar usuario 'if miembro.usuario_id else 'Asignar usuario'}}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form action="{{url_for('miembros.des_asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
+                        {% if miembro.usuario_id %}
+                        <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario{{miembro.usuario.email}}</p>
+                        <button type="submit" class="btn btn-danger">Desasignar</button>
+                        {% else %}
+                        <label for="usuario_email">Seleccione el email del usuario a asociar: </label>
+                        <!-- <input type="email" class="form-control" id="usuario_email" name="usuario_email" placeholder="Email"> -->
+                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email">
+                          <option selected disabled>---</option>
+                          {% for usuario in usuarios_disponibles %}
+                          <option value="{{usuario.email}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
+                          {% endfor %}
+                        </select>
+    
+                        <button type="submit" class="btn btn-primary">Asignar</button>
+                        {% endif %}
+                      </form>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+              {% endif %}
+    
+              {%if 'miembro_destroy' in permisos %}
+              <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+              </form>
+              {%endif%}
           </div>
 
         </td>
@@ -81,8 +91,11 @@
       {% endfor %}
     </tbody>
   </table>
-
+  
 </div>
+{% else %}
+<h1>No tienes permisos para acceder a este sitio</h1>
+{% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
   integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>

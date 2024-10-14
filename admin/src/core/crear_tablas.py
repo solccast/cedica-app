@@ -39,9 +39,8 @@ def cargar_datos_iniciales():
     permiso_miembro_edit = Permiso(nombre="miembro_edit") #Permiso para acceder al formulario de edición de un miembro
     permiso_miembro_update = Permiso(nombre="miembro_update") #Permiso para actualizar un miembro
     permiso_miembro_destroy = Permiso(nombre="miembro_destroy") #Permiso para eliminar un miembro
-    permiso_miembro_assign_user = Permiso(nombre="miembro_assign_user") #Permiso para asignar un usuario a un miembro
-    permiso_miembro_desassign_user = Permiso(nombre="miembro_desassign_user") #Permiso para desasignar un usuario a un miembro
-    # Agregar permisos a la sesión
+    permiso_miembro_des_assign_user = Permiso(nombre="miembro_des_assign_user") #Permiso para desasignar o bloquear un usuario a un miembro
+
     db.session.add(permiso_miembro_index)
     db.session.add(permiso_miembro_show)
     db.session.add(permiso_miembro_new)
@@ -49,11 +48,9 @@ def cargar_datos_iniciales():
     db.session.add(permiso_miembro_edit)
     db.session.add(permiso_miembro_update)
     db.session.add(permiso_miembro_destroy)
-    db.session.add(permiso_miembro_assign_user)
-    db.session.add(permiso_miembro_desassign_user)
+    db.session.add(permiso_miembro_des_assign_user)
 
-
-    # Permisos módulo 5 - pagos
+    #Permisos módulo 5 - Pagos
     permiso_pagos_index = Permiso(nombre="pagos_index") #Permiso para acceder al listado de pagos
     permiso_pagos_show = Permiso(nombre="pagos_show") #Permiso para ver el detalle de un pago
     permiso_pagos_update = Permiso(nombre="pagos_update") #Permiso para actualizar un pago
@@ -118,9 +115,7 @@ def cargar_datos_iniciales():
         #permiso_user_new , No puedo crear un nuevo usuario 
         #permiso_user_update, no puedo actualizar un usuario
         #permiso_user_destroy, no puedo eliminar un usuario
-        permiso_user_show, #Lo dejo para que pueda ver el perfil de los usuarios, así asocia los datos, 
-        permiso_miembro_assign_user,
-        permiso_miembro_desassign_user,
+        permiso_miembro_des_assign_user,
         permiso_miembro_create,
         permiso_miembro_destroy,
         permiso_miembro_index,

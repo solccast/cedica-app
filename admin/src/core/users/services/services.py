@@ -186,16 +186,11 @@ def obtener_usuarios_sin_miembro():
     return usuarios_sin_miembro
 
 
-def obtener_permisos_usuario():
-    """Obtener los permisos del usuario actual."""
-    email = session.get('user')
-    if email:
-        usuario_actual = obtener_usuario_email(email)
-    else:
-        usuario_actual = None
-
-    permisos = []
-    if usuario_actual:
-        permisos = [permiso.nombre for permiso in usuario_actual.rol.permisos]
-    
-    return permisos
+def obtener_permisos_usuario(email):
+    """
+    Obtener los permisos de un usuario.
+    """
+    usuario = obtener_usuario_email(email)
+    if usuario:
+        return [permiso.nombre for permiso in usuario.rol.permisos]
+    return []
