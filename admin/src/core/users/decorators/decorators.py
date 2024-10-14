@@ -3,8 +3,8 @@ from flask import redirect, url_for, session
 from src.core.users.models.usuario import Usuario
 from src.web.controllers.auth import bp_auth
 
-"""Decorador para verificar si el usuario cumple con los permisos."""
 def tiene_permiso(permiso):
+    """Decorador para verificar si el usuario cumple con los permisos."""
     def decorador(f):
         @wraps(f)
         def funcion_decorada(*args, **kwargs):
@@ -29,8 +29,9 @@ def tiene_permiso(permiso):
         return funcion_decorada
     return decorador
 
-"""Decorador para verificar si el usuario es system admin."""
+
 def requiere_system_admin(func):
+    """Decorador para verificar si el usuario es system admin."""
     @wraps(func)
     def wrapper(*args, **kwargs):
         """Busco al usuario a partir de su sesión."""

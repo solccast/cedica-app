@@ -10,20 +10,20 @@ from src.core.cobros.models.cobro import MedioDePagoEnum
 """Definición del blueprint."""
 bp_cobros = Blueprint('cobros', __name__, url_prefix='/cobros')
 
-"""
-Ruta para obtener cobros.
-Recibe los parámetros opcionales:
-1. fecha_inicio: datetime.
-2. fecha_fin: datetime.
-3. medio_pago: Enum(MedioDePagoEnum).
-4. nombre_recibido_por: string(120).
-5. apellido_recibido_por: string(120).
-6. sort_by: 'fecha_pago'.
-7. order: 'asc'/'desc'.
-"""
 @bp_cobros.route('/', methods=['GET'])
 @tiene_permiso('cobro_index')
 def listar_cobros():
+    """
+    Ruta para obtener cobros.
+    Recibe los parámetros opcionales:
+    1. fecha_inicio: datetime.
+    2. fecha_fin: datetime.
+    3. medio_pago: Enum(MedioDePagoEnum).
+    4. nombre_recibido_por: string(120).
+    5. apellido_recibido_por: string(120).
+    6. sort_by: 'fecha_pago'.
+    7. order: 'asc'/'desc'.
+    """
 
     """Se obtienen los parámetros de la petición."""
     query_params = request.args
@@ -47,14 +47,14 @@ def listar_cobros():
         return jsonify({"error": f"Error al obtener los cobros: {str(error)}"}), 500
 
 
-"""
-Ruta para eliminar un cobro.
-Recibe los parámetros:
-1. cobro_id: integer.
-"""
 @bp_cobros.route('/eliminar/<int:cobro_id>', methods=['POST'])
 @tiene_permiso('cobro_destroy')
 def eliminar_cobro(cobro_id):
+    """
+    Ruta para eliminar un cobro.
+    Recibe los parámetros:
+    1. cobro_id: integer.
+    """
     query_params = request.args.to_dict()
     try:
         services.eliminar_cobro(cobro_id)
@@ -66,21 +66,21 @@ def eliminar_cobro(cobro_id):
     return redirect(url_for('cobros.listar_cobros', **query_params))
 
 
-"""
-Ruta para actualizar un cobro.
-Recibe los campos:
-1. fecha_pago: string.
-2. medio_pago: Enum(MedioDePagoEnum).
-3. monto: float.
-4. observaciones: text.
-5. recibido_por_id: integer.
-6. amazona_id: integer.
-Recibe los parámetros:
-1. cobro_id: integer.
-"""
 @bp_cobros.route('/cobros/actualizar/<int:cobro_id>', methods=['GET', 'POST'])
 @tiene_permiso('cobro_update')
 def actualizar_cobro(cobro_id):
+    """
+    Ruta para actualizar un cobro.
+    Recibe los campos:
+    1. fecha_pago: string.
+    2. medio_pago: Enum(MedioDePagoEnum).
+    3. monto: float.
+    4. observaciones: text.
+    5. recibido_por_id: integer.
+    6. amazona_id: integer.
+    Recibe los parámetros:
+    1. cobro_id: integer.
+    """
     query_params = request.args.to_dict()
     cobro = services.obtener_cobro(cobro_id)
 
@@ -115,19 +115,19 @@ def actualizar_cobro(cobro_id):
     return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, **query_params)
 
 
-"""
-Ruta para crear un cobro.
-Recibe los campos:
-1. medio_pago: Enum(MedioDePagoEnum).
-2. monto: float.
-3. observaciones: text.
-4. recibido_por_id: integer.
-5. amazona_id: integer.
-6. tiene_deuda: checkbox.
-"""
 @bp_cobros.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('cobro_new')
 def crear_cobro():
+    """
+    Ruta para crear un cobro.
+    Recibe los campos:
+    1. medio_pago: Enum(MedioDePagoEnum).
+    2. monto: float.
+    3. observaciones: text.
+    4. recibido_por_id: integer.
+    5. amazona_id: integer.
+    6. tiene_deuda: checkbox.
+    """
     query_params = request.args.to_dict()
     if request.method == 'POST':
         data = {

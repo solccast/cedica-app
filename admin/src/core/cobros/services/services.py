@@ -6,8 +6,8 @@ from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
 from src.core.models.amazonas import Amazona
 
-"""Creación de un cobro."""
 def crear_cobro(data):
+    """Creación de un cobro."""
     try:
         """Creación del cobro."""
         cobro = Cobro(
@@ -35,8 +35,8 @@ def crear_cobro(data):
         raise Exception(f"Error al registrar el cobro.")
     
 
-"""Obtener cobros con búsqueda, ordenamiento y paginación."""
 def obtener_cobros(query_params):
+    """Obtener cobros con búsqueda, ordenamiento y paginación."""
 
     """Obtención de todos los cobros junto con el usuario que recibe el dinero."""
     query = Cobro.query.join(Miembro, Cobro.recibido_por_id == Miembro.id)
@@ -83,8 +83,8 @@ def obtener_cobros(query_params):
     return cobros_paginados
 
 
-"""Actualizar un cobro."""
 def actualizar_cobro(cobro_id, data):
+    """Actualizar un cobro."""
     try:
         """Se obtiene el cobro."""
         cobro = obtener_cobro(cobro_id)
@@ -117,8 +117,8 @@ def actualizar_cobro(cobro_id, data):
         raise Exception(f"Error al actualizar el cobro.")
 
 
-"""Eliminación de un cobro."""
 def eliminar_cobro(cobro_id):
+    """Eliminación de un cobro."""
     try:
         """Se obtiene el cobro."""
         cobro = Cobro.query.get(cobro_id)
@@ -137,16 +137,16 @@ def eliminar_cobro(cobro_id):
         raise Exception(f"Error al eliminar el cobro.")
 
 
-"""Obtener cobro a partir del id."""
 def obtener_cobro(cobro_id):
+    """Obtener cobro a partir del id."""
     return Cobro.query.get(cobro_id)
 
 
-"""Obtener todos los miembros."""
 def obtener_miembros():
+    """Obtener todos los miembros."""
     return Miembro.query.all()
 
 
-"""Obtener todos los amazonas."""
 def obtener_amazonas():
+    """Obtener todos los amazonas."""
     return Amazona.query.all()

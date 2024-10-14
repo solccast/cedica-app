@@ -6,8 +6,8 @@ from src.core.bcrypt import bcrypt
 from flask import session
 from sqlalchemy import asc, desc
 
-"""Creación de un usuario."""
 def crear_usuario(data):
+    """Creación de un usuario."""
 
     """Hashing de la contraseña."""
     password_hash = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
@@ -27,8 +27,8 @@ def crear_usuario(data):
     db.session.commit()
 
 
-"""Obtener usuarios con búsqueda, ordenamiento y paginación."""
 def obtener_usuarios(query_params):
+    """Obtener usuarios con búsqueda, ordenamiento y paginación."""
 
     """Obtención de todos los usuarios exceptuando el que tiene la sesión actual."""
     query = Usuario.query
@@ -92,8 +92,8 @@ def obtener_usuarios(query_params):
     return usuarios_paginados
 
 
-"""Actualización de un usuario."""
 def actualizar_usuario(user_id, data):
+    """Actualización de un usuario."""
 
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -117,8 +117,8 @@ def actualizar_usuario(user_id, data):
         db.session.commit()
 
 
-"""Eliminación de un usuario."""
 def eliminar_usuario(user_id):
+    """Eliminación de un usuario."""
 
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -129,8 +129,8 @@ def eliminar_usuario(user_id):
         db.session.commit()
 
 
-"""Activación/bloqueo de un usuario."""
 def activar_bloquear_usuario(user_id, bloqueado):
+    """Activación/bloqueo de un usuario."""
 
     """Obtención del usuario."""
     usuario = Usuario.query.get(user_id)
@@ -141,8 +141,8 @@ def activar_bloquear_usuario(user_id, bloqueado):
         db.session.commit()
 
 
-"""Asignación/desasignación del rol a un usuario."""
 def gestionar_rol_usuario(user_id, rol_id, asignar):
+    """Asignación/desasignación del rol a un usuario."""
     
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -156,23 +156,23 @@ def gestionar_rol_usuario(user_id, rol_id, asignar):
         db.session.commit()
 
 
-"""Obtención de todos los roles."""
 def obtener_roles():
+    """Obtención de todos los roles."""
     return Rol.query.all()
 
 
-"""Obtener usuario a partir de su id."""
 def obtener_usuario_id(user_id):
+    """Obtener usuario a partir de su id."""
     return Usuario.query.get(user_id)
 
 
-"""Encontrar usuario a partir de su email."""
 def obtener_usuario_email(email):
+    """Encontrar usuario a partir de su email."""
     return Usuario.query.filter_by(email=email).first()
 
 
-"""Validación de la contraseña de un usuario."""
 def validar_contraseña(email, password):
+    """Validación de la contraseña de un usuario."""
     user = obtener_usuario_email(email)
     if user and bcrypt.check_password_hash(user.password, password):
         return user
@@ -181,8 +181,6 @@ def validar_contraseña(email, password):
     
 
 def obtener_usuarios_sin_miembro():
-    """
-    Obtener los usuarios que no tienen un miembro asociado.
-    """
+    """Obtener los usuarios que no tienen un miembro asociado."""
     usuarios_sin_miembro = Usuario.query.outerjoin(Miembro, Usuario.id == Miembro.usuario_id).filter(Miembro.usuario_id.is_(None)).all()
     return usuarios_sin_miembro
