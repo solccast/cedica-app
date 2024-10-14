@@ -11,6 +11,7 @@ Información del miembro
 
 
 {%block content %}
+{% if 'miembro_show' in permisos %}
 <div> <!-- Contenedor de informacion -->
 
     <p>Información detallada</p>
@@ -31,11 +32,23 @@ Información del miembro
             {{miembro.nombre_contacto_emergencia}}</li>
         <li class="list-group-item">Obra social: {{miembro.obra_social}} | Afiliado: {{miembro.nro_afiliado}}</li>
     </ul>
+
+    {%if 'miembro_edit' in permisos %}
     <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
         <button type="submit" class="btn btn-primary">Editar información</button>
     </form>
+    {%endif%}
+
+    {%if 'miembro_destroy' in permisos %}
     <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
         <button type="submit" class="btn btn-danger">Eliminar usuario</button>
     </form>
+    {%endif%}
+
+    
 </div>
+{% else %}
+<h1> No tienes permisos para acceder a este sitio </h1>
+{% endif %}
+
 {%endblock%}

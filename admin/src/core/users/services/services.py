@@ -179,3 +179,13 @@ def obtener_usuarios_sin_miembro():
     """
     usuarios_sin_miembro = Usuario.query.outerjoin(Miembro, Usuario.id == Miembro.usuario_id).filter(Miembro.usuario_id.is_(None)).all()
     return usuarios_sin_miembro
+
+
+def obtener_permisos_usuario(email):
+    """
+    Obtener los permisos de un usuario.
+    """
+    usuario = obtener_usuario_email(email)
+    if usuario:
+        return [permiso.nombre for permiso in usuario.rol.permisos]
+    return []

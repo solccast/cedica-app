@@ -15,6 +15,8 @@
 {% endblock %}
 
 {% block content %}
+<h1>{{ 'Editar miembro de equipo' if miembro else 'Crear miembro de equipo' }}</h1>
+{% if 'miembro_new' or 'miembro_edit' in permisos %}
 <form action="{{ url_for('miembros.crear_miembro_post') if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post">
     <div class="mb-3">
       <label for="nombre" class="form-label">Nombre</label>
@@ -148,15 +150,16 @@
             <input type="file" class="form-control" id="inputGroupFile01">
           </div>
     </div>
-    <button type="submit" class="btn btn-primary">{{ 'Actualizar información del miembro' if miembro else 'Crear Usuario' }}</button>
-</form>
+    {% if 'miembro_update' in permisos and miembro %}
+    <button type="submit" class="btn btn-primary">'Actualizar información del miembro</button>
+    {% else %}
+        {% if 'miembro_create' in permisos and not miembro %}
+            <button type="submit" class="btn btn-primary">Crear miembro</button>
+        {% endif %}
+    {% endif %}
 
-{%if miembro %}
-<div class="btn-group btn-group-sm" role="group">
-    <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
-        <button type="submit" class="btn btn-danger">Eliminar</button>
-    </form>
-</div>
-{%endif%}
+</form>
+{% endif %}
+
 
 {% endblock %}
