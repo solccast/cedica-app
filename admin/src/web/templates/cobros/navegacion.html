@@ -65,7 +65,7 @@
 
             <!-- Verifica si el usuario tiene permiso para crear un cobro. -->
             {% if 'cobro_new' in permisos %}
-            <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro') }}">Crear cobros</a>
+            <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro', **request.args) }}">Crear cobros</a>
             {% endif %}
         </div>
     </div>

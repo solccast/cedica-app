@@ -22,7 +22,11 @@ def crear_cobro(data):
         """Almacenamiento del cobro en la BD."""
         db.session.add(cobro)
         db.session.commit()
-        return {"mensaje": "Cobro registrado exitosamente."}
+        
+        """Actualización del estado del jinete/amazona en la BD."""
+        amazona = Amazona.query.get(data['amazona_id'])
+        amazona.tiene_deuda = data['tiene_deuda']
+        db.session.commit()
     
     except SQLAlchemyError as error:
         """Manejo del error en caso que la BD falle."""

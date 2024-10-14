@@ -55,6 +55,7 @@ Recibe los parámetros:
 @bp_cobros.route('/eliminar/<int:cobro_id>', methods=['POST'])
 @tiene_permiso('cobro_destroy')
 def eliminar_cobro(cobro_id):
+    query_params = request.args.to_dict()
     try:
         services.eliminar_cobro(cobro_id)
     except Exception as error:
@@ -62,7 +63,7 @@ def eliminar_cobro(cobro_id):
         flash(f'{error}', 'danger')
         
     """Redirección al listado de cobros."""
-    return redirect(url_for('cobros.listar_cobros'))
+    return redirect(url_for('cobros.listar_cobros', **query_params))
 
 
 """
@@ -80,6 +81,7 @@ Recibe los parámetros:
 @bp_cobros.route('/cobros/actualizar/<int:cobro_id>', methods=['GET', 'POST'])
 @tiene_permiso('cobro_update')
 def actualizar_cobro(cobro_id):
+    query_params = request.args.to_dict()
     cobro = services.obtener_cobro(cobro_id)
 
     if request.method == 'POST':
@@ -96,13 +98,13 @@ def actualizar_cobro(cobro_id):
             services.actualizar_cobro(cobro_id, data)
 
             """Redirección al listado de cobros."""
-            return redirect(url_for('cobros.listar_cobros'))
+            return redirect(url_for('cobros.listar_cobros', **query_params))
         except ValueError as error:
             """Mensaje de error."""
             flash(f'{error}', 'danger')
 
             """Redirección al formulario en caso de error."""
-            return redirect(url_for('cobros.actualizar_cobro', cobro_id=cobro_id))
+            return redirect(url_for('cobros.actualizar_cobro', cobro_id=cobro_id, **query_params))
 
     """Obtención de la lista de miembros."""
     miembros = services.obtener_miembros()
@@ -110,7 +112,7 @@ def actualizar_cobro(cobro_id):
     """Obtención de la lista de amazonas."""
     amazonas = services.obtener_amazonas()
 
-    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas)
+    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, **query_params)
 
 
 """
@@ -121,17 +123,20 @@ Recibe los campos:
 3. observaciones: text.
 4. recibido_por_id: integer.
 5. amazona_id: integer.
+6. tiene_deuda: checkbox.
 """
 @bp_cobros.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('cobro_new')
 def crear_cobro():
+    query_params = request.args.to_dict()
     if request.method == 'POST':
         data = {
             'medio_pago': request.form['medio_pago'],
             'monto': float(request.form['monto']),
             'observaciones': request.form['observaciones'],
             'recibido_por_id': int(request.form['recibido_por_id']),
-            'amazona_id': int(request.form['amazona_id'])
+            'amazona_id': int(request.form['amazona_id']),
+            'tiene_deuda': request.form.get('tiene_deuda') == 'on'
         }
         
         try:
@@ -139,14 +144,14 @@ def crear_cobro():
             services.crear_cobro(data)
 
             """Redirección al listado de cobros."""
-            return redirect(url_for('cobros.listar_cobros'))
+            return redirect(url_for('cobros.listar_cobros', **query_params))
         
         except Exception as error:
             """Mensaje de error."""
             flash(f'{error}', 'danger')
 
             """En caso de haber un error se redirecciona al formulario de creación de cobros."""
-            return redirect(url_for('cobros.crear_cobro'))
+            return redirect(url_for('cobros.crear_cobro', **query_params))
 
     """Obtención de la lista de miembros."""
     miembros = services.obtener_miembros()
@@ -155,7 +160,7 @@ def crear_cobro():
     amazonas = services.obtener_amazonas()
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas)
+    return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas, **query_params)
 
 
 

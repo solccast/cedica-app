@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container">
     <h1 class="my-4">Crear Nuevo Cobro</h1>
-    <form method="POST" action="{{ url_for('cobros.crear_cobro') }}">
+    <form method="POST" action="{{ url_for('cobros.crear_cobro', **request.args) }}">
         <div class="mb-3">
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select class="form-select" id="medio_pago" name="medio_pago" required>
@@ -32,7 +32,8 @@
             <select class="form-select" id="recibido_por_id" name="recibido_por_id" required>
                 <option value="">Seleccionar Miembro</option>
                 {% for miembro in miembros %}
-                    <option value="{{ miembro.id }}">Dni: {{ miembro.dni }} - Nombre: {{ miembro.nombre }} - Apellido: {{ miembro.apellido }}</option>
+                <option value="{{ miembro.id }}">Dni: {{ miembro.dni }} - Nombre: {{ miembro.nombre }} - Apellido: {{
+                    miembro.apellido }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -41,9 +42,14 @@
             <select class="form-select" id="amazona_id" name="amazona_id" required>
                 <option value="">Seleccionar Jinete/Amazona</option>
                 {% for amazona in amazonas %}
-                    <option value="{{ amazona.id }}">Dni: {{ amazona.dni }} - Nombre: {{ amazona.nombre }} - Apellido: {{ amazona.apellido }}</option>
+                <option value="{{ amazona.id }}">Dni: {{ amazona.dni }} - Nombre: {{ amazona.nombre }} - Apellido: {{
+                    amazona.apellido }}</option>
                 {% endfor %}
             </select>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="tiene_deuda" name="tiene_deuda">
+            <label class="form-check-label" for="tiene_deuda">El jinete/amazona está en deuda</label>
         </div>
 
         <!-- Botón para crear cobro. -->
@@ -51,6 +57,7 @@
     </form>
 
     <!-- Botón para volver al listado. -->
-    <a href="{{ url_for('cobros.listar_cobros') }}" class="btn btn-secondary mt-3">Volver al listado de cobros</a>
+    <a href="{{ url_for('cobros.listar_cobros', **request.args) }}" class="btn btn-secondary mt-3">Volver al listado de
+        cobros</a>
 </div>
 {% endblock %}

@@ -6,7 +6,7 @@
 <!-- Formulario para actualizar un cobro. -->
 <div class="container mt-5">
     <h1 class="mb-4">Actualizar Cobro</h1>
-    <form method="POST" action="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id) }}">
+    <form method="POST" action="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id, **request.args) }}">
         <div class="mb-3">
             <label for="fecha_pago" class="form-label">Fecha de Pago</label>
             <input type="datetime-local" name="fecha_pago" class="form-control" id="fecha_pago"
@@ -56,7 +56,7 @@
         <button type="submit" class="btn btn-primary">Actualizar Cobro</button>
 
         <!-- Botón para cancelar. -->
-        <a href="{{ url_for('cobros.listar_cobros') }}" class="btn btn-secondary">Cancelar</a>
+        <a href="{{ url_for('cobros.listar_cobros', **request.args) }}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
 {% endblock %}

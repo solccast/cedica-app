@@ -64,6 +64,8 @@ class Amazona(db.Model):
     #dias_de_trabajo = db.Column(db.String(20), nullable=True)
     dias_de_trabajo = db.Column(db.JSON, nullable=True)
 
+    tiene_deuda = db.Column(db.Boolean, default=False, nullable=False)
+
     """Relación entre cobro y amazona."""
     cobros = db.relationship("Cobro", back_populates="amazona")
 

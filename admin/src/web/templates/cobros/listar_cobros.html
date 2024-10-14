@@ -51,7 +51,7 @@
 
                 <!-- Verifica si el usuario tiene permiso para eliminar un cobro. -->
                 {% if 'cobro_destroy' in permisos %}
-                <form action="{{ url_for('cobros.eliminar_cobro', cobro_id=cobro.id) }}" method="POST" class="d-inline">
+                <form action="{{ url_for('cobros.eliminar_cobro', cobro_id=cobro.id, **request.args) }}" method="POST" class="d-inline">
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
                 </form>
@@ -59,7 +59,7 @@
 
                 <!-- Verifica si el usuario tiene permiso para actualizar un cobro. -->
                 {% if 'cobro_update' in permisos %}
-                <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id) }}"
+                <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id, **request.args) }}"
                     class="btn btn-outline-primary btn-sm">Actualizar cobro</a>
                 {% endif %}
             </td>
