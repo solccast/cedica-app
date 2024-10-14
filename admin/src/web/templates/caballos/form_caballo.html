@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>{% if caballo %}Editar Caballo{% else %}Nuevo Caballo{% endif %}</h2>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre</label>
+        <input type="text" id="nombre" name="nombre" class="form-control" value="{{ caballo.nombre if caballo else '' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="raza" class="form-label">Raza</label>
+        <input type="text" id="raza" name="raza" class="form-control" value="{{ caballo.raza if caballo else '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="fecha_nacimiento" class="form-label">Fecha de Nacimiento</label>
+        <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" class="form-control" value="{{ caballo.fecha_nacimiento if caballo else '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="genero" class="form-label">Género</label>
+        <select id="genero" name="genero" class="form-select" required>
+            <option value="">Selecciona el género</option>
+            <option value="Macho">Macho</option>
+            <option value="Hembra">Hembra</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="pelaje" class="form-label">Pelaje</label>
+        <input type="text" id="pelaje" name="pelaje" class="form-control" value="{{ caballo.pelaje if caballo else '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="tipo_adquisicion" class="form-label">Tipo de Adquisición</label>
+        <select id="tipo_adquisicion" name="tipo_adquisicion" class="form-select">
+            <option value="Compra" {% if caballo and caballo.tipo_adquisicion == 'Compra' %}selected{% endif %}>Compra</option>
+            <option value="Donación" {% if caballo and caballo.tipo_adquisicion == 'Donación' %}selected{% endif %}>Donación</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="fecha_ingreso" class="form-label">Fecha de Ingreso</label>
+        <input type="date" id="fecha_ingreso" name="fecha_ingreso" class="form-control" value="{{ caballo.fecha_ingreso if caballo else '' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="ubicacion_asignada" class="form-label">Ubicación Asignada</label>
+        <input type="text" id="ubicacion_asignada" name="ubicacion_asignada" class="form-control" value="{{ caballo.ubicacion_asignada if caballo else '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="entrenadores" class="form-label">Entrenadores</label>
+        <input type="text" id="entrenadores" name="entrenadores" class="form-control" placeholder="Lista de entrenadores separados por comas" value="{{ caballo.entrenadores | join(', ') if caballo and caballo.entrenadores else '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="actividad_asignada" class="form-label">Actividad Asignada</label>
+        <select id="actividad_asignada" name="actividad_asignada" class="form-select" required>
+            <option value="">Selecciona una actividad</option>
+            <option value="Hipoterapia">Hipoterapia</option>
+            <option value="Monta Terapéutica">Monta Terapéutica</option>
+            <option value="Deporte Ecuestre Adaptado">Deporte Ecuestre Adaptado</option>
+            <option value="Actividades Recreativas">Actividades Recreativas</option>
+            <option value="Equitación">Equitación</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+</form>
+{% endblock %}

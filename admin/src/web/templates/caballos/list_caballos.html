@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Listado de Caballos</h2>
+    <a href="{{ url_for('caballos.nuevo_caballo') }}" class="btn btn-success">Agregar Caballo</a>
+</div>
+
+<!-- Formulario de búsqueda -->
+<form method="GET" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" name="nombre" class="form-control" placeholder="Buscar por nombre">
+        </div>
+        <div class="col-md-4">
+            <select name="tipo_actividad" class="form-select">
+                <option value="">Filtrar por actividad</option>
+                <option value="Hipoterapia">Hipoterapia</option>
+                <option value="Monta Terapéutica">Monta Terapéutica</option>
+                <option value="Deporte Ecuestre Adaptado">Deporte Ecuestre Adaptado</option>
+                <option value="Actividades Recreativas">Actividades Recreativas</option>
+                <option value="Equitación">Equitación</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </div>
+</form>
+
+<!-- Tabla de caballos -->
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Actividad Asignada</th>
+            <th>Fecha de Ingreso</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for caballo in caballos %}
+        <tr>
+            <td>{{ caballo.nombre }}</td>
+            <td>{{ caballo.actividad_asignada }}</td>
+            <td>{{ caballo.fecha_ingreso }}</td>
+            <td>
+                <a href="{{ url_for('caballos.detalle_caballo', id=caballo.id) }}" class="btn btn-info btn-sm">Ver</a>
+                <a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning btn-sm">Editar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation"></nav>
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('caballos.listar_caballos', page=pagination.prev_num) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% for page in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+        <li class="page-item {% if page == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('caballos.listar_caballos', page=page) }}">{{ page }}</a>
+        </li>
+        {% endfor %}
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('caballos.listar_caballos', page=pagination.next_num) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endblock %}

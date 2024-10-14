@@ -1,0 +1,112 @@
+from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
+from src.core.horses.services.services import (
+    crear_caballo, obtener_caballos, obtener_caballo_id, actualizar_caballo, eliminar_caballo
+)
+
+
+bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
+
+# Ruta para listar todos los caballos
+@bp_caballos.get('/')
+def listar_caballos():
+    page = request.args.get('page', 1, type=int)  # Página actual
+    per_page = 5  # Número de caballos por página
+
+    filtros = {
+        'nombre': request.args.get('nombre', '').strip(),
+        'tipo_actividad': request.args.get('tipo_actividad', '').strip(),
+        'ordenar_por': 'nombre',
+        'orden': request.args.get('orden', 'asc')
+    }
+
+    try:
+        # Obtener la query filtrada y paginar los resultados
+        query = obtener_caballos(filtros)
+        caballos = query.paginate(page=page, per_page=per_page, error_out=False)
+
+        return render_template(
+            'caballos/list_caballos.html',
+            caballos=caballos.items,
+            pagination=caballos
+        )
+    except Exception as e:
+        print(f"Error al listar caballos: {e}")
+        return f"Error: {e}", 500
+
+# Ruta para crear un nuevo caballo
+@bp_caballos.get('/nuevo')
+def nuevo_caballo():
+    return render_template('caballos/form_caballo.html')
+
+@bp_caballos.post('/nuevo')
+def nuevo_caballo_post():
+    caballo_data = {
+        "nombre": request.form.get("nombre"),
+        "fecha_nacimiento": request.form.get("fecha_nacimiento"),
+        "genero": request.form.get("genero"),  
+        "raza": request.form.get("raza"),
+        "pelaje": request.form.get("pelaje"),
+        "tipo_adquisicion": request.form.get("tipo_adquisicion"),
+        "fecha_ingreso": request.form.get("fecha_ingreso"),
+        "ubicacion_asignada": request.form.get("ubicacion_asignada"),
+        "entrenadores": request.form.get("entrenadores").split(',') if request.form.get("entrenadores") else [],
+        "actividad_asignada": request.form.get("actividad_asignada")
+    }
+
+    try:
+        crear_caballo(caballo_data)
+        flash("Caballo creado correctamente", "success")
+        return redirect(url_for("caballos.listar_caballos"))
+    except Exception as e:
+        flash(f"Error al crear el caballo: {e}", "danger")
+        return render_template('caballos/form_caballo.html')
+    
+# Ruta para ver los detalles de un caballo específico
+@bp_caballos.get('/<int:id>')
+def detalle_caballo(id):
+    caballo = obtener_caballo_id(id)
+    if not caballo:
+        flash("Caballo no encontrado", "danger")
+        return redirect(url_for('caballos.listar_caballos'))
+    return render_template('caballos/detalle_caballo.html', caballo=caballo)
+
+# Ruta para editar un caballo existente
+@bp_caballos.get('/<int:id>/editar')
+def editar_caballo(id):
+    caballo = obtener_caballo_id(id)
+    if not caballo:
+        flash("Caballo no encontrado", "danger")
+        return redirect(url_for('caballos.listar_caballos'))
+    return render_template('caballos/form_caballo.html', caballo=caballo)
+
+@bp_caballos.post('/<int:id>/editar')
+def editar_caballo_post(id):
+    caballo_data = {
+        "nombre": request.form.get("nombre"),
+        "fecha_nacimiento": request.form.get("fecha_nacimiento"),
+        "genero": request.form.get("genero"),
+        "raza": request.form.get("raza"),
+        "pelaje": request.form.get("pelaje"),
+        "tipo_adquisicion": request.form.get("tipo_adquisicion"),
+        "fecha_ingreso": request.form.get("fecha_ingreso"),
+        "ubicacion_asignada": request.form.get("ubicacion_asignada"),
+        "entrenadores": request.form.get("entrenadores"),
+        "actividades_asignadas": request.form.get("actividades_asignadas")
+    }
+    try:
+        actualizar_caballo(id, caballo_data)
+        flash("Caballo actualizado correctamente", "success")
+        return redirect(url_for("caballos.detalle_caballo", id=id))
+    except Exception as e:
+        flash(f"Error al actualizar el caballo: {e}", "danger")
+        return render_template('caballos/form_caballo.html', caballo=caballo_data)
+
+# Ruta para eliminar un caballo
+@bp_caballos.post('/<int:id>/eliminar')
+def eliminar_caballo_post(id):
+    try:
+        eliminar_caballo(id)
+        flash("Caballo eliminado correctamente", "success")
+    except Exception as e:
+        flash(f"Error al eliminar el caballo: {e}", "danger")
+    return redirect(url_for("caballos.listar_caballos"))
