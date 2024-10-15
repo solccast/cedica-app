@@ -1,3 +1,4 @@
+from src.core.models.amazonas.amazonas import Propuesta_Institucional
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
 
@@ -28,3 +29,6 @@ def verificar_dni(dni):
 
     return not bool(equipo.find_miembro_by_dni(dni))
     
+
+def validar_propuesta_institucional(prop):
+    return hasattr(Propuesta_Institucional, prop)

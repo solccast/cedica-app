@@ -1,18 +1,41 @@
+from src.web.helpers.documentos import documents_form, list_documents
+from src.web.helpers.validators import validar_propuesta_institucional
+from src.core.equipo.miembro import PuestoLaboral
+from src.core.equipo import obtener_miembros_puesto_laboral
+from src.core.models.amazonas.amazonas import Propuesta_Institucional
 from flask import render_template, request
 from .utils.file_handler import get_json_data_by
 from src.core.models import amazonas as amazons
 
+
+def get_profesionales():
+    profesores_terapeutas = obtener_miembros_puesto_laboral(PuestoLaboral.PROFESOR_DE_EQUITACION)
+    profesores_terapeutas += obtener_miembros_puesto_laboral(PuestoLaboral.TERAPEUTA)
+    conductores = obtener_miembros_puesto_laboral(PuestoLaboral.CONDUCTOR)
+    auxiliares = obtener_miembros_puesto_laboral(PuestoLaboral.AUXILIAR_DE_PISTA)
+    profesionales = {
+        "Profesor/a o Terapeuta": profesores_terapeutas,
+        "Conductor/a del Caballo": conductores,
+        "Auxiliar de Pista": auxiliares,
+        "propuesta_institucional": Propuesta_Institucional.valores(),
+        "Caballos": [] #Podría agregar aquí los caballos cargados en el sistema :)
+    }
+    return profesionales
 
 def amazon_form():
     diagnostics = []
     # Obtengo datos de Selects.
     diagnostics = get_json_data_by("posible-diagnostic.json", "afecciones") #Podría ser Enum
     provinces =  get_json_data_by("localities-and-provinces.json", None)
+    profesionales = get_profesionales()
     kwargs = {
     "diagnostics": diagnostics,
     "provinces": provinces.keys(),
     "localities": [comuna for sublist in provinces.values() for comuna in sublist],
     "localities_dict": provinces,   # El diccionario completo que tiene provincias y localidades
+    "profesionales": profesionales,
+    "data": documents_form(),
+    "docs": list_documents(num_page=1),
     }
     return kwargs
 
@@ -22,7 +45,7 @@ def list_amazons(num_page):
 
 
 def filter_by(nombre, num_page, per_page, tipo, orden):
-    amazona = amazons.Amazona()
+    amazona = amazons
     filtered = amazona.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
     return filtered
 
@@ -86,9 +109,20 @@ def get_data_by_amazona():
     "trabajo_profesion": request.form.get("institutionWork"),
     "condicion": request.form.get("condition"),
     "sede": request.form.get("location"),
-    "dias_de_trabajo": request.form.get("workDays[]"),
+    "dias_de_trabajo": request.form.getList("workDays[]"),
     "profesor_terapeuta": request.form.get("teacher"),
     "conductor_de_caballo": request.form.get("horseConductor"),
     "auxiliar_de_pista": request.form.get("trackAssistant"),
-    "dias_de_trabajo": request.form.get("trackAssistant"),
     }
+
+def validate_fields(amazona):
+    """Valido form de edición/creación de amazonas"""
+    try:
+        # Validar los campos obligatorios
+        campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento", "localidad_nacimiento", "numero_personal", "provincia_actual", "localidad_actual", "posee_beca", "posee_asignacion", "posee_pension", "obra_social"]
+        # Validación para verificar que no estén vacíos o que sean None
+        existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
+        return validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido
+    except Exception:
+        raise("Error furiosowee")
+

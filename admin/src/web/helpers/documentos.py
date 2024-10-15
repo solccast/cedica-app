@@ -1,8 +1,9 @@
+from datetime import timedelta
 from flask import request
 from src.core.models import documentos as documents
+from src.web.storage import client 
 
-
-def documents_form(num_page=1):
+def documents_form():
     # Obtengo datos de Selects.
     return {
     "tipo_documento": ["entrevista", "evaluación", "planificaciones", "evolución", "crónicas", "documental"],
@@ -29,7 +30,36 @@ def validate_extension():
 
 def get_data_by_document():
     return {    #Columna de la derecha referencia al name de cada atr. del form
-    "titulo": request.form.get("titulo"),
+    "titulo": request.form.get("title"),
     "tipo": request.form.get("tipo"),
     "enlace": request.form.get("es_enlace")
     }
+
+
+
+# def generar_url_firmada(bucket_name, object_name, expiration=timedelta(minutes=15)):
+#     """
+#     Genera una URL firmada para descargar un archivo de MinIO.
+    
+#     :param bucket_name: El nombre del bucket donde está el archivo
+#     :param object_name: El nombre del archivo (objeto) en el bucket
+#     :param expiration: Tiempo de validez de la URL firmada (timedelta)
+#     :return: URL firmada para descargar el archivo
+#     """
+#     try:
+#         # Generar URL firmada para el objeto en MinIO
+#         url_firmada = client.presigned_get_object(bucket_name, object_name, expires=expiration)
+#         return url_firmada
+#     except Exception as err:
+#         print(f"Error al generar URL firmada: {err}")
+#         return None
+
+
+# def download_document(bucket, filename):
+#     # Generar la URL firmada para el archivo en MinIO
+#     url_firmada = generar_url_firmada(bucket, filename)
+    
+#     if url_firmada:
+#         return redirect(url_firmada)
+#     else:
+#         return "Error al generar la URL firmada", 500
