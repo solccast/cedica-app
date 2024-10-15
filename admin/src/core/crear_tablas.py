@@ -23,6 +23,7 @@ def cargar_datos_iniciales():
     permiso_user_destroy = Permiso(nombre="user_destroy") #Permiso para eliminar un usuario.
     permiso_user_update = Permiso(nombre="user_update") #Permiso para actualizar un usuario.
     permiso_user_show = Permiso(nombre="user_show") #Permiso para mostrar los datos de un usuario.
+    
     # Agregar permisos a la sesión
     db.session.add(permiso_user_index)
     db.session.add(permiso_user_new)
@@ -34,21 +35,15 @@ def cargar_datos_iniciales():
     # Permisos módulo 4 - equipo
     permiso_miembro_index = Permiso(nombre="miembro_index") #Permiso para acceder al listado de miembros
     permiso_miembro_show = Permiso(nombre="miembro_show") #Permiso para ver el detalle de un miembro
-    permiso_miembro_new = Permiso(nombre="miembro_new") #Permiso para acceder al formulario de un nuevo miembro
     permiso_miembro_create = Permiso(nombre="miembro_create") #Permiso para crear un nuevo miembro
-    permiso_miembro_edit = Permiso(nombre="miembro_edit") #Permiso para acceder al formulario de edición de un miembro
     permiso_miembro_update = Permiso(nombre="miembro_update") #Permiso para actualizar un miembro
     permiso_miembro_destroy = Permiso(nombre="miembro_destroy") #Permiso para eliminar un miembro
-    permiso_miembro_des_assign_user = Permiso(nombre="miembro_des_assign_user") #Permiso para desasignar o bloquear un usuario a un miembro
 
     db.session.add(permiso_miembro_index)
     db.session.add(permiso_miembro_show)
-    db.session.add(permiso_miembro_new)
     db.session.add(permiso_miembro_create)
-    db.session.add(permiso_miembro_edit)
     db.session.add(permiso_miembro_update)
     db.session.add(permiso_miembro_destroy)
-    db.session.add(permiso_miembro_des_assign_user)
 
     #Permisos módulo 5 - Pagos
     permiso_pagos_index = Permiso(nombre="pagos_index") #Permiso para acceder al listado de pagos
@@ -56,6 +51,7 @@ def cargar_datos_iniciales():
     permiso_pagos_update = Permiso(nombre="pagos_update") #Permiso para actualizar un pago
     permiso_pagos_create = Permiso(nombre="pagos_create") #Permiso para crear un pago
     permiso_pagos_destroy = Permiso(nombre="pagos_destroy") #Permiso para eliminar un pago
+
     # Agregar permisos a la sesión
     db.session.add(permiso_pagos_index)
     db.session.add(permiso_pagos_show)
@@ -68,14 +64,13 @@ def cargar_datos_iniciales():
     permiso_ja_index = Permiso(nombre="ja_index") #Permiso para acceder al listado de J&A
     permiso_ja_show = Permiso(nombre="ja_show") #Permiso para ver el detalle de un J&A	
     permiso_ja_update = Permiso(nombre="ja_update") #Permiso para actualizar un J&A
-    permiso_ja_new = Permiso(nombre="ja_new") #Permiso para acceder al formulario de un nuevo J&A
     permiso_ja_create = Permiso(nombre="ja_create") #Permiso para crear un nuevo J&A
     permiso_ja_destroy = Permiso(nombre="ja_destroy") #Permiso para eliminar un J&A
+
     # Agregar permisos a la sesión
     db.session.add(permiso_ja_index)
     db.session.add(permiso_ja_show)
     db.session.add(permiso_ja_update)
-    db.session.add(permiso_ja_new)
     db.session.add(permiso_ja_create)
     db.session.add(permiso_ja_destroy)
 
@@ -98,30 +93,22 @@ def cargar_datos_iniciales():
     permiso_ecuestre_index = Permiso(nombre="ecuestre_index") #Permiso para acceder al listado de ecuestres
     permiso_ecuestre_show = Permiso(nombre="ecuestre_show") #Permiso para ver el detalle de un ecuestre
     permiso_ecuestre_update = Permiso(nombre="ecuestre_update") #Permiso para actualizar un ecuestre
-    permiso_ecuestre_new = Permiso(nombre="ecuestre_new") #Permiso para acceder al formulario de un nuevo ecuestre
     permiso_ecuestre_create = Permiso(nombre="ecuestre_create") #Permiso para crear un nuevo ecuestre
     permiso_ecuestre_destroy = Permiso(nombre="ecuestre_destroy") #Permiso para eliminar un ecuestre
+
     # Agregar permisos a la sesión
     db.session.add(permiso_ecuestre_index)
     db.session.add(permiso_ecuestre_show)
     db.session.add(permiso_ecuestre_update)
-    db.session.add(permiso_ecuestre_new)
     db.session.add(permiso_ecuestre_create)
     db.session.add(permiso_ecuestre_destroy)
 
 
     rol_administracion.permisos.extend([
-        permiso_user_index,
-        #permiso_user_new , No puedo crear un nuevo usuario 
-        #permiso_user_update, no puedo actualizar un usuario
-        #permiso_user_destroy, no puedo eliminar un usuario
-        permiso_miembro_des_assign_user,
         permiso_miembro_create,
         permiso_miembro_destroy,
         permiso_miembro_index,
-        permiso_miembro_new,
         permiso_miembro_show,
-        permiso_miembro_edit,
         permiso_miembro_update,
         permiso_pagos_index,
         permiso_pagos_show,
@@ -131,7 +118,6 @@ def cargar_datos_iniciales():
         permiso_ja_index,
         permiso_ja_create,
         permiso_ja_destroy,
-        permiso_ja_new,
         permiso_ja_show,
         permiso_ja_update,
         permiso_cobros_index,
