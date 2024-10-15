@@ -18,7 +18,7 @@ class Propuesta_Institucional(enum.Enum):
 class Amazona(db.Model):
     __tablename__ = 'amazonas'
     id = db.Column(db.Integer, primary_key=True)
-    
+
     # Datos personales
     nombre = db.Column(db.String(100), nullable=False)
     apellido = db.Column(db.String(100), nullable=False)
@@ -53,6 +53,7 @@ class Amazona(db.Model):
     curatela_observaciones = db.Column(db.String(100), nullable=True)
     nombre_escuela = db.Column(db.String(100), nullable=True)
     direccion_escuela = db.Column(db.String(100), nullable=True)
+    telefono_escuela = db.Column(db.String(100), nullable=True)
     grado_actual = db.Column(db.String(200), nullable=True)
     observaciones_escolares = db.Column(db.String(100), nullable=True)
     profesionales_asociados = db.Column(db.String(200), nullable=True)

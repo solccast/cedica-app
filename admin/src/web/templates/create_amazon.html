@@ -267,19 +267,19 @@ Generar amazona/jinete
                 <!-- Checkboxes que serán habilitados o deshabilitados -->
                 <div class="col-sm-6" id="div1">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="option1"
+                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="yes"
                             {% if amazona and amazona.auh %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2"
-                            value="option2" {% if amazona and amazona.auh_disc %} checked {% endif %}>
+                            value="yes" {% if amazona and amazona.auh_disc %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con
                             Discapacidad.</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="checkbox" name="au-ayuda-escolar" id="inlineCheckbox3"
-                            value="option3" {% if amazona and amazona.au_ayuda_escolar %} checked {% endif %}>
+                            value="yes" {% if amazona and amazona.au_ayuda_escolar %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox3">Asignación por ayuda escolar
                             anual.</label>
                     </div>
@@ -320,7 +320,7 @@ Generar amazona/jinete
                 <div class="col-sm-6">
                     <label for="affiliateNumber" class="form-label">Nº afiliado</label>
                     <input type="text" class="form-control" id="affiliateNumber" name="affiliateNumber"
-                        value="{% if amazona and amazona.numero_afiliado %}{{ amazona.numero_afiliado }}{% endif %}">
+                        value="{% if amazona and amazona.nro_afiliado %}{{ amazona.nro_afiliado }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
@@ -334,7 +334,7 @@ Generar amazona/jinete
                 <div class="col-sm-12">
                     <label for="observations" class="form-label">Observaciones</label>
                     <textarea class="form-control" id="observations"
-                        name="observations">{% if amazona and amazona.observaciones %}{{ amazona.observaciones }}{% endif %}</textarea>
+                        name="observations">{% if amazona and amazona.curatela_observaciones %}{{ amazona.curatela_observaciones }}{% endif %}</textarea>
                 </div>
 
                 <!-- INSTITUCIÓN ESCOLAR -->
@@ -346,37 +346,37 @@ Generar amazona/jinete
                 <div class="col-sm-6">
                     <label for="schoolName" class="form-label">Nombre de la Institución</label>
                     <input type="text" class="form-control" id="schoolName" name="schoolName"
-                        value="{% if amazona and amazona.nombre_institucion %}{{ amazona.nombre_institucion }}{% endif %}">
+                        value="{% if amazona and amazona.nombre_escuela %}{{ amazona.nombre_escuela }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolAddress" class="form-label">Dirección</label>
                     <input type="text" class="form-control" id="schoolAddress" name="schoolAddress"
-                        value="{% if amazona and amazona.direccion_institucion %}{{ amazona.direccion_institucion }}{% endif %}">
+                        value="{% if amazona and amazona.direccion_escuela %}{{ amazona.direccion_escuela }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolPhone" class="form-label">Teléfono</label>
                     <input type="tel" class="form-control" id="schoolPhone" name="schoolPhone"
-                        value="{% if amazona and amazona.telefono_institucion %}{{ amazona.telefono_institucion }}{% endif %}">
+                        value="{% if amazona and amazona.telefono_escuela %}{{ amazona.telefono_escuela }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolGrade" class="form-label">Grado / año actual</label>
                     <input type="text" class="form-control" id="schoolGrade" name="schoolGrade"
-                        value="{% if amazona and amazona.grado %}{{ amazona.grado }}{% endif %}">
+                        value="{% if amazona and amazona.grado_actual %}{{ amazona.grado_actual }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="schoolObservations" class="form-label">Observaciones</label>
                     <textarea class="form-control" id="schoolObservations"
-                        name="schoolObservations">{% if amazona and amazona.observaciones_institucion %}{{ amazona.observaciones_institucion }}{% endif %}</textarea>
+                        name="schoolObservations">{% if amazona and amazona.observaciones_escolares %}{{ amazona.observaciones_escolares }}{% endif %}</textarea>
                 </div>
 
                 <div class="col-sm-6">
                     <label for="professionals" class="form-label">Profesionales que lo Atienden</label>
                     <textarea class="form-control" id="professionals"
-                        name="professionals">{% if amazona and amazona.profesionales %}{{ amazona.profesionales }}{% endif %}</textarea>
+                        name="professionals">{% if amazona and amazona.profesionales_asociados %}{{ amazona.profesionales_asociados }}{% endif %}</textarea>
                 </div>
                 <hr class="my-4">
                 <div>
@@ -390,19 +390,19 @@ Generar amazona/jinete
 
                 <div class="col-sm-6">
                     <label for="firstName" class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="firstName-parent" name="firstName"
+                    <input type="text" class="form-control" id="firstName-parent" name="firstName-parent"
                         value="{% if amazona and amazona.nombre_padre %}{{ amazona.nombre_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="lastName" class="form-label">Apellido</label>
-                    <input type="text" class="form-control" id="lastName-parent" name="lastName"
+                    <input type="text" class="form-control" id="lastName-parent" name="lastName-parent"
                         value="{% if amazona and amazona.apellido_pariente %}{{ amazona.apellido_pariente }}{% endif %}">
                 </div>
 
                 <div class="col-sm-6">
                     <label for="dni" class="form-label">DNI</label>
-                    <input type="text" class="form-control" id="dni-parent" name="dni"
+                    <input type="text" class="form-control" id="dni-parent" name="dni-parent"
                         value="{% if amazona and amazona.dni_pariente %}{{ amazona.dni_pariente }}{% endif %}">
                 </div>
 
@@ -442,7 +442,7 @@ Generar amazona/jinete
                 <div class="col-sm-6">
                     <label for="occupation" class="form-label">Actividad u ocupación</label>
                     <input type="text" class="form-control" id="occupation" name="occupation"
-                        value="{% if amazona and amazona.ocupacion %}{{ amazona.ocupacion }}{% endif %}">
+                        value="{% if amazona and amazona.ocupacion_pariente %}{{ amazona.ocupacion_pariente }}{% endif %}">
                 </div>
                 <hr class="my-4">
                 <div>
@@ -505,7 +505,7 @@ Generar amazona/jinete
                     <select class="form-control" id="teacher" name="teacher">
                         <option value="">Seleccione un/a profesor/a o terapeuta</option>
                         {% for prof in profesionales["Profesor/a o Terapeuta"] %}
-                        <option value="{{ prof }}" {% if amazona and amazona.profesor==prof %}selected{% endif %}>
+                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif %}>
                             {{ prof }}
                         </option>
                         {% endfor %}
