@@ -10,11 +10,13 @@ def cargar_datos_iniciales():
     rol_ecuestre = Rol(nombre="Ecuestre")
     rol_voluntariado = Rol(nombre="Voluntariado")
     rol_administracion = Rol(nombre="Administración")
+    rol_system_admin = Rol(nombre="System Admin")
     # Agregar roles a la sesión
     db.session.add(rol_tecnica)
     db.session.add(rol_ecuestre)
     db.session.add(rol_voluntariado)
     db.session.add(rol_administracion)
+    db.session.add(rol_system_admin)
 
 
     # Permisos módulo 2 - usuarios
@@ -40,7 +42,6 @@ def cargar_datos_iniciales():
     permiso_miembro_update = Permiso(nombre="miembro_update") #Permiso para actualizar un miembro
     permiso_miembro_destroy = Permiso(nombre="miembro_destroy") #Permiso para eliminar un miembro
     permiso_miembro_des_assign_user = Permiso(nombre="miembro_des_assign_user") #Permiso para desasignar o bloquear un usuario a un miembro
-
     db.session.add(permiso_miembro_index)
     db.session.add(permiso_miembro_show)
     db.session.add(permiso_miembro_new)

@@ -4,7 +4,7 @@ from src.core.users.models.usuario import Usuario
 from src.web.controllers.auth import bp_auth
 
 def tiene_permiso(permiso):
-    """Decorador para verificar si el usuario cumple con los permisos."""
+    """Decorador para verificar si el usuario cumple con los permisos o es system_admin."""
     def decorador(f):
         @wraps(f)
         def funcion_decorada(*args, **kwargs):
@@ -15,9 +15,13 @@ def tiene_permiso(permiso):
             else:
                 usuario = None
 
-            """Si el usuario no existe lo redirigo al login."""
+            """Si el usuario no existe, lo redirijo al login."""
             if not usuario:
                 return redirect(url_for('auth.login'))
+
+            """Verifico si el usuario es system_admin."""
+            if usuario.rol.nombre == "System Admin":
+                return f(*args, **kwargs)
 
             """Busco los permisos del usuario."""
             permisos = [permiso.nombre for permiso in usuario.rol.permisos]
@@ -25,6 +29,7 @@ def tiene_permiso(permiso):
             """Verifico si tiene el permiso solicitado."""
             if permiso not in permisos:
                 return redirect(url_for('auth.login'))
+
             return f(*args, **kwargs)
         return funcion_decorada
     return decorador
@@ -46,7 +51,7 @@ def requiere_system_admin(func):
             return redirect(url_for('auth.login'))
         
         """Si el usuario no es system admin lo redirigo al login."""        
-        if usuario and not usuario.system_admin:
+        if usuario.rol.nombre != "System Admin":
             return redirect(url_for('auth.login'))
         return func(*args, **kwargs)
     return wrapper
