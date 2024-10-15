@@ -24,10 +24,8 @@
     <tbody>
       {% for miembro in miembros %}
       <tr>
-        <th scope="row">{{miembro.id}}</th>
         <td>{{miembro.nombre}}</td>
         <td>{{miembro.apellido}}</td>
-        <td>{{miembro.dni}}</td>
         <td>{{miembro.email}}</td>
         <td>{{'Si' if miembro.usuario_id else 'No'}}</td>
         <td>{{'Si' if miembro.activo else 'No'}}</td>
@@ -39,9 +37,14 @@
               </form>
               {% endif %}
     
-              {% if 'miembro_des_assign_user' in permisos %}
+              {%if 'miembro_update' in permisos %}
+              <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
+                <button type="submit" class="btn btn-primary">Editar datos</button>
+              </form>
+              {%endif%}
+
               <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
-                Asociar/Desasociar usuario
+                {{'Desasignar usuario' if miembro.usuario else 'Asignar usuario'}}
               </button>
     
               <div class="modal fade" id="detallesModal{{miembro.id}}" tabindex="-1" aria-labelledby="detallesModalLabel{{miembro.id}}"
@@ -77,7 +80,7 @@
                   </div>
                 </div>
               </div>
-              {% endif %}
+              
     
               {%if 'miembro_destroy' in permisos %}
               <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
