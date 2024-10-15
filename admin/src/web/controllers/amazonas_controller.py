@@ -1,5 +1,5 @@
 from src.web.helpers.amazonas_handler import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
-from src.web.helpers.amazonas_handler import list_amazons as get_amazons, get_data_by_amazona
+from src.web.helpers.amazonas_handler import validate_fields, list_amazons as get_amazons, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 from src.core.models import amazonas as amazons
 
@@ -59,13 +59,11 @@ def create_amazon():
     
 @bp_amazonas.post("amazon_create")
 def create_new_amazon():
-    """
-    Crea amazona y jinetes.
-    """
-    # Validación básica (puedes personalizarla más)
+    """Crea amazona y jinetes."""
     amazona = get_data_by_amazona()
     try:
-        # Guardar en la base de datos
+        # Validar y Guardar en la base de datos
+        validate_fields(amazona=amazona)
         amazons.create_amazona(**amazona)
         flash('Amazona/Jinete creada/o exitosamente!', 'success')
     except Exception as e:
@@ -85,7 +83,6 @@ def editar_amazona(id):
 @bp_amazonas.post("/editar/<int:id>")
 def editar(id):
     amazona = get_data_by_amazona()
-    amazona['id'] = id  
     amazons.update_amazona(**amazona)
     flash("Amazona editada correctamente")
     return redirect(url_for("amazonas.manage_amazonas"))

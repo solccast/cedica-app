@@ -1,10 +1,10 @@
 {% extends "layout.html" %}
 
 {% block title %}{% endblock %}
-{% if amazona %}
-Editar amazona/jinete
+{% if doc %}
+Editar Documento
 {% else %}
-Generar amazona/jinete
+Generar Documento
 {% endif %}
 
 {% block head %}
@@ -28,7 +28,7 @@ Generar amazona/jinete
     <div class="col-md-8 offset-md-2">
         <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
         <form class="needs-validation" method="POST"
-            action="{{ url_for('documentos.editar_amazona', id=amazona.id) if amazona else url_for('documentos.crear_documento') }}">
+            action="{{ url_for('documentos.editar_documento', id=doc.id) if doc else url_for('documentos.generar_documento') }}">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="title" class="form-label">Ingrese Titulo</label>
@@ -41,7 +41,7 @@ Generar amazona/jinete
                     <label for="tipo" class="form-label">Tipo del documento</label>
                     <select class="form-select" name="tipo" id="tipo" required="">
                         <option value="" {% if not doc %}selected{% endif %}>Seleccione el tipo</option>
-                        {% for tipo in data["tipo_documento"] %}
+                        {% for tipo in tipo_documento %}
                         <option value="{{ tipo }}" {% if doc and tipo==doc.tipo %}selected{% endif %}>
                             {{ tipo }}
                         </option>
@@ -49,9 +49,15 @@ Generar amazona/jinete
                     </select>
                     <div class="invalid-feedback">Por favor ingrese un tipo v&aacute;lido</div>
                 </div>
-                <div class="text-end">
-                    <button class="btn btn-primary" type="submit">{{ 'Actualizar documento' if document else
-                        'Adjuntar documento' }}</button>
+                <div class="col-md-6">
+                    <label for="file" class="form-label">Seleccione archivo</label>
+                    <input type="file" class="form-control" name="file" id="file" required
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg"
+                        value="{{ doc.file if doc else None }}">
+                    <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.</div>
+                </div>
+                <div class="col-md-6 mx-2">
+                    <button type="submit" class="btn btn-success">Subir</button>
                 </div>
             </div>
         </form>

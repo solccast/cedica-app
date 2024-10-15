@@ -8,24 +8,22 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
 <script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
 {% endblock %}
+
 {% block content %}
 <hr>
 
-
 <div class="d-flex justify-content-center mt-4">
   <!-- Botón para crear un jinete/amazona -->
-  <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">Crear Jinete/Amazona</a>
-
+  <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
+    Crear Jinete/Amazona
+  </a>
   <!-- Botón para listar jinetes y amazonas -->
   <a href="{{ url_for('amazonas.manage_amazonas') }}" class="btn btn-secondary mx-2">
     Listar Jinetes y Amazonas
   </a>
-    <!-- Botón para listar documentos asociados a jinetes/amazonas -->
-    <a href="{{ url_for('documentos.manage_documents') }}" class="btn btn-secondary mx-2">
-      Listar Documentos
-    </a>
+  <!-- Botón para listar documentos asociados a jinetes/amazonas -->
+  <a href="{{ url_for('documentos.manage_documents') }}" class="btn btn-secondary mx-2">
+    Listar Documentos
+  </a>
 </div>
-
-
-
 {% endblock %}
