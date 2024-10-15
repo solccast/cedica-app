@@ -52,7 +52,7 @@
 
                 <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
                 {% if 'user_destroy' in permisos %}
-                <form action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id) }}" method="POST"
+                <form action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id, **request.args) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
@@ -61,7 +61,7 @@
 
                 <!-- Verifica si el usuario es system_admin para poder bloquear. -->
                 {% if usuario_actual.system_admin %}
-                <form action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id) }}" method="POST"
+                <form action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id, **request.args) }}" method="POST"
                     class="d-inline">
                     <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
                     <button type="submit" class="btn btn-outline-primary btn-sm">
@@ -72,7 +72,7 @@
 
                 <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
                 {% if 'user_update' in permisos %}
-                <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id) }}"
+                <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}"
                     class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
                 {% endif %}
 
@@ -95,7 +95,7 @@
                             </div>
                             <div class="modal-body">
                                 <!-- Formulario para elegir roles -->
-                                <form action="{{ url_for('usuarios.asignar_desasignar_rol', user_id=usuario.id) }}"
+                                <form action="{{ url_for('usuarios.asignar_desasignar_rol', user_id=usuario.id, **request.args) }}"
                                     method="POST">
                                     <div class="mb-3">
                                         <label for="rolSelect" class="form-label">Seleccionar Rol</label>
@@ -131,5 +131,21 @@
     </div>
 {% endif %}
 
-7
+<!-- Paginación de los usuarios. -->
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if usuarios.has_prev %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% if usuarios.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
 {% endblock %}

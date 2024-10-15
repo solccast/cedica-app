@@ -3,14 +3,14 @@ from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
 from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
+from flask import session
 from sqlalchemy import asc, desc
 
-"""Creación de un usuario."""
 def crear_usuario(data):
+    """Creación de un usuario."""
 
     """Hashing de la contraseña."""
-    password_hash = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
-
+    password_hash = bcrypt.generate_password_hash(data["password"]).decode('utf-8')
 
     """Creación del usuario."""
     usuario = Usuario(
@@ -18,6 +18,8 @@ def crear_usuario(data):
         alias=data['alias'],
         password=password_hash,
         activo=data['activo'],
+        bloqueado=data['bloqueado'],
+        system_admin=data['system_admin'],
         rol_id=data['rol_id']
     )
 
@@ -26,11 +28,14 @@ def crear_usuario(data):
     db.session.commit()
 
 
-"""Obtener usuarios con búsqueda, ordenamiento y paginación."""
 def obtener_usuarios(query_params):
+    """Obtener usuarios con búsqueda, ordenamiento y paginación."""
 
-    """Obtención de todos los usuarios."""
+    """Obtención de todos los usuarios exceptuando el que tiene la sesión actual."""
     query = Usuario.query
+    email = session.get('user')
+    if email:
+        query = query.filter(Usuario.email != email)
 
     """Búsqueda opcional de los usuarios por email, chequeando que no esté vacío."""
     if 'email' in query_params and query_params['email']:
@@ -63,11 +68,14 @@ def obtener_usuarios(query_params):
     Ordenamiento de los usuarios, sort_by indica la condición de ordenamiento que puede ser
     el email o la fecha de creación, y order indica si es de forma ascendente o descendente.
     """
-    if 'sort_by' in query_params and 'order' in query_params:
+    if query_params.get('sort_by') and query_params.get('order'):
         if query_params['sort_by'] == 'email':
             query = query.order_by(asc(Usuario.email) if query_params['order'] == 'asc' else desc(Usuario.email))
         elif query_params['sort_by'] == 'created_at':
             query = query.order_by(asc(Usuario.created_at) if query_params['order'] == 'asc' else desc(Usuario.created_at))
+    else:
+        """Ordenamiento por defecto por alias si no se especifica otro."""
+        query = query.order_by(asc(Usuario.alias))
 
     """
     Obtención del número de página actual, en caso de no haber definido uno se pone por defecto la página 1.
@@ -79,14 +87,14 @@ def obtener_usuarios(query_params):
     Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    usuarios_paginados = query.paginate(page=pagina, per_page=25, error_out=False)
+    usuarios_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
 
     """Retorno de los usuarios paginados."""
     return usuarios_paginados
 
 
-"""Actualización de un usuario."""
 def actualizar_usuario(user_id, data):
+    """Actualización de un usuario."""
 
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -110,8 +118,8 @@ def actualizar_usuario(user_id, data):
         db.session.commit()
 
 
-"""Eliminación de un usuario."""
 def eliminar_usuario(user_id):
+    """Eliminación de un usuario."""
 
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -122,8 +130,8 @@ def eliminar_usuario(user_id):
         db.session.commit()
 
 
-"""Activación/bloqueo de un usuario."""
 def activar_bloquear_usuario(user_id, bloqueado):
+    """Activación/bloqueo de un usuario."""
 
     """Obtención del usuario."""
     usuario = Usuario.query.get(user_id)
@@ -134,8 +142,8 @@ def activar_bloquear_usuario(user_id, bloqueado):
         db.session.commit()
 
 
-"""Asignación/desasignación del rol a un usuario."""
 def gestionar_rol_usuario(user_id, rol_id, asignar):
+    """Asignación/desasignación del rol a un usuario."""
     
     """Se obtiene el usuario."""
     usuario = Usuario.query.get(user_id)
@@ -149,23 +157,23 @@ def gestionar_rol_usuario(user_id, rol_id, asignar):
         db.session.commit()
 
 
-"""Obtención de todos los roles."""
 def obtener_roles():
+    """Obtención de todos los roles."""
     return Rol.query.all()
 
 
-"""Obtener usuario a partir de su id."""
 def obtener_usuario_id(user_id):
+    """Obtener usuario a partir de su id."""
     return Usuario.query.get(user_id)
 
 
-"""Encontrar usuario a partir de su email."""
 def obtener_usuario_email(email):
+    """Encontrar usuario a partir de su email."""
     return Usuario.query.filter_by(email=email).first()
 
 
-"""Validación de la contraseña de un usuario."""
 def validar_contraseña(email, password):
+    """Validación de la contraseña de un usuario."""
     user = obtener_usuario_email(email)
     if user and bcrypt.check_password_hash(user.password, password):
         return user
@@ -174,8 +182,16 @@ def validar_contraseña(email, password):
     
 
 def obtener_usuarios_sin_miembro():
-    """
-    Obtener los usuarios que no tienen un miembro asociado.
-    """
+    """Obtener los usuarios que no tienen un miembro asociado."""
     usuarios_sin_miembro = Usuario.query.outerjoin(Miembro, Usuario.id == Miembro.usuario_id).filter(Miembro.usuario_id.is_(None)).all()
     return usuarios_sin_miembro
+
+
+def obtener_permisos_usuario(email):
+    """
+    Obtener los permisos de un usuario.
+    """
+    usuario = obtener_usuario_email(email)
+    if usuario:
+        return [permiso.nombre for permiso in usuario.rol.permisos]
+    return []

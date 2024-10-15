@@ -6,6 +6,8 @@ from src.core.equipo.miembro import Condicion
 from src.core.equipo.miembro import Profesion
 from src.core.users.services import services
 from src.core.users.decorators.decorators import tiene_permiso
+from src.core.users.models.usuario import Usuario
+from src.core.users.models.rol import Rol
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
@@ -20,7 +22,9 @@ def ver_miembro(id):
         return jsonify({"message": "Miembro no encontrado"}), 404
     
     detalle = ["Nombre", "Apellido", "DNI", "Email", "Domicilio", "Localidad", "Telefono", "Fecha de Inicio", "Fecha de Cese", "Contacto de Emergencia", "Profesion", "Puesto Laboral", "Obra Social", "Nro de Afiliado", "Condicion", "Activo"]
-    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle)
+    email = session.get("user")
+    permisos = services.obtener_permisos_usuario(email)
+    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle, permisos=permisos)
 
 
 @bp_miembros.get("/crear")
@@ -33,7 +37,9 @@ def crear_miembro():
     puestos = PuestoLaboral
     condicion = Condicion
 
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None)
+    permisos=services.obtener_permisos_usuario(session.get("user"))
+
+    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None, permisos=permisos)
 
 
 @bp_miembros.post("/crear")
@@ -66,6 +72,7 @@ def crear_miembro_post():
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),
         "dni": request.form.get("dni"),
+        "email": request.form.get("email"),
         "domicilio": request.form.get("domicilio"),
         "localidad": request.form.get("localidad"),
         "telefono": request.form.get("telefono"),
@@ -82,9 +89,9 @@ def crear_miembro_post():
     }
     
     equipo.create_miembro(**miembro_data)
-    #flash("Miembro creado correctamente")
+    flash("Miembro creado correctamente")
 
-    return redirect(url_for("miembros.listar_miembros"))
+    return redirect(url_for("miembros.buscar_miembros"))
 
 
 @bp_miembros.get("/editar/<int:id>")
@@ -94,8 +101,9 @@ def editar_miembro(id):
     puestos = PuestoLaboral
     condicion = Condicion
     miembro = equipo.find_miembro_by_id(id)
-    print(miembro)
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=miembro)
+    permisos = services.obtener_permisos_usuario(session.get("user"))
+
+    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=miembro, permisos=permisos)
 
 
 @bp_miembros.post("/editar/<int:id>")
@@ -126,7 +134,11 @@ def editar_miembro_post(id):
         
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")
-    return redirect(url_for("miembros.listar_miembros"))
+
+    email = session.get("user")
+    permisos = services.obtener_permisos_usuario(email)
+
+    return redirect(url_for("miembros.buscar_miembros", permisos=permisos))
 
 
 
@@ -142,6 +154,7 @@ def eliminar_miembro(miembro_id):
 
 
 @bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
+@tiene_permiso("miembro_des_assign_user")
 def des_asociar_usuario_post(miembro_id):
     """
     Desasocia o asocia, según corresponda, un miembro a un usuario  
@@ -175,7 +188,9 @@ def buscar_miembros():
     headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
-    return render_template("miembros/lista.html", controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles)
+    permisos = services.obtener_permisos_usuario(session.get("user"))
+
+    return render_template("miembros/lista.html", permisos=permisos,controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles)
 
 
 

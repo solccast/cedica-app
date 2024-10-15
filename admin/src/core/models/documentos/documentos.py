@@ -23,8 +23,8 @@ class Document(db.Model):
     titulo = db.Column(db.String(100), nullable=False)
     tipo = db.Column(db.String(100), nullable=False)
     enlace = db.Column(db.Boolean, nullable=True)
-    fecha_subida = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))  # Campo de fecha
-    amazon_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)  # Llave foránea
+    fecha_subida = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    amazon_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
     def __repr__(self):
         return f'<Documents {self.titulo} {self.tipo} - es enlace: {self.es_enlace}>'
 

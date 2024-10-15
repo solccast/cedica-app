@@ -6,7 +6,7 @@
 <!-- Formulario para actualizar usuario. -->
 <div class="container mt-5">
     <h1 class="mb-4">Actualizar Usuario</h1>
-    <form method="POST" action="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id) }}">
+    <form method="POST" action="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" name="email" class="form-control" id="email" value="{{ usuario.email }}" required>
@@ -47,7 +47,7 @@
         <button type="submit" class="btn btn-primary">Actualizar Usuario</button>
 
         <!-- Botón para cancelar. -->
-        <a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn btn-secondary">Cancelar</a>
+        <a href="{{ url_for('usuarios.listar_usuarios', **request.args) }}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
 {% endblock %}

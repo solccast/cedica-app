@@ -32,14 +32,14 @@ def find_miembro_by_email(email):
     """
         Metodo que obtiene un miembro por su email
     """
-    return Miembro.query.filter_by(email=email, eliminado=False).first()
+    return Miembro.query.filter_by(email=email).first()
 
 
 def find_miembro_by_dni(dni):
     """
         Metodo que obtiene un miembro por su dni
     """
-    return Miembro.query.filter_by(dni=dni, eliminado=False).first()
+    return Miembro.query.filter_by(dni=dni).first()
 
 
 def update_miembro(**kwargs):

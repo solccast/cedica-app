@@ -17,7 +17,6 @@ class Propuesta_Institucional(enum.Enum):
 
 class Amazona(db.Model):
     __tablename__ = 'amazonas'
-    
     id = db.Column(db.Integer, primary_key=True)
     
     # Datos personales
@@ -72,11 +71,14 @@ class Amazona(db.Model):
     profesor_terapeuta = db.Column(db.String(100), nullable=True)
     conductor_de_caballo = db.Column(db.String(100), nullable=True)
     auxiliar_de_pista = db.Column(db.String(200), nullable=True)
-    #dias_de_trabajo = db.Column(db.String(200), nullable=True)
     dias_de_trabajo = db.Column(db.JSON, nullable=True)
     documentos = db.relationship('Document', backref='amazona', lazy=True, cascade='all, delete-orphan')
+    tiene_deuda = db.Column(db.Boolean, default=False, nullable=False)
+    """Relación entre cobro y amazona."""
+    cobros = db.relationship("Cobro", back_populates="amazona")
 
-  
+    eliminado = db.Column(db.Boolean, default=False, nullable=False)
+
     def __repr__(self):
         return f'<Amazona {self.nombre} {self.apellido} - DNI: {self.dni}>'
 

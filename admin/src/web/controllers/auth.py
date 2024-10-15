@@ -31,7 +31,7 @@ def authenticate():
     flash("Bienvenido, la sesión se inició correctamente", "success")    
     print("Bienvenido, la sesión se inició correctamente")    
 
-    return redirect(url_for("home"))
+    return redirect(url_for("usuarios.listar_usuarios"))
 
 
 @bp_auth.get("/salir")
