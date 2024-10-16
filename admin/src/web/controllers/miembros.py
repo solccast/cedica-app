@@ -4,11 +4,12 @@ from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
+from src.core.equipo.miembro import Miembro
 from src.core.users.services import services
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
-from src.core.equipo import documentos
+from src.web.helpers import documentos
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
@@ -71,6 +72,7 @@ def crear_miembro_post():
         flash("Condicion invalida")
         return jsonify({"message": "Condicion invalida"}), 400
     
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
 
     miembro_data = {
         "nombre": request.form.get("nombre"),
@@ -89,10 +91,12 @@ def crear_miembro_post():
         "obra_social": request.form.get("obra_social"),
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
-        "activo": bool(request.form.get("activo"))  # Convertir a booleano
+        "activo": bool(request.form.get("activo")), # Convertir a booleano
+        "titulo_url":documentos_url.get("titulo"),  # Asigna la URL del título si existe
+        "copia_dni_url": documentos_url.get("copia_dni"),  # Asigna la URL de la copia DNI si existe
+        "cv_actualizado_url": documentos_url.get("cv_actualizado")  # Asigna la URL del CV actualizado si existe
     }
     
-    documentos.recibir_documento(request)
 
     equipo.create_miembro(**miembro_data)
     flash("Miembro creado correctamente")
@@ -125,6 +129,8 @@ def editar_miembro_post(id):
     if id is None:
         return jsonify({"mensaje": "Id invalido"})
     
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+
     miembro_nueva_info = {
         "id": id,
         "nombre": request.form.get("nombre"),
@@ -143,10 +149,12 @@ def editar_miembro_post(id):
         "obra_social": request.form.get("obra_social"),
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
-        "activo": bool(request.form.get("activo"))
+        "activo": bool(request.form.get("activo")),
+        "titulo_url":documentos_url.get("titulo"),  # Asigna la URL del título si existe
+        "copia_dni_url": documentos_url.get("copia_dni"),  # Asigna la URL de la copia DNI si existe
+        "cv_actualizado_url": documentos_url.get("cv_actualizado")  # Asigna la URL del CV actualizado si existe
     }
         
-    documentos.recibir_documento(request)
 
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")

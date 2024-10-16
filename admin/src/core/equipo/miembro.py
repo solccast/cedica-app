@@ -70,6 +70,11 @@ class Miembro(db.Model):
     activo = db.Column(db.Boolean, nullable=False)
     usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
     usuario = db.relationship("Usuario", backref="miembros")
+
+    # Campos para almacenar las URLs de los documentos
+    titulo_url = db.Column(db.String(255), nullable=True)
+    copia_dni_url = db.Column(db.String(255), nullable=True)
+    cv_actualizado_url = db.Column(db.String(255), nullable=True)
     
     """Relación entre cobro y miembro que recibe el dinero."""
     cobros = db.relationship("Cobro", back_populates="miembro")
