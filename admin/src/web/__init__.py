@@ -13,7 +13,7 @@ from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
-from src.web.helpers import validators
+from src.web.helpers import documentos
 
 session = Session()
 
@@ -61,5 +61,6 @@ def create_app(env="development", static_folder="../../static"):
 
     #Error handler
     app.register_error_handler(404, handler.not_found_error)
-    
+    app.jinja_env.globals.update(doc_url=documentos.generar_url_firmada)
+
     return app

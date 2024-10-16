@@ -4,22 +4,27 @@ from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
+from src.core.equipo.miembro import Miembro
 from src.core.users.services import services
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
+from src.web.helpers import documentos
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
 @bp_miembros.get("/ver/<int:id>")
 @tiene_permiso("miembro_show")
 def ver_miembro(id):
+    """
+    Retorna la vista de un miembro con sus datos
+    """ 
     headers=["Datos", ""]
     miembro = equipo.find_miembro_by_id(id)
 
     if not miembro:
-        #flash("Miembro no encontrado")
-        return jsonify({"message": "Miembro no encontrado"}), 404
+        flash("Miembro no encontrado", 'danger')
+        return redirect(url_for("miembros.buscar_miembros"))
     
     detalle = ["Nombre", "Apellido", "DNI", "Email", "Domicilio", "Localidad", "Telefono", "Fecha de Inicio", "Fecha de Cese", "Contacto de Emergencia", "Profesion", "Puesto Laboral", "Obra Social", "Nro de Afiliado", "Condicion", "Activo"]
     email = session.get("user")
@@ -28,7 +33,7 @@ def ver_miembro(id):
 
 
 @bp_miembros.get("/crear")
-@tiene_permiso("miembro_new")
+@tiene_permiso("miembro_create")
 def crear_miembro():
     """
     Retorna el formulario para crear un miembro
@@ -50,23 +55,24 @@ def crear_miembro_post():
     """
 
     if not validators.verificar_dni(request.form.get("dni")):
-        #flash("DNI invalido")
+        flash("DNI invalido")
         return jsonify({"message": "DNI existente"}), 400
 
     if not validators.validar_profesion(request.form.get("profesion")):
-        #flash("Profesion invalida")
+        flash("Profesion invalida")
         return jsonify({"message": "Profesion invalida"}), 400
 
 
     if not validators.validar_puesto_laboral(request.form.get("puesto_laboral")):
-        #flash("Puesto laboral invalido")
+        flash("Puesto laboral invalido")
         return jsonify({"message": "Puesto laboral invalido"}), 400
     
 
     if not validators.validar_condicion(request.form.get("condicion")): 
-        #flash("Condicion invalida")
+        flash("Condicion invalida")
         return jsonify({"message": "Condicion invalida"}), 400
     
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
 
     miembro_data = {
         "nombre": request.form.get("nombre"),
@@ -85,9 +91,13 @@ def crear_miembro_post():
         "obra_social": request.form.get("obra_social"),
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
-        "activo": bool(request.form.get("activo"))  # Convertir a booleano
+        "activo": bool(request.form.get("activo")), # Convertir a booleano
+        "titulo_url":documentos_url.get("titulo"),  # Asigna la URL del título si existe
+        "copia_dni_url": documentos_url.get("copia_dni"),  # Asigna la URL de la copia DNI si existe
+        "cv_actualizado_url": documentos_url.get("cv_actualizado")  # Asigna la URL del CV actualizado si existe
     }
     
+
     equipo.create_miembro(**miembro_data)
     flash("Miembro creado correctamente")
 
@@ -95,8 +105,11 @@ def crear_miembro_post():
 
 
 @bp_miembros.get("/editar/<int:id>")
-@tiene_permiso("miembro_edit")
+@tiene_permiso("miembro_update")
 def editar_miembro(id):
+    """
+    Se recibe un id, se busca el miembro correspondiente y retorna el formulario para editar un miembro
+    """
     profesiones = Profesion
     puestos = PuestoLaboral
     condicion = Condicion
@@ -109,19 +122,26 @@ def editar_miembro(id):
 @bp_miembros.post("/editar/<int:id>")
 @tiene_permiso("miembro_update")
 def editar_miembro_post(id):
+    """
+    Edita un miembro con los datos del formulario y redirige a la lista de miembros
+    """
+
     if id is None:
         return jsonify({"mensaje": "Id invalido"})
     
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+
     miembro_nueva_info = {
         "id": id,
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),
+        "email": request.form.get("email"),
         "dni": request.form.get("dni"),
         "domicilio": request.form.get("domicilio"),
         "localidad": request.form.get("localidad"),
         "telefono": request.form.get("telefono"),
         "fecha_inicio": request.form.get("fecha_inicio"),
-        "fecha_cese": request.form.get("fecha_cese"),
+        "fecha_cese": validators.corregir_fecha(request.form.get("fecha_cese")),
         "nombre_contacto_emergencia": request.form.get("nombre_contacto_emergencia"),
         "telefono_contacto_emergencia": request.form.get("telefono_contacto_emergencia"),
         "profesion": Profesion[request.form.get("profesion")],
@@ -129,16 +149,20 @@ def editar_miembro_post(id):
         "obra_social": request.form.get("obra_social"),
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
-        "activo": bool(request.form.get("activo"))
+        "activo": bool(request.form.get("activo")),
+        "titulo_url":documentos_url.get("titulo"),  # Asigna la URL del título si existe
+        "copia_dni_url": documentos_url.get("copia_dni"),  # Asigna la URL de la copia DNI si existe
+        "cv_actualizado_url": documentos_url.get("cv_actualizado")  # Asigna la URL del CV actualizado si existe
     }
         
+
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")
 
     email = session.get("user")
     permisos = services.obtener_permisos_usuario(email)
 
-    return redirect(url_for("miembros.buscar_miembros", permisos=permisos))
+    return redirect(url_for("miembros.buscar_miembros"))
 
 
 
@@ -154,17 +178,16 @@ def eliminar_miembro(miembro_id):
 
 
 @bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
-@tiene_permiso("miembro_des_assign_user")
 def des_asociar_usuario_post(miembro_id):
     """
     Desasocia o asocia, según corresponda, un miembro a un usuario  
     """
-    print('Esto es lo que se recibe: ', request.form.get('usuario_email'))
+
     usuario_email = request.form.get("usuario_email")
 
     try:
         equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_email=usuario_email)
-        flash("Acción realizada con éxito")
+        flash("Asignacion realizada correctamente")
     except:
         flash("No se pudo asociar el miembro al usuario")
     
@@ -185,7 +208,7 @@ def buscar_miembros():
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
 
     puestos=PuestoLaboral
-    headers = ["ID", "Nombre", "Apellido", "DNI" ,"Email", "Posee un usuario", "Activo" ,""]
+    headers = ["Nombre", "Apellido","Email", "Posee un usuario", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
     permisos = services.obtener_permisos_usuario(session.get("user"))

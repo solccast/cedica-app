@@ -194,3 +194,9 @@ def obtener_miembros_puesto_laboral(puesto_laboral):
         Metodo que obtiene los miembros por puesto laboral
     """
     return Miembro.query.filter_by(puesto_laboral=puesto_laboral).all()
+
+def archivos_esperados():
+    """
+    Retorna los nombres de los archivos esperados para un miembro.
+    """
+    return ["titulo", "copia_dni", "cv_actualizado"]

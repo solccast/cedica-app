@@ -18,8 +18,7 @@ def run():
             'password': f"contraseña{i}",
             'activo': True,
             'bloqueado': False,
-            'system_admin': True,
-            'rol_id': 1
+            'rol_id': (i % 5) + 1
         }
         crear_usuario(usuario)
     print("Usuarios creados correctamente.")
