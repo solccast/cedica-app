@@ -8,6 +8,7 @@ from src.core.users.services import services
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
+from src.core.equipo import documentos
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
@@ -91,6 +92,8 @@ def crear_miembro_post():
         "activo": bool(request.form.get("activo"))  # Convertir a booleano
     }
     
+    documentos.recibir_documento(request)
+
     equipo.create_miembro(**miembro_data)
     flash("Miembro creado correctamente")
 
@@ -122,10 +125,6 @@ def editar_miembro_post(id):
     if id is None:
         return jsonify({"mensaje": "Id invalido"})
     
-    if not validators.verificar_dni(request.form.get("dni")):
-        flash("DNI invalido", 'danger')
-        return redirect(url_for('miembros.editar_miembro', id=id))
-
     miembro_nueva_info = {
         "id": id,
         "nombre": request.form.get("nombre"),
@@ -136,7 +135,7 @@ def editar_miembro_post(id):
         "localidad": request.form.get("localidad"),
         "telefono": request.form.get("telefono"),
         "fecha_inicio": request.form.get("fecha_inicio"),
-        "fecha_cese": request.form.get("fecha_cese"),
+        "fecha_cese": validators.corregir_fecha(request.form.get("fecha_cese")),
         "nombre_contacto_emergencia": request.form.get("nombre_contacto_emergencia"),
         "telefono_contacto_emergencia": request.form.get("telefono_contacto_emergencia"),
         "profesion": Profesion[request.form.get("profesion")],
@@ -147,13 +146,15 @@ def editar_miembro_post(id):
         "activo": bool(request.form.get("activo"))
     }
         
+    documentos.recibir_documento(request)
+
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")
 
     email = session.get("user")
     permisos = services.obtener_permisos_usuario(email)
 
-    return redirect(url_for("miembros.buscar_miembros", permisos=permisos))
+    return redirect(url_for("miembros.buscar_miembros"))
 
 
 
