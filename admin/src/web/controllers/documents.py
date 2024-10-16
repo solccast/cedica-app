@@ -8,13 +8,6 @@ bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 @bp_documents.get("/")
 def manage_documents():
     """Listar o filtrar documentos."""
-    # query_params = request.args.to_dict()
-    # num_page = request.args.get('page', 1, type=int)
-    # query_params.pop('page', None)
-
-    # docs = list_documents(num_page=num_page)
-    # data = documents_form()
-
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
@@ -24,12 +17,12 @@ def manage_documents():
     docs = list_documents(num_page=num_page)
     try:
         if title and filtros_validos(tipo, orden):
-            print("SON VALIDOS  dicho tipo=>{tipo} y titulo=>{title}")
             docs = filter_by(nombre=title, tipo=tipo, num_page=num_page, per_page=5, orden=orden)
-            if not docs.items:
+            if not docs:
+                docs = list_documents(num_page=num_page)
                 flash("No se encontró ningún Documento con dichas características.")
     except ValueError:
-        print("Ha ocurrido un error intentando filtrar los valores!")
+        flash("Para el ordenamiento deben ingresarse valores válidos")
     data = documents_form()
 
     return render_template(
@@ -38,8 +31,8 @@ def manage_documents():
         query=query_params,
         docs=docs,
         data=data,
-        num_page=num_page
-    )
+        num_page=num_page)
+
 
 @bp_documents.get("/amazona/<int:amazona_id>")
 def manage_documents_by(amazona_id):
@@ -61,9 +54,7 @@ def manage_documents_by(amazona_id):
     query=query_params,
     docs=docs,
     data=data,
-    num_page=num_page
-    )
-
+    num_page=num_page)
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
@@ -103,7 +94,7 @@ def actualizar(id):
     document = get_data_by_document()
     update_document(**document)
     flash("Documento editado correctamente")
-    return redirect(url_for("documentos.manage_documents_by",amazona_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents_by",amazona_id=document["amazona_id"]))
 
 
 @bp_documents.get("/eliminar/<int:id>")
@@ -112,5 +103,3 @@ def eliminar_documentos(id):
     delete_document(id)
     flash("Documento eliminado correctamente", "success")
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))
-
-    
