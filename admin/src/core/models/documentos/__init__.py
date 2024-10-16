@@ -38,7 +38,7 @@ def update_document(**kwargs):
 
 
 def delete_document(id):
-    """Metodo que elimina un jinete/Document"""
+    """Metodo que elimina un Documento"""
     document = find_document_by_id(id)
     if document:
         document.eliminar()

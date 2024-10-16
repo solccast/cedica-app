@@ -46,7 +46,8 @@ def manage_documents_by(amazona_id):
     """Listar o filtrar documentos de una amazona/jinete específico."""
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
-
+    query_params.pop('page', None)
+    query_params['amazona_id'] = amazona_id
     # Busca documentos asociados a la amazona
     docs = find_documents_by_amazon(amazona_id, num_page=num_page)
     if not docs:
@@ -107,8 +108,9 @@ def actualizar(id):
 
 @bp_documents.get("/eliminar/<int:id>")
 def eliminar_documentos(id):
-    doc = delete_document(id)
-    flash("Amazona/Jinete eliminado correctamente", "success")
-    return redirect(url_for('amazonas.manage_documents_by', amazona_id=doc.amazona_id))
+    document = find_document_by_id(id)
+    delete_document(id)
+    flash("Documento eliminado correctamente", "success")
+    return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))
 
     
