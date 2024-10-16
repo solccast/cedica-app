@@ -440,6 +440,8 @@ def run():
             'monto': 1000 * i,
             'observaciones': f"Cobro número {i}",
             'recibido_por_id': 1 if i % 2 == 0 else 2,
-            'amazona_id': 1 if i % 2 == 0 else 2
+            'amazona_id': 1 if i % 2 == 0 else 2,
+            'tiene_deuda': False
         }
+        crear_cobro(cobro)
     print("Cobros creados correctamente.")

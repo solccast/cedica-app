@@ -1,7 +1,7 @@
 from src.core.database import db
 from datetime import datetime
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, extract
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
 from src.core.models.amazonas import Amazona
@@ -150,3 +150,22 @@ def obtener_miembros():
 def obtener_amazonas():
     """Obtener todos los amazonas."""
     return Amazona.query.all()
+
+
+def obtener_amazonas_sin_cobro_mes_actual():
+    """Obtener todas las amazonas que no tienen cobros en el mes actual."""
+    mes_actual = datetime.now().month
+    anio_actual = datetime.now().year
+
+    """Esta subconsulta obtiene los amazona_id de aquellos J&A que tienen un cobro en el mes y año actual."""
+    subconsulta_cobros_mes_actual = db.session.query(Cobro.amazona_id).filter(
+        extract('month', Cobro.fecha_pago) == mes_actual,
+        extract('year', Cobro.fecha_pago) == anio_actual
+    ).subquery()
+
+    """Filtra todas los J&A que no tienen cobros en el mes actual."""
+    amazonas_sin_cobro = Amazona.query.filter(
+        ~Amazona.id.in_(subconsulta_cobros_mes_actual)
+    ).all()
+
+    return amazonas_sin_cobro

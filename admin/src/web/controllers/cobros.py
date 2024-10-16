@@ -31,16 +31,14 @@ def listar_cobros():
     try:
         cobros = services.obtener_cobros(query_params)
         email = session.get('user')
-        if email:
-            usuario_actual = obtener_usuario_email(email)
-        else:
-            usuario_actual = None
+        usuario_actual = obtener_usuario_email(email)
+        system_admin = usuario_actual.rol.nombre == "System Admin"
 
         """Obtención de permisos del usuario actual."""
         permisos = obtener_permisos_usuario(email)
 
         """Renderización de la plantilla."""
-        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos)
+        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin)
     except Exception as error:
         return jsonify({"error": f"Error al obtener los cobros: {str(error)}"}), 500
 
@@ -108,7 +106,7 @@ def actualizar_cobro(cobro_id):
     miembros = services.obtener_miembros()
 
     """Obtención de la lista de amazonas."""
-    amazonas = services.obtener_amazonas()
+    amazonas = services.obtener_amazonas_sin_cobro_mes_actual()
 
     return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, **query_params)
 
