@@ -39,23 +39,24 @@ def get_data_by_document():
     }
 
 
-
-# def generar_url_firmada(bucket_name, object_name, expiration=timedelta(minutes=15)):
-#     """
-#     Genera una URL firmada para descargar un archivo de MinIO.
+def generar_url_firmada(object_name, bucket_name="grupo12", expiration=timedelta(minutes=15)):
+    """
+     Genera una URL firmada para descargar un archivo de MinIO.
     
-#     :param bucket_name: El nombre del bucket donde está el archivo
-#     :param object_name: El nombre del archivo (objeto) en el bucket
-#     :param expiration: Tiempo de validez de la URL firmada (timedelta)
-#     :return: URL firmada para descargar el archivo
-#     """
-#     try:
-#         # Generar URL firmada para el objeto en MinIO
-#         url_firmada = client.presigned_get_object(bucket_name, object_name, expires=expiration)
-#         return url_firmada
-#     except Exception as err:
-#         print(f"Error al generar URL firmada: {err}")
-#         return None
+     :param bucket_name: El nombre del bucket donde está el archivo
+     :param object_name: El nombre del archivo (objeto) en el bucket
+     :param expiration: Tiempo de validez de la URL firmada (timedelta)
+     :return: URL firmada para descargar el archivo
+    """
+    try:
+        # Generar URL firmada para el objeto en MinIO
+        client = current_app.storage._client
+        url_firmada = client.presigned_get_object(bucket_name, object_name, expires=expiration)
+        print(url_firmada)
+        return url_firmada
+    except Exception as err:
+         print(f"Error al generar URL firmada: {err}")
+         return None
 
 
 # def download_document(bucket, filename):
@@ -99,7 +100,7 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
                     file.content_type,
                 )
                 # Guardar la URL del archivo subido
-                documentos_url[file_key] = f"{modulo}/{file.filename}"
+                documentos_url[file_key] = new_name
                 print(res.object_name + " subido correctamente a minio")
 
     return documentos_url

@@ -31,6 +31,13 @@ Información del miembro
         <li class="list-group-item">Contacto de emergencia: {{miembro.telefono_contacto_emergencia}} |
             {{miembro.nombre_contacto_emergencia}}</li>
         <li class="list-group-item">Obra social: {{miembro.obra_social}} | Afiliado: {{miembro.nro_afiliado}}</li>
+        <li> 
+            {%if {{doc_url(miembro.titulo_url)}} %}
+            <a href="{{doc_url(miembro.titulo_url)}}">Link a otro lado </a>
+            {%else%}
+            <p> No hay ningún documento archivo subido </p>
+            {%endif%}
+        </li>
     </ul>
 
     
