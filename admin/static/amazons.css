@@ -1,0 +1,42 @@
+.btn-custom {
+    border: none;
+    background: none;
+    position: relative;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    transition: color 0.3s;
+}
+
+.btn-custom:hover {
+    color: #28a745;
+}
+
+.btn-custom::before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: 0;
+    left: 50%;
+    background-color: #28a745;
+    transition: width 0.4s ease, left 0.4s ease;
+}
+
+.btn-custom:hover::before {
+    width: 100%;
+    left: 0;
+}
+
+.active-btn::before {
+    width: 100%;
+    left: 0;
+}
+
+.content-section {
+    display: none;
+}
+
+.active {
+    display: block;
+}

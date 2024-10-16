@@ -2,12 +2,14 @@ from flask import Blueprint, render_template, request, url_for, redirect, flash,
 from src.core.horses.services.services import (
     crear_caballo, obtener_caballos, obtener_caballo_id, actualizar_caballo, eliminar_caballo
 )
+from src.core.users.decorators.decorators import tiene_permiso
 
 
 bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
 
 # Ruta para listar todos los caballos
 @bp_caballos.get('/')
+@tiene_permiso('ecuestre_index')
 def listar_caballos():
     page = request.args.get('page', 1, type=int)  # Página actual
     per_page = 5  # Número de caballos por página
@@ -35,10 +37,12 @@ def listar_caballos():
 
 # Ruta para crear un nuevo caballo
 @bp_caballos.get('/nuevo')
+@tiene_permiso('ecuestre_create')
 def nuevo_caballo():
     return render_template('caballos/form_caballo.html')
 
 @bp_caballos.post('/nuevo')
+@tiene_permiso('ecuestre_create')
 def nuevo_caballo_post():
     caballo_data = {
         "nombre": request.form.get("nombre"),
@@ -63,6 +67,7 @@ def nuevo_caballo_post():
     
 # Ruta para ver los detalles de un caballo específico
 @bp_caballos.get('/<int:id>')
+@tiene_permiso('ecuestre_show')
 def detalle_caballo(id):
     caballo = obtener_caballo_id(id)
     if not caballo:
@@ -72,6 +77,7 @@ def detalle_caballo(id):
 
 # Ruta para editar un caballo existente
 @bp_caballos.get('/<int:id>/editar')
+@tiene_permiso('ecuestre_update')
 def editar_caballo(id):
     caballo = obtener_caballo_id(id)
     if not caballo:
@@ -80,6 +86,7 @@ def editar_caballo(id):
     return render_template('caballos/form_caballo.html', caballo=caballo)
 
 @bp_caballos.post('/<int:id>/editar')
+@tiene_permiso('ecuestre_update')
 def editar_caballo_post(id):
     caballo_data = {
         "nombre": request.form.get("nombre"),
@@ -103,6 +110,7 @@ def editar_caballo_post(id):
 
 # Ruta para eliminar un caballo
 @bp_caballos.post('/<int:id>/eliminar')
+@tiene_permiso('ecuestre_destroy')
 def eliminar_caballo_post(id):
     try:
         eliminar_caballo(id)

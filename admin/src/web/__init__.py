@@ -10,16 +10,18 @@ from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.documents import bp_documents
 from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.equestrian import bp_caballos
+from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
-from src.web.helpers import validators
+from src.web.helpers import documentos
 
 session = Session()
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+    
 
     #Blueprints
     app.register_blueprint(bp_auth)
@@ -28,10 +30,13 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_documents)
     app.register_blueprint(bp_usuarios)
     app.register_blueprint(bp_caballos)
+    app.register_blueprint(bp_cobros)
+
 
    
    #Registrar object storage
     storage.init_app(app)
+    
     #Init database
     database.init_app(app)
 
@@ -60,5 +65,6 @@ def create_app(env="development", static_folder="../../static"):
 
     #Error handler
     app.register_error_handler(404, handler.not_found_error)
-    
+    app.jinja_env.globals.update(doc_url=documentos.generar_url_firmada)
+
     return app

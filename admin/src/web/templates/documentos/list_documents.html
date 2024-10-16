@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% block title %}Listado de Amazonas y Jinetes{% endblock %}
+{% block title %}Documentos asociados J/A{% endblock %}
 
 {% block head %}
 {{ super() }}
@@ -25,20 +25,6 @@
 <div class="container mt-5">
     {% include 'documentos/seeker-documents.html' %}
     <h1 class="text-center">Lista de Documentos</h1>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="container mt-3">
-        <!-- Invocar el ícono de info-fill -->
-        {% for category, message in messages %}
-        <div class="col-sm-6 alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            <svg class="bi" width="32" height="32" style="margin-right: 1rem;"><use xlink:href="#info-fill"></use></svg>
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
     <table class="table table-striped mt-4">
         <thead>
             <tr>
@@ -53,8 +39,9 @@
             {% for document in docs %}
             <tr>
                 <td>{{ document.id }}</td>
-                <td>{{ document.tipo }}</td>
                 <td>{{ document.titulo }}</td>
+                <td>{{ document.tipo }}</td>
+                <td>{{ document.fecha_subida }}</td>
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
@@ -63,9 +50,9 @@
                         </button>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item"
-                                    href="{{ url_for('documentos.editar_documento', id=doc.id) }}">Editar</a></li>
+                                    href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
                             <li><a class="dropdown-item text-danger"
-                                    href="{{ url_for('documentos.eliminar_documento', id=doc.id) }}">Eliminar</a></li>
+                                    href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
                         </ul>
                     </div>
                 </td>
@@ -73,9 +60,7 @@
             {% endfor %}
         </tbody>
     </table>
-    <div class="text-end">
-        <a class="btn btn-light" href="{{ url_for('documentos.crear_documento') }}">Subir documento</a>
-    </div>
+
 </div>
 {% set pagination_items = docs %}
 {% include 'pagination.html' %}

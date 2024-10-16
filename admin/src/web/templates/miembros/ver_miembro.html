@@ -31,19 +31,14 @@ Información del miembro
         <li class="list-group-item">Contacto de emergencia: {{miembro.telefono_contacto_emergencia}} |
             {{miembro.nombre_contacto_emergencia}}</li>
         <li class="list-group-item">Obra social: {{miembro.obra_social}} | Afiliado: {{miembro.nro_afiliado}}</li>
+        <li> 
+            {%if {{doc_url(miembro.titulo_url)}} %}
+            <a href="{{doc_url(miembro.titulo_url)}}">Link a otro lado </a>
+            {%else%}
+            <p> No hay ningún documento archivo subido </p>
+            {%endif%}
+        </li>
     </ul>
-
-    {%if 'miembro_edit' in permisos %}
-    <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
-        <button type="submit" class="btn btn-primary">Editar información</button>
-    </form>
-    {%endif%}
-
-    {%if 'miembro_destroy' in permisos %}
-    <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
-        <button type="submit" class="btn btn-danger">Eliminar usuario</button>
-    </form>
-    {%endif%}
 
     
 </div>
