@@ -2,7 +2,7 @@
 
 {% block listado %}
 <!-- Tabla de cobros, junto a los botones con el resto de operaciones. -->
-{% if 'cobro_index' in permisos %}
+{% if system_admin or 'cobros_index' in permisos %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -17,7 +17,7 @@
             <td>{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if 'cobro_show' in permisos %}
+                {% if system_admin or 'cobros_show' in permisos %}
                 <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#detallesModal{{ cobro.id }}">
                     Ver Detalles
@@ -50,7 +50,7 @@
                 {% endif %}
 
                 <!-- Verifica si el usuario tiene permiso para eliminar un cobro. -->
-                {% if 'cobro_destroy' in permisos %}
+                {% if system_admin or 'cobros_destroy' in permisos %}
                 <form action="{{ url_for('cobros.eliminar_cobro', cobro_id=cobro.id, **request.args) }}" method="POST" class="d-inline">
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit" class="btn btn-outline-primary btn-sm">Eliminar</button>
@@ -58,7 +58,7 @@
                 {% endif %}
 
                 <!-- Verifica si el usuario tiene permiso para actualizar un cobro. -->
-                {% if 'cobro_update' in permisos %}
+                {% if system_admin or 'cobros_update' in permisos %}
                 <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id, **request.args) }}"
                     class="btn btn-outline-primary btn-sm">Actualizar cobro</a>
                 {% endif %}

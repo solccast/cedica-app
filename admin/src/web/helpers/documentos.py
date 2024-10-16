@@ -2,7 +2,7 @@ from os import fstat
 from datetime import timedelta
 from flask import request
 from flask import current_app
-from ulid import ULID
+#from ulid import ULID
 from src.core.models import documentos as documents
 from src.web.storage import client 
 
