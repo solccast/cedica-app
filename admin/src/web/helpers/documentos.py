@@ -1,3 +1,4 @@
+from os import SEEK_END
 from datetime import timedelta
 from flask import request
 from flask import current_app
@@ -81,17 +82,23 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
 
     # Procesar los archivos subidos según las claves proporcionadas
     for file_key in file_keys:
-        if file_key in files:
-            file = files[file_key]
+        if file_key in request.files:
+            file = request.files[file_key]
             if file.filename != "":
                 client = current_app.storage._client
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
+                
+                file.stream.seek(0, SEEK_END)  # Mover el puntero al final
+                size = file.stream.tell()         # Obtener el tamaño
+                file.stream.seek(0)               # Rebobinar el puntero al inicio
+
+                print(size)
                 # Subir el archivo al almacenamiento
                 res = client.put_object(
                     "grupo12",
                     new_name,
                     file,
-                    file.content_length,
+                    size,
                     file.content_type,
                 )
                 # Guardar la URL del archivo subido
