@@ -1,13 +1,14 @@
 from datetime import timedelta
-from flask import request
+from flask import request, flash
 from src.core.models import documentos as documents
 from src.web.storage import client 
 
-def documents_form():
+def documents_form(id_for_amazon=None):
     # Obtengo datos de Selects.
     return {
     "tipo_documento": ["entrevista", "evaluación", "planificaciones", "evolución", "crónicas", "documental"],
-    "seeker_filters": ["Titulo", "Fecha de Subida", "Tipo"],
+    "seeker_options": ["Titulo", "Fecha de Subida", "Tipo"],
+    "amazona_id": id_for_amazon
     }
 
 
@@ -16,25 +17,35 @@ def list_documents(num_page):
 
 
 def filter_by(nombre, num_page, per_page, tipo, orden):
-    documents = documents.Document()
     filtered = documents.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
     return filtered
 
 
-def filtros_validos(match_string, category, order):
-    return category != "Seleccionar tipo" and match_string and (order =='asc' or order == 'desc')
+def filtros_validos(category, order):
+    validated = True
+    if category == "Seleccionar tipo":
+        validated = False
+        flash("Debe seleccionar un criterio disponible")
+    elif (order !='asc' and order != 'desc'):
+        flash("No se ingresó un órden válido")
+        validated=False
+    return validated
 
 
 def validate_extension():
     return {'pdf', 'doc', 'xls', 'jpeg'}
 
+
 def get_data_by_document():
     return {    #Columna de la derecha referencia al name de cada atr. del form
     "titulo": request.form.get("title"),
     "tipo": request.form.get("tipo"),
-    "enlace": request.form.get("es_enlace")
+    "enlace": request.form.get("es_enlace") != None,
+    "amazona_id": request.form.get("amazona_id"),
     }
 
+def valid_data(d):
+    return lambda d: all(valor not in [None, '', [], {}] for valor in d.values())
 
 
 # def generar_url_firmada(bucket_name, object_name, expiration=timedelta(minutes=15)):
