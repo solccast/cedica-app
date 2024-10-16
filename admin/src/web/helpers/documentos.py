@@ -1,4 +1,4 @@
-from os import SEEK_END
+from os import fstat
 from datetime import timedelta
 from flask import request
 from flask import current_app
@@ -87,10 +87,7 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
             if file.filename != "":
                 client = current_app.storage._client
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
-                
-                file.stream.seek(0, SEEK_END)  # Mover el puntero al final
-                size = file.stream.tell()         # Obtener el tamaño
-                file.stream.seek(0)               # Rebobinar el puntero al inicio
+                size = fstat(file.fileno()).st_size
 
                 print(size)
                 # Subir el archivo al almacenamiento
