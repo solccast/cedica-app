@@ -10,7 +10,6 @@ class Usuario(db.Model):
     password = db.Column(db.String(256), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
     bloqueado = db.Column(db.Boolean, default=False)
-    system_admin = db.Column(db.Boolean, default=False)
 
     """Clave foránea para acceder al rol."""
     rol_id = db.Column(db.Integer, db.ForeignKey("rol.id"), nullable=True)

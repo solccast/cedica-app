@@ -19,7 +19,6 @@ def crear_usuario(data):
         password=password_hash,
         activo=data['activo'],
         bloqueado=data['bloqueado'],
-        system_admin=data['system_admin'],
         rol_id=data['rol_id']
     )
 
@@ -142,7 +141,7 @@ def activar_bloquear_usuario(user_id, bloqueado):
         db.session.commit()
 
 
-def gestionar_rol_usuario(user_id, rol_id, asignar):
+def gestionar_rol_usuario(user_id, rol_id):
     """Asignación/desasignación del rol a un usuario."""
     
     """Se obtiene el usuario."""
@@ -150,10 +149,7 @@ def gestionar_rol_usuario(user_id, rol_id, asignar):
     
     """Actualización del rol del usuario."""
     if usuario:
-        if asignar:
-            usuario.rol_id = rol_id
-        else:
-            usuario.rol_id = None
+        usuario.rol_id = rol_id
         db.session.commit()
 
 

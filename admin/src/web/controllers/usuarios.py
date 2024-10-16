@@ -26,16 +26,14 @@ def listar_usuarios():
     usuarios = services.obtener_usuarios(query_params)
     roles = services.obtener_roles()
     email = session.get('user')
-    if email:
-        usuario_actual = services.obtener_usuario_email(email)
-    else:
-        usuario_actual = None
+    usuario_actual = services.obtener_usuario_email(email)
+    system_admin = usuario_actual.rol.nombre == "System Admin"
 
     """Obtención de permisos del usuario actual."""
     permisos = services.obtener_permisos_usuario(email)
 
     """Renderización de la plantilla."""
-    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, usuario_actual=usuario_actual)
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin)
 
 
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
@@ -124,16 +122,12 @@ def asignar_desasignar_rol(user_id):
     """
     Ruta para asignar/desasignar el rol a un usuario.
     Recibe los campos:
-    1. email: string(120).
-    2. alias: string(120).
+    1. user_id: integer.
     """
     try:
-        """Verificación si se le asignó un rol o no."""
-        rol_id = request.form.get('rol')
-        asignar = rol_id != ""
-        
-        """En caso de que no tenga un rol se le envia el valor none."""
-        services.gestionar_rol_usuario(user_id, rol_id if asignar else None, asignar)
+        rol_id = int(request.form.get('rol'))
+        validations.validar_gestionar_rol_usuario(rol_id)
+        services.gestionar_rol_usuario(user_id, rol_id)
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')
