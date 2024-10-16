@@ -1,5 +1,7 @@
 from datetime import timedelta
 from flask import request
+from flask import current_app
+from ulid import ULID
 from src.core.models import documentos as documents
 from src.web.storage import client 
 
@@ -63,3 +65,37 @@ def get_data_by_document():
 #         return redirect(url_firmada)
 #     else:
 #         return "Error al generar la URL firmada", 500
+
+
+def almacenar_documentos(files:dict, file_keys:list, modulo: str):
+    """
+    
+    Almacena los documentos en el storage de Minio. Recibe un diccionario con los archivos, las claves de los mismos y el nombre del módulo
+
+    """
+
+    client = current_app.storage._client
+
+    documentos_url = {}
+    ULID()
+
+    # Procesar los archivos subidos según las claves proporcionadas
+    for file_key in file_keys:
+        if file_key in files:
+            file = files[file_key]
+            if file.filename != "":
+                client = current_app.storage._client
+                new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
+                # Subir el archivo al almacenamiento
+                res = client.put_object(
+                    "grupo12",
+                    new_name,
+                    file,
+                    file.content_length,
+                    file.content_type,
+                )
+                # Guardar la URL del archivo subido
+                documentos_url[file_key] = f"{modulo}/{file.filename}"
+                print(res.object_name + " subido correctamente a minio")
+
+    return documentos_url
