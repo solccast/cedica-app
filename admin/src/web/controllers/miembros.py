@@ -56,6 +56,26 @@ def crear_miembro_post():
     Crea un miembro con los datos del formulario y redirige a la lista de miembros
     """
 
+    if not validators.verificar_dni(request.form.get("dni")):
+        flash("DNI invalido")
+        return jsonify({"message": "DNI existente"}), 400
+
+    if not validators.validar_profesion(request.form.get("profesion")):
+        flash("Profesion invalida")
+        return jsonify({"message": "Profesion invalida"}), 400
+
+
+    if not validators.validar_puesto_laboral(request.form.get("puesto_laboral")):
+        flash("Puesto laboral invalido")
+        return jsonify({"message": "Puesto laboral invalido"}), 400
+    
+
+    if not validators.validar_condicion(request.form.get("condicion")): 
+        flash("Condicion invalida")
+        return jsonify({"message": "Condicion invalida"}), 400
+    
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=["documentos"], modulo="miembros")
+
     miembro_data = {
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),

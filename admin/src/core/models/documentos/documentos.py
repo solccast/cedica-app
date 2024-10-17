@@ -12,9 +12,11 @@ class Extensions(enum.Enum):
     JPEG = 'jpeg'
     JPG = 'jpg'
 
+
     @classmethod
     def valores(cls):
         return [item.value for item in cls]
+
 
 class Document(db.Model):
     __tablename__ = 'documentos'
@@ -22,15 +24,22 @@ class Document(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(100), nullable=False)
     tipo = db.Column(db.String(100), nullable=False)
-    enlace = db.Column(db.Boolean, nullable=True)
-    fecha_subida = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    amazon_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
+    es_enlace = db.Column(db.Boolean, nullable=False)   
+    enlace = db.Column(db.String(255), nullable=True)  # Cambiado a String para almacenar URL si es necesario
+    fecha_subida = db.Column(db .DateTime, default=lambda: datetime.now(timezone.utc))
+    amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
+    path_to_doc = db.Column(db.String(200), nullable=False)
+
+
     def __repr__(self):
-        return f'<Documents {self.titulo} {self.tipo} - es enlace: {self.es_enlace}>'
+        return f'<Documents {self.titulo} {self.tipo} - es enlace: {self.enlace}>'
+
 
     def update(self, **kwargs):
         for key, value in kwargs.items():
             setattr(self, key, value)
 
+
     def eliminar(self):
-        self.eliminado = True
+        db.session.delete(self)
+        db.session.commit()
