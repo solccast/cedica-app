@@ -195,6 +195,7 @@ def obtener_miembros_puesto_laboral(puesto_laboral):
     """
     return Miembro.query.filter_by(puesto_laboral=puesto_laboral).all()
 
+
 def archivos_esperados():
     """
     Retorna los nombres de los archivos esperados para un miembro.
