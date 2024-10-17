@@ -29,9 +29,10 @@ def authenticate():
 
     session["user"] = user.email
     flash("Bienvenido, la sesión se inició correctamente", "success")    
-    permisos = services.obtener_permisos_usuario(session.get("user"))  
+    permisos = services.obtener_permisos_usuario(session.get("user"))
+    system_admin = services.es_system_admin(session.get("user"))
 
-    return render_template('home.html', permisos=permisos)
+    return render_template('home.html', permisos=permisos, system_admin=system_admin)
 
 
 @bp_auth.get("/salir")

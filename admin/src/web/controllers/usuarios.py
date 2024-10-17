@@ -27,7 +27,7 @@ def listar_usuarios():
     roles = services.obtener_roles()
     email = session.get('user')
     usuario_actual = services.obtener_usuario_email(email)
-    system_admin = usuario_actual.rol.nombre == "System Admin"
+    system_admin = services.es_system_admin(email)
 
     """Obtención de permisos del usuario actual."""
     permisos = services.obtener_permisos_usuario(email)
