@@ -184,10 +184,17 @@ def obtener_usuarios_sin_miembro():
 
 
 def obtener_permisos_usuario(email):
-    """
-    Obtener los permisos de un usuario.
-    """
+    """Obtener los permisos de un usuario."""
     usuario = obtener_usuario_email(email)
     if usuario:
         return [permiso.nombre for permiso in usuario.rol.permisos]
     return []
+
+
+def es_system_admin(email):
+    """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
+    usuario = obtener_usuario_email(email)
+    if usuario:
+        return usuario.rol.nombre == "System Admin"
+    else:
+        return False

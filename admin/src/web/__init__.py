@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, session as sesion
 from flask_session import Session
 from src.web.config import config
 from src.web.helpers import handler
@@ -15,13 +15,13 @@ from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
 from src.web.helpers import documentos
+from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 session = Session()
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
-    
 
     #Blueprints
     app.register_blueprint(bp_auth)
@@ -47,7 +47,10 @@ def create_app(env="development", static_folder="../../static"):
     #Route principal
     @app.route("/")
     def home():
-        return render_template("home.html", show_navbar=True)
+        email = sesion.get("user")
+        permisos = obtener_permisos_usuario(email)
+        system_admin = es_system_admin(email)
+        return render_template("home.html", permisos=permisos, system_admin=system_admin)
 
     @app.cli.command(name="reset-db")
     def reset_db():

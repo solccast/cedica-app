@@ -44,13 +44,18 @@
         <div class="mb-3">
             <label for="amazona_id" class="form-label">Jinete/Amazona</label>
             <select name="amazona_id" class="form-select" id="amazona_id" required>
-                {% for amazona in amazonas %}
-                <option value="{{ amazona.id }}" {% if cobro.amazona_id==amazona.id %}selected{% endif %}>
-                    Dni: {{ amazona.dni }} - Nombre: {{ amazona.nombre }} - Apellido: {{ amazona.apellido }}
+                {% for amazona_actual in amazonas %}
+                <option value="{{ amazona_actual.id }}" {% if amazona_actual.id == amazona.id %}selected{% endif %}>
+                    Dni: {{ amazona_actual.dni }} - Nombre: {{ amazona_actual.nombre }} - Apellido: {{ amazona_actual.apellido }}
                 </option>
                 {% endfor %}
             </select>
         </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="tiene_deuda" name="tiene_deuda"
+                {% if amazona.tiene_deuda %}checked{% endif %}>
+            <label class="form-check-label" for="tiene_deuda">El jinete/amazona está en deuda</label>
+        </div>        
 
         <!-- Botón para actualizar cobro. -->
         <button type="submit" class="btn btn-primary">Actualizar Cobro</button>
