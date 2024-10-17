@@ -25,11 +25,6 @@
 
 <nav class="navbar navbar-expand-lg bg-body-tertiary rounded" aria-label="Thirteenth navbar example">
   <div class="container-fluid">
-    {%if session.user %}
-    <h1>Hay una sesión iniciada</h1>
-    {%else%}
-    <h1> No hay sesion</h1>
-    {%endif%}
     <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample11"
       aria-controls="navbarsExample11" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -40,15 +35,32 @@
           style="width: 50px; height: 50px;">
       </a>
       <ul class="navbar-nav col-lg-6 justify-content-lg-center fs-5">
+        {%if not session.user %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{url_for('auth.login')}}">Iniciar sesión</a>
+        </li>
+        {%else%}
+        {% if 'user_index' in permisos or system_admin%}
+        <li class="nav-item">
+          <a class="nav-link" href="{{url_for('usuarios.listar_usuarios')}}">Usuarios</a>
+        </li>
+        {%endif%}
+        {%if 'ja_index' in permisos or system_admin%}
         <li class="nav-item ">
           <a class="nav-link" href="{{ url_for('amazonas.modulo_amazonas') }}">Jinetes/Amazonas</a>
         </li>
+        {%endif%} 
+        {%if 'ecuestre_index' in permisos or system_admin%}
         <li class="nav-item">
           <a class="nav-link" href="#">Equestre</a>
         </li>
+        {%endif%}
+        {%if 'miembros_index' in permisos or system_admin%}
         <li class="nav-item">
-          <a class="nav-link" href="#">Equipo</a>
+          <a class="nav-link" href="{{url_for('miembros.buscar_miembros')}}">Equipo</a>
         </li>
+        {%endif%}
+        
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Portal y más</a>
           <ul class="dropdown-menu">
@@ -58,6 +70,7 @@
             <li><a class="dropdown-item" href="#">Olvid&eacute; mi contrase&ntilde;a</a></li>
           </ul>
         </li>
+        {%endif%}
       </ul>
 
       <div class="d-lg-flex col-lg-3 justify-content-lg-end">
