@@ -17,7 +17,7 @@
 {% block content %}
 <h1>{{ 'Editar miembro de equipo' if miembro else 'Crear miembro de equipo' }}</h1>
 {% if 'miembro_create' or 'miembro_update' in permisos %}
-<form action="{{ url_for('miembros.crear_miembro_post') if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post" enctype="multipart/form-data">
+<form action="{{ url_for('miembros.crear_miembro_post', **request.args) if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="nombre" class="form-label">Nombre</label>
       <input type="text" name="nombre" class="form-control" id="form_nombre" required 
@@ -136,16 +136,25 @@
         <label class="form-check-label" for="flexSwitchCheckDefault" for="activo" >Activo</label>
     </div>
     <div class="mt-4">
-        <p>Documentación</p>
+        <p>Documentación complementaria</p>
         <div class="input-group mb-3">
+            {% if miembro and miembro.titulo_url %}
+            <button class="btn btn-outline-secondary" type="button" id="inputGroupFileAddon03"><a href="{{doc_url(miembro.titulo_url)}}"> Ver actual</a></button>
+            {% endif %}
             <label class="input-group-text" for="titulo">Título</label>
             <input type="file" class="form-control" id="inputGroupFile01" name="titulo">
         </div>
         <div class="input-group mb-3">
+            {% if miembro and miembro.copia_dni_url %}
+            <button class="btn btn-outline-secondary" type="button" id="inputGroupFileAddon03"><a href="{{doc_url(miembro.copia_dni_url)}}"> Ver actual</a></button>
+            {% endif %}
             <label class="input-group-text" for="copia_dni">Copia DNI</label>
             <input type="file" class="form-control" id="inputGroupFile01" name="copia_dni">
         </div>
         <div class="input-group mb-3">
+            {% if miembro and miembro.cv_actualizado_url %}
+            <button class="btn btn-outline-secondary" type="button" id="inputGroupFileAddon03"><a href="{{doc_url(miembro.cv_actualizado_url)}}"> Ver actual</a></button>
+            {% endif %}
             <label class="input-group-text" for="cv_actualizado">CV actualizado</label>
             <input type="file" class="form-control" id="inputGroupFile01" name="cv_actualizado">
           </div>
