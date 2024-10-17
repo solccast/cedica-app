@@ -28,9 +28,9 @@ class ProductionConfig(Config):
 class DevelopmentConfig(Config):
     """Production configuration."""
     
-    MINIO_SERVER = "minio.proyecto2024.linti.unlp.edu.ar"
-    MINIO_ACCESS_KEY = "KzbDTF7g98qSdipIHp2E"
-    MINIO_SECRET_KEY = "PhpjjaT64jbRvema2ePvtfosz4s6baNN0KUi2x8d"
+    MINIO_SERVER = "localhost:9000"
+    MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
     MINIO_SECURE = False
     DB_USER = os.getenv("db_user")
     DB_HOST = os.getenv("db_host")
