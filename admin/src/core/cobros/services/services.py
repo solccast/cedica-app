@@ -108,6 +108,11 @@ def actualizar_cobro(cobro_id, data):
             """Almacenamiento del cobro en la BD."""
             db.session.commit()
 
+            """Actualización del estado del jinete/amazona en la BD."""
+            amazona = Amazona.query.get(data['amazona_id'])
+            amazona.tiene_deuda = data['tiene_deuda']
+            db.session.commit()
+
         return {"mensaje": "Cobro actualizado exitosamente."}
     
     except SQLAlchemyError as error:
@@ -169,3 +174,9 @@ def obtener_amazonas_sin_cobro_mes_actual():
     ).all()
 
     return amazonas_sin_cobro
+
+
+def obtener_amazona(cobro_id):
+    """Obtener el amazona asociado al cobro."""
+
+    return Amazona.query.get(obtener_cobro(cobro_id=cobro_id).amazona_id)
