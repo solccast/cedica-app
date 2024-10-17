@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
+from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago
 
 
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
@@ -44,9 +45,13 @@ def nuevo_pago_post():
         "descripcion": request.form.get("descripcion")
     }
     try:
+        validar_registro_pago(pago_data)
         crear_pago(pago_data)
         flash("Pago creado correctamente", "success")
         return redirect(url_for("payments.list_pagos"))
+    except ValueError as e:
+        flash(f"Error de validación: {e}", "danger")
+        return render_template('payments/form_pay.html', pago=pago_data)
     except Exception as e:
         flash(f"Error al crear el pago: {e}", "danger")
         return render_template('payments/form_pay.html')
@@ -85,9 +90,13 @@ def editar_pago_post(id):
         "descripcion": request.form.get("descripcion")
     }
     try:
+        validar_actualizar_pago(id, pago_data)
         actualizar_pago(id, pago_data)
         flash("Pago actualizado correctamente", "success")
         return redirect(url_for("payments.detalle_pago", id=id))
+    except ValueError as e:
+        flash(f"Error de validación: {e}", "danger")
+        return render_template('payments/form_pay.html', pago=pago_data)
     except Exception as e:
         flash(f"Error al actualizar el pago: {e}", "danger")
         return render_template('payments/form_pay.html', pago=pago_data)
@@ -97,8 +106,11 @@ def editar_pago_post(id):
 @tiene_permiso('administracion_destroy') 
 def eliminar_pago(id):
     try:
+        validar_eliminar_pago(id)
         eliminar_pago_por_id(id)  
         flash("Pago eliminado correctamente", "success")
+    except ValueError as e:
+        flash(f"Error de validación: {e}", "danger")    
     except Exception as e:
         flash(f"Error al eliminar el pago: {e}", "danger")
     return redirect(url_for("payments.list_pagos"))
