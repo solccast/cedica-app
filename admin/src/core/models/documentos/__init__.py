@@ -16,8 +16,8 @@ def list_documents(num_page, per_page):
 
 
 def find_document_by_id(id):
-    """Metodo que obtiene un jinete/Document por su id"""
-    return Document.query.filter_by(id=id).first()
+    """Metodo que obtiene un Document por su id"""
+    return Document.query.get_or_404(id)
 
 
 def find_documents_by_amazon(amazon_id):
@@ -30,7 +30,6 @@ def update_document(**kwargs):
     document = find_document_by_id(kwargs.get("id"))
     if document is None:
         return None
-
     document.update(**kwargs)
     db.session.commit()
 
@@ -95,3 +94,36 @@ def ordenar_por_campo(query, campo, orden):
         print(f"Error en la ordenación: {e}")
         raise
     return ordered_query
+
+
+def validar_formato_fecha(fecha_str):
+    """Valida si el string proporcionado tiene un formato de fecha válido y lo convierte a datetime."""
+    formatos = ['%Y/%m/%d', '%Y-%m-%d']  # Lista de formatos válidos
+    for formato in formatos:
+        try:
+            # Intenta convertir el string en una fecha válida
+            return datetime.strptime(fecha_str, formato)  # Retorna la fecha convertida
+        except ValueError:
+            pass  # Si ocurre un ValueError, se continúa con el siguiente formato
+    # Si no se pudo convertir con ninguno de los formatos, retorna None
+    return None
+
+
+def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
+    """Filtra Document por una fecha específica con validación y permite ordenación y paginación."""
+    # Verificar si la fecha tiene un formato válido
+    fecha_valida = validar_formato_fecha(fecha)
+    if not fecha_valida:
+        print(f"Error: Formato de fecha '{fecha}' no válido. No se realizará la búsqueda.")
+        return None  # O devolver consulta vacía: Document.query.filter(False)
+    # Usar la fecha válida para filtrar por documentos con la misma fecha (sin considerar horas)
+    inicio_dia = fecha_valida.replace(hour=0, minute=0, second=0, microsecond=0)
+    fin_dia = fecha_valida.replace(hour=23, minute=59, second=59, microsecond=999999)
+
+    query = Document.query.filter(Document.fecha_subida >= inicio_dia, 
+                                   Document.fecha_subida <= fin_dia)
+
+    if orden:
+        query = ordenar_por_campo(query, 'fecha_subida', orden)
+
+    return query.paginate(page=num_page, per_page=per_page)
