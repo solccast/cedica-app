@@ -102,6 +102,7 @@ def cargar_datos_iniciales():
     db.session.add(permiso_ecuestre_destroy)
 
 
+    # Asignación de permisos al rol Administración.
     rol_administracion.permisos.extend([
         permiso_miembro_create,
         permiso_miembro_destroy,
@@ -125,6 +126,32 @@ def cargar_datos_iniciales():
         permiso_cobros_update,
         permiso_ecuestre_index,
         permiso_ecuestre_show
+    ])
+
+
+    # Asignación de permisos al rol Técnica.
+    rol_tecnica.permisos.extend([
+        permiso_ja_index,
+        permiso_ja_create,
+        permiso_ja_destroy,
+        permiso_ja_show,
+        permiso_ja_update,
+        permiso_cobros_index,
+        permiso_cobros_show,
+        permiso_ecuestre_index,
+        permiso_ecuestre_show
+    ])
+
+
+    # Asignación de permisos al rol Ecuestre.
+    rol_ecuestre.permisos.extend([
+        permiso_ja_index,
+        permiso_ja_show,
+        permiso_ecuestre_index,
+        permiso_ecuestre_show,
+        permiso_ecuestre_update,
+        permiso_ecuestre_create,
+        permiso_ecuestre_destroy
     ])
 
     # Almacenamiento de las tablas en la BD.
