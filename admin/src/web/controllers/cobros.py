@@ -31,16 +31,14 @@ def listar_cobros():
     try:
         cobros = services.obtener_cobros(query_params)
         email = session.get('user')
-        if email:
-            usuario_actual = obtener_usuario_email(email)
-        else:
-            usuario_actual = None
+        usuario_actual = obtener_usuario_email(email)
+        system_admin = usuario_actual.rol.nombre == "System Admin"
 
         """Obtención de permisos del usuario actual."""
         permisos = obtener_permisos_usuario(email)
 
         """Renderización de la plantilla."""
-        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos)
+        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin)
     except Exception as error:
         return jsonify({"error": f"Error al obtener los cobros: {str(error)}"}), 500
 
@@ -76,6 +74,7 @@ def actualizar_cobro(cobro_id):
     4. observaciones: text.
     5. recibido_por_id: integer.
     6. amazona_id: integer.
+    7. tiene_deuda: checkbox.
     Recibe los parámetros:
     1. cobro_id: integer.
     """
@@ -90,6 +89,7 @@ def actualizar_cobro(cobro_id):
             'observaciones': request.form.get('observaciones'),
             'recibido_por_id': int(request.form.get('recibido_por_id')),
             'amazona_id': int(request.form.get('amazona_id')),
+            'tiene_deuda': request.form.get('tiene_deuda') == 'on'
         }
         try:
             validations.validar_actualizar_cobro(data)
@@ -110,7 +110,10 @@ def actualizar_cobro(cobro_id):
     """Obtención de la lista de amazonas."""
     amazonas = services.obtener_amazonas()
 
-    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, **query_params)
+    """Obtención del amazona asociado al cobro."""
+    amazona = services.obtener_amazona(cobro_id)
+
+    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, amazona=amazona, **query_params)
 
 
 @bp_cobros.route('/crear', methods=['GET', 'POST'])
@@ -155,27 +158,7 @@ def crear_cobro():
     miembros = services.obtener_miembros()
 
     """Obtención de la lista de amazonas."""
-    amazonas = services.obtener_amazonas()
+    amazonas = services.obtener_amazonas_sin_cobro_mes_actual()
 
     """Renderización del formulario en caso de ser una petición GET."""
     return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas, **query_params)
-
-
-
-
-
-
-
-@bp_cobros.route('/buscar', methods=['GET'])
-def buscar_cobros():
-
-    email = session.get('user')
-    if email:
-        usuario_actual = obtener_usuario_email(email)
-    else:
-        usuario_actual = None
-
-    """Obtención de permisos del usuario actual."""
-    permisos = obtener_permisos_usuario(email)
-
-    return render_template('cobros/navegacion.html', permisos=permisos)

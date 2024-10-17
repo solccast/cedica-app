@@ -13,6 +13,8 @@ def validar_puesto_laboral(nombre_puesto):
 def validar_condicion(nombre_condicion):
     return hasattr(Condicion, nombre_condicion)
 
+def validar_email(email):
+    return not bool(equipo.find_miembro_by_email(email))
 
 def corregir_fecha(fecha):
     """
