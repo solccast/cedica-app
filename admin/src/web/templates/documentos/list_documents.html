@@ -3,8 +3,6 @@
 
 {% block head %}
 {{ super() }}
-<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
-<script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
     <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
         <path
@@ -19,22 +17,22 @@
             d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
     </symbol>
 </svg>
+
+<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
+<script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="container mt-5">
-    {% if not amazona_id %}
     {% include 'documentos/seeker-documents.html' %}
-    {% endif %}
-
     <h1 class="text-center">Lista de Documentos</h1>
-    {% if docs.items %}
-    <table class="table table-striped mt-4" style="text-align: center;">
+    <table class="table table-striped mt-4">
         <thead>
             <tr>
                 <th>#</th>
                 <th>Titulo</th>
                 <th>Tipo</th>
                 <th>Fecha Subida</th>
+                <th class="scope my-4">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -43,8 +41,7 @@
                 <td>{{ document.id }}</td>
                 <td>{{ document.titulo }}</td>
                 <td>{{ document.tipo }}</td>
-                <td>{{ document.fecha_subida.strftime('%Y-%m-%d') }}</td>
-                {% if amazona_id %}
+                <td>{{ document.fecha_subida }}</td>
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
@@ -55,35 +52,15 @@
                             <li><a class="dropdown-item"
                                     href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
                             <li><a class="dropdown-item text-danger"
-                                    href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a>
-                            </li>
-                            <li><a class="dropdown-item" 
-                                href="{{ url_for('documentos.descargar_documento', id=document.id) }}">Descargar</a>
-                            </li>
+                                    href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
                         </ul>
                     </div>
                 </td>
-                {% endif %}
             </tr>
             {% endfor %}
         </tbody>
     </table>
-    {% else %}
-    <p class="my-4" style="text-align: center; text-decoration:underline">Todavía no se generó ningún documento</p>
-    {% endif %}
-    {% if amazona_id %}
-    <hr class="my-4">
-    <div class="text-center my-4">
-        <a href="{{ url_for('documentos.crear_documento', amazona_id=amazona_id) }}"
-            class="btn btn-primary btn-lg my-3">
-            <i class="bi bi-file-earmark-plus"></i> Crear nuevo documento
-        </a>
-        <a href="{{ url_for('documentos.crear_documento', amazona_id=amazona_id) }}"
-            class="btn btn-primary btn-lg my-3">
-            <i class="bi bi-file-earmark-plus"></i> Agregar Link
-        </a>
-    </div>
-    {% endif %}
+
 </div>
 {% set pagination_items = docs %}
 {% include 'pagination.html' %}

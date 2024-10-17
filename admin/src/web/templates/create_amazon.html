@@ -267,13 +267,13 @@ Generar amazona/jinete
                 <!-- Checkboxes que serán habilitados o deshabilitados -->
                 <div class="col-sm-6" id="div1">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="yes" {%
-                            if amazona and amazona.auh %} checked {% endif %}>
+                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="yes"
+                            {% if amazona and amazona.auh %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2" value="yes"
-                            {% if amazona and amazona.auh_disc %} checked {% endif %}>
+                        <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2"
+                            value="yes" {% if amazona and amazona.auh_disc %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con
                             Discapacidad.</label>
                     </div>
@@ -505,8 +505,7 @@ Generar amazona/jinete
                     <select class="form-control" id="teacher" name="teacher">
                         <option value="">Seleccione un/a profesor/a o terapeuta</option>
                         {% for prof in profesionales["Profesor/a o Terapeuta"] %}
-                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif
-                            %}>
+                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif %}>
                             {{ prof }}
                         </option>
                         {% endfor %}

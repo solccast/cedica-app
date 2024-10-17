@@ -1,4 +1,3 @@
-from datetime import datetime
 from src.core.models.documentos.documentos import Document
 from src.core.database import db
 
@@ -17,13 +16,13 @@ def list_documents(num_page, per_page):
 
 
 def find_document_by_id(id):
-    """Metodo que obtiene un Document por su id"""
-    return Document.query.get_or_404(id)
-
-
-def find_documents_by_amazon(amazon_id, num_page):
     """Metodo que obtiene un jinete/Document por su id"""
-    return Document.query.filter_by(amazona_id=amazon_id).paginate(page=num_page, per_page=5)
+    return Document.query.filter_by(id=id).first()
+
+
+def find_documents_by_amazon(amazon_id):
+    """Metodo que obtiene un jinete/Document por su id"""
+    return Document.query.filter_by(amazon_id=amazon_id).all()
 
 
 def update_document(**kwargs):
@@ -31,6 +30,7 @@ def update_document(**kwargs):
     document = find_document_by_id(kwargs.get("id"))
     if document is None:
         return None
+
     document.update(**kwargs)
     db.session.commit()
 
@@ -38,43 +38,43 @@ def update_document(**kwargs):
 
 
 def delete_document(id):
-    """Metodo que elimina un Documento"""
+    """Metodo que elimina un jinete/Document"""
     document = find_document_by_id(id)
     if document:
         document.eliminar()
-    return document
+        document.commit() 
 
+    return document
 
 def buscar_por_titulo(titulo, num_page=1, per_page=5, orden=None):
     """Filtra Documents por nombre con paginación y ordenación."""
     query = Document.query.filter(Document.titulo.ilike(f"%{titulo}%"))
     if orden:
-        query = ordenar_por_campo(query, 'titulo', orden)
+        query = Document.ordenar_por_campo(query, 'titulo', orden)
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_tipos(tipo, num_page=1, per_page=5, orden='asc'):
+def buscar_por_tipo(tipo, num_page=1, per_page=5, orden='asc'):
     """Filtra Documents por apellido con paginación y ordenación."""
     query = Document.query.filter(Document.tipo.ilike(f"%{tipo}%"))
     if orden:
-        query = ordenar_por_campo(query, 'tipo', orden)
+        query = Document.ordenar_por_campo(query, 'tipo', orden)
     return query.paginate(page=num_page, per_page=per_page)
 
 
 def buscar_por_fecha_subida(fecha, num_page=1, per_page=5, orden=None):
     """Filtra Documents por DNI con paginación y ordenación."""
-    fecha_valida = validar_formato_fecha(fecha)
-    query = Document.query.filter(Document.fecha_subida.ilike(f"%{fecha_valida}%"))
+    query = Document.query.filter(Document.dni.ilike(f"%{fecha}%"))
     if orden:
-        query = buscar_por_fecha(fecha, num_page=num_page, per_page=per_page, orden=orden)
-    return query
+        query = Document.ordenar_por_campo(query, 'fecha', orden)
+    return query.paginate(page=num_page, per_page=per_page)
 
 
 def buscar_por_tipo(tipo, valor, num_page=1, per_page=5, orden=None):
     """Filtra Documents según el tipo con paginación y ordenación."""
     funciones_busqueda = {
         'titulo': buscar_por_titulo,
-        'tipo': buscar_por_tipos,
+        'tipo': buscar_por_tipo,
         'fecha de subida': buscar_por_fecha_subida,
     }
     buscar_func = funciones_busqueda.get(tipo)
@@ -83,7 +83,7 @@ def buscar_por_tipo(tipo, valor, num_page=1, per_page=5, orden=None):
     else:
         raise ValueError(f"Tipo de búsqueda no válido. (Tipo => {tipo}, Valor => {valor})")
 
-
+@staticmethod
 def ordenar_por_campo(query, campo, orden):
     """Ordena los resultados por un campo especificado antes de paginar."""
     try:
@@ -95,36 +95,3 @@ def ordenar_por_campo(query, campo, orden):
         print(f"Error en la ordenación: {e}")
         raise
     return ordered_query
-
-
-def validar_formato_fecha(fecha_str):
-    """Valida si el string proporcionado tiene un formato de fecha válido y lo convierte a datetime."""
-    formatos = ['%Y/%m/%d', '%Y-%m-%d']  # Lista de formatos válidos
-    for formato in formatos:
-        try:
-            # Intenta convertir el string en una fecha válida
-            return datetime.strptime(fecha_str, formato)  # Retorna la fecha convertida
-        except ValueError:
-            pass  # Si ocurre un ValueError, se continúa con el siguiente formato
-    # Si no se pudo convertir con ninguno de los formatos, retorna None
-    return None
-
-
-def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
-    """Filtra Document por una fecha específica con validación y permite ordenación y paginación."""
-    # Verificar si la fecha tiene un formato válido
-    fecha_valida = validar_formato_fecha(fecha)
-    if not fecha_valida:
-        print(f"Error: Formato de fecha '{fecha}' no válido. No se realizará la búsqueda.")
-        return None  # O devolver consulta vacía: Document.query.filter(False)
-    # Usar la fecha válida para filtrar por documentos con la misma fecha (sin considerar horas)
-    inicio_dia = fecha_valida.replace(hour=0, minute=0, second=0, microsecond=0)
-    fin_dia = fecha_valida.replace(hour=23, minute=59, second=59, microsecond=999999)
-
-    query = Document.query.filter(Document.fecha_subida >= inicio_dia, 
-                                   Document.fecha_subida <= fin_dia)
-
-    if orden:
-        query = ordenar_por_campo(query, 'fecha_subida', orden)
-
-    return query.paginate(page=num_page, per_page=per_page)
