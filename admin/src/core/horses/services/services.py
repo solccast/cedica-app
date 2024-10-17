@@ -1,5 +1,6 @@
 from src.core.database import db
 from src.core.horses.models.horse import Caballo
+from src.core.horses.validations.validations import validar_caballo
 
 def obtener_caballos(filtros):
     try:
@@ -21,6 +22,8 @@ def obtener_caballos(filtros):
         raise
 
 def crear_caballo(data):
+    
+    validar_caballo(data)
     nuevo_caballo = Caballo(**data)
     db.session.add(nuevo_caballo)
     db.session.commit()
@@ -29,6 +32,7 @@ def obtener_caballo_id(caballo_id):
     return Caballo.query.get(caballo_id)
 
 def actualizar_caballo(caballo_id, data):
+    validar_caballo(data)
     caballo = Caballo.query.get(caballo_id)
     for key, value in data.items():
         setattr(caballo, key, value)

@@ -3,6 +3,7 @@ from src.core.horses.services.services import (
     crear_caballo, obtener_caballos, obtener_caballo_id, actualizar_caballo, eliminar_caballo
 )
 from src.core.users.decorators.decorators import tiene_permiso
+from src.core.horses.validations.validations import validar_caballo
 
 
 bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
@@ -58,9 +59,14 @@ def nuevo_caballo_post():
     }
 
     try:
+        validar_caballo(caballo_data)
         crear_caballo(caballo_data)
         flash("Caballo creado correctamente", "success")
         return redirect(url_for("caballos.listar_caballos"))
+    except ValueError as e:
+        # Capturar errores de validación
+        flash(f"Error al crear el caballo: {e}", "danger")
+        return render_template('caballos/form_caballo.html', caballo=caballo_data)
     except Exception as e:
         flash(f"Error al crear el caballo: {e}", "danger")
         return render_template('caballos/form_caballo.html')
@@ -101,9 +107,14 @@ def editar_caballo_post(id):
         "actividades_asignadas": request.form.get("actividades_asignadas")
     }
     try:
+        validar_caballo(caballo_data)
         actualizar_caballo(id, caballo_data)
         flash("Caballo actualizado correctamente", "success")
         return redirect(url_for("caballos.detalle_caballo", id=id))
+    except ValueError as e:
+        # Capturar errores de validación
+        flash(f"Error al actualizar el caballo: {e}", "danger")
+        return render_template('caballos/form_caballo.html', caballo=caballo_data)
     except Exception as e:
         flash(f"Error al actualizar el caballo: {e}", "danger")
         return render_template('caballos/form_caballo.html', caballo=caballo_data)
