@@ -11,7 +11,7 @@ Información del miembro
 
 
 {%block content %}
-{% if 'miembro_show' in permisos %}
+{% if 'miembro_show' in permisos or system_admin%}
 <div> <!-- Contenedor de informacion -->
 
     <p>Información detallada</p>

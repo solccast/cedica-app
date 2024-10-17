@@ -30,7 +30,8 @@ def ver_miembro(id):
     detalle = ["Nombre", "Apellido", "DNI", "Email", "Domicilio", "Localidad", "Telefono", "Fecha de Inicio", "Fecha de Cese", "Contacto de Emergencia", "Profesion", "Puesto Laboral", "Obra Social", "Nro de Afiliado", "Condicion", "Activo"]
     email = session.get("user")
     permisos = services.obtener_permisos_usuario(email)
-    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle, permisos=permisos)
+    system_admin = services.obtener_usuario_email(email).rol.nombre == "System Admin"
+    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle, permisos=permisos, system_admin=system_admin)
 
 
 @bp_miembros.get("/crear")
@@ -180,6 +181,7 @@ def eliminar_miembro(miembro_id):
 
 
 @bp_miembros.post("/des_asociar_usuario/<int:miembro_id>")
+@tiene_permiso("miembro_update")
 def des_asociar_usuario_post(miembro_id):
     """
     Desasocia o asocia, según corresponda, un miembro a un usuario  
@@ -213,9 +215,11 @@ def buscar_miembros():
     headers = ["Nombre", "Apellido","Email", "Posee un usuario", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
+    usuario_actual=services.obtener_usuario_email(session.get("user"))
     permisos = services.obtener_permisos_usuario(session.get("user"))
+    system_admin = usuario_actual.rol.nombre == "System Admin"
 
-    return render_template("miembros/lista.html", permisos=permisos,controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles)
+    return render_template("miembros/lista.html", permisos=permisos,controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles, system_admin=system_admin)
 
 
 
