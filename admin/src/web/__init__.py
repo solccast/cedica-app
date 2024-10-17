@@ -4,27 +4,37 @@ from src.web.config import config
 from src.web.helpers import handler
 from src.core import database
 from src.web.controllers.auth import bp_auth
+from src.web.storage import storage
 from src.web.controllers.miembros import bp_miembros
 from src.web.controllers.amazonas_controller import bp_amazonas
+from src.web.controllers.documents import bp_documents
 from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.payments import bp_payments
+from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
+from src.web.helpers import documentos
 
 session = Session()
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+    
 
     #Blueprints
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
     app.register_blueprint(bp_amazonas)
+    app.register_blueprint(bp_documents)
     app.register_blueprint(bp_usuarios)
     app.register_blueprint(bp_payments)
+    app.register_blueprint(bp_cobros)
 
+    #Registrar object storage
+    storage.init_app(app)
+    
     #Init database
     database.init_app(app)
 
@@ -37,7 +47,7 @@ def create_app(env="development", static_folder="../../static"):
     #Route principal
     @app.route("/")
     def home():
-        return render_template("home.html")
+        return render_template("home.html", show_navbar=True)
 
     @app.cli.command(name="reset-db")
     def reset_db():
@@ -53,5 +63,6 @@ def create_app(env="development", static_folder="../../static"):
 
     #Error handler
     app.register_error_handler(404, handler.not_found_error)
-    
+    app.jinja_env.globals.update(doc_url=documentos.generar_url_firmada)
+
     return app

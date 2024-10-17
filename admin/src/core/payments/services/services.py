@@ -1,7 +1,7 @@
 from src.core.database import db
 from src.core.payments.models.pay import Pago
 
-def obtener_pagos(filtros):
+def obtener_pagos(filtros, page=1, per_page=10):
     query = db.session.query(Pago)
     
     # Filtrar por rango de fechas
@@ -18,8 +18,9 @@ def obtener_pagos(filtros):
     if 'sort_by' in filtros and filtros['sort_by'] == 'fecha_pago':
         order = filtros.get('order', 'asc')  # Ascendente por defecto
         query = query.order_by(Pago.fecha_pago.desc() if order == 'desc' else Pago.fecha_pago.asc())
-    
-    return query.all()
+
+    # Paginación
+    return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
 def crear_pago(data):

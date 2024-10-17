@@ -1,31 +1,95 @@
-from src.web.helpers.utils.file_handler import get_json_data_by
-from src.web.helpers.amazonas_handler import create_amazon as get_data_for_create_form
-from flask import Blueprint, render_template
+from src.web.helpers.amazonas_handler import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
+from src.web.helpers.amazonas_handler import validate_fields, list_amazons as get_amazons, get_data_by_amazona
+from flask import Blueprint, render_template, request, redirect, flash, url_for
 from src.core.models import amazonas as amazons
+
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
-@bp_amazonas.get("index/<int:num_page>")
-def list_amazonas(num_page=1):
+
+@bp_amazonas.get("/")
+def modulo_amazonas():
     """
-    Retorna el template para listar amazonas y jinetes.
+    Retorna el template del modulo de amazonas
     """
-    amazonas = amazons.list_amazonas(num_page=num_page, per_page=5)
-    return render_template("list_amazonas.html", amazonas=amazonas, show_navbar=True)
+    return render_template("amazon_and_riders.html")
+
+
+
+@bp_amazonas.get("index/")
+def manage_amazonas():
+    """Listar o filtrar amazonas y jinetes."""
+    
+    # Obtener parámetros de búsqueda
+    query_params = request.args.to_dict()
+    num_page = request.args.get('page', 1, type=int)
+    query_params.pop('page', None)
+    nombre = query_params.get('term')
+    tipo = query_params.get('tipo')
+    orden = query_params.get('orden')
+    try:
+        if nombre or tipo:  # Solo validar si hay un nombre o tipo
+            if filtros_validos(nombre, tipo, orden):
+                amazonas = filter_by(nombre=nombre, tipo=tipo, num_page=num_page, per_page=5, orden=orden)
+                if not amazonas.items:
+                    flash("No se encontró ningún jinete/amazona con dichas características.")
+            else:
+                flash("Debe elegir un criterio disponible para el filtrado.")
+                amazonas = get_amazons(num_page=num_page)  # Cargar todos si los filtros no son válidos
+        else:
+            # Si no hay parámetros, cargar todos los amazonas
+            amazonas = get_amazons(num_page=num_page)
+        
+    except ValueError:
+        print("Ha ocurrido un error intentando filtrar los valores!")
+        amazonas = get_amazons(num_page=num_page)  # Cargar todos en caso de error
+
+
+    select_filters = list_and_filters()
+
+    return render_template("list_amazonas.html",controlador="amazonas.manage_amazonas", query=query_params, amazonas=amazonas, data=select_filters, num_page=num_page)
 
 
 @bp_amazonas.get("amazon_create")
 def create_amazon():
-    """
-    Retorna el template para visualizar el form de amazonas y jinetes.
-    """
-    diagnostics = []
-    # Obtengo datos de Selects.
-    diagnostics = get_json_data_by("posible-diagnostic.json", "afecciones") #Podría ser Enum
-    provinces =  get_json_data_by("localities-and-provinces.json", None)
-    kwargs = get_data_for_create_form()
+    """Retorna el template para visualizar el form de amazonas y jinetes."""
+    kwargs = get_create_form()
     return render_template("create_amazon.html", **kwargs)
 
     
-@bp_amazonas.get("amazonas")
-def amazonas_y_jinetes():
-    return render_template("amazon_and_riders.html", show_navbar=True)
+    
+@bp_amazonas.post("amazon_create")
+def create_new_amazon():
+    """Crea amazona y jinetes."""
+    amazona = get_data_by_amazona()
+    try:
+        # Validar y Guardar en la base de datos
+        validate_fields(amazona=amazona)
+        amazons.create_amazona(**amazona)
+        flash('Amazona/Jinete creada/o exitosamente!', 'success')
+    except Exception as e:
+        flash('Error al crear la amazona: {}'.format(str(e)), 'error')
+        return redirect(url_for('amazonas.create_new_amazon'))
+    return redirect(url_for('amazonas.manage_amazonas'))  
+    
+
+    
+@bp_amazonas.get("/editar/<int:id>")
+def editar_amazona(id):
+    amazona = amazons.find_amazona_by_id(id)
+    kwargs = get_create_form()
+    return render_template("create_amazon.html", amazona=amazona, **kwargs)
+
+
+@bp_amazonas.post("/editar/<int:id>")
+def editar(id):
+    amazona = get_data_by_amazona()
+    amazons.update_amazona(**amazona)
+    flash("Amazona editada correctamente")
+    return redirect(url_for("amazonas.manage_amazonas"))
+
+
+@bp_amazonas.get("/eliminar/<int:id>")
+def eliminar_amazonas(id):
+    amazons.delete_amazona(id)
+    flash("Amazona/Jinete eliminado correctamente", "success")
+    return redirect(url_for('amazonas.manage_amazonas'))

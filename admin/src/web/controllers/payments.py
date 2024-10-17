@@ -1,12 +1,16 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
+from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
 
 
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 
 # Ruta para listar todos los pagos
 @bp_payments.get('/')
+@tiene_permiso('administracion_index')
 def list_pagos():
+    page = request.args.get('page', 1, type=int)  # Obtener el número de página desde los parámetros
+    per_page = 3 # Pagos por paginita
     filtros = {
         'fecha_inicio': request.args.get('fecha_inicio'),
         'fecha_fin': request.args.get('fecha_fin'),
@@ -14,11 +18,12 @@ def list_pagos():
         'sort_by': 'fecha_pago',
         'order': request.args.get('order', 'asc')
     }
-    pagos = obtener_pagos(filtros)
-    return render_template('payments/list_payments.html', pagos=pagos)
+    pagos_paginados = obtener_pagos(filtros, page=page, per_page=per_page)
+    return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados)
 
 # Ruta para crear un nuevo pago
 @bp_payments.get('/nuevo')
+@tiene_permiso('administracion_create')
 def nuevo_pago():
     """
     Muestra el formulario para crear un nuevo pago.
@@ -26,6 +31,7 @@ def nuevo_pago():
     return render_template('payments/form_pay.html')
 
 @bp_payments.post('/nuevo')
+@tiene_permiso('administracion_create')
 def nuevo_pago_post():
     """
     Procesa el formulario y crea un nuevo pago.
@@ -47,6 +53,7 @@ def nuevo_pago_post():
 
 # Ruta para ver los detalles de un pago específico
 @bp_payments.get('/<int:id>')
+@tiene_permiso('administracion_show')
 def detalle_pago(id):
     pago = obtener_pago_id(id)
     if not pago:
@@ -56,6 +63,7 @@ def detalle_pago(id):
 
 # Ruta para editar un pago existente
 @bp_payments.get('/<int:id>/editar')
+@tiene_permiso('administracion_update')
 def editar_pago(id):
     pago = obtener_pago_id(id)
     if not pago:
@@ -64,6 +72,7 @@ def editar_pago(id):
     return render_template('payments/form_pay.html', pago=pago)
 
 @bp_payments.post('/<int:id>/editar')
+@tiene_permiso('administracion_update')
 def editar_pago_post(id):
     """
     Procesa el formulario de edición y actualiza el pago.
@@ -85,6 +94,7 @@ def editar_pago_post(id):
 
 # Ruta para eliminar un pago
 @bp_payments.post('/<int:id>/eliminar')
+@tiene_permiso('administracion_destroy') 
 def eliminar_pago(id):
     try:
         eliminar_pago_por_id(id)  

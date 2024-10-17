@@ -31,7 +31,12 @@
     </div>
 </form>
 
-<a href="{{ url_for('payments.nuevo_pago') }}" class="btn btn-primary">Nuevo Pago</a>
+<!-- Botón para agregar un nuevo pago, visible solo si tiene el permiso -->
+{% if 'administracion_create' in permisos %}
+<a href="{{ url_for('payments.nuevo_pago') }}" class="btn btn-primary mb-3">Nuevo Pago</a>
+{% endif %}
+
+<!-- Tabla de pagos -->
 <table class="table">
     <thead>
         <tr>
@@ -52,14 +57,42 @@
             <td>{{ pago.fecha_pago }}</td>
             <td>{{ pago.tipo_pago }}</td>
             <td>
+                {% if 'administracion_show' in permisos %}
                 <a href="{{ url_for('payments.detalle_pago', id=pago.id) }}" class="btn btn-info">Ver</a>
+                {% endif %}
+                {% if 'administracion_update' in permisos %}
                 <a href="{{ url_for('payments.editar_pago', id=pago.id) }}" class="btn btn-warning">Editar</a>
+                {% endif %}
+                {% if 'administracion_destroy' in permisos %}
                 <form action="{{ url_for('payments.eliminar_pago', id=pago.id) }}" method="POST" style="display:inline;">
                     <button type="submit" class="btn btn-danger" onclick="return confirm('¿Seguro que deseas eliminar este pago?')">Eliminar</button>
                 </form>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+
+
+<!-- Paginación -->
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.prev_num) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% for page in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+        <li class="page-item {% if page == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=page) }}">{{ page }}</a>
+        </li>
+        {% endfor %}
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.next_num) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
 {% endblock %}

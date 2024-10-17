@@ -12,15 +12,20 @@ class Config(object):
     
 class ProductionConfig(Config):
     """Production configuration."""
-    #SQLALCHEMY_DATABASE_URI = None
-    #Acá hay que hacer lo mismo que con development config pero tomando el nombre de las variables de vault
+    MINIO_SERVER = os.getenv("MINIO_SERVER")
+    MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
+    MINIO_SECURE = True
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
 
-    pass
 
 
 class DevelopmentConfig(Config):
     """Production configuration."""
-
+    MINIO_SERVER = "localhost:9000"
+    MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
+    MINIO_SECURE = False
     DB_USER = os.getenv("db_user")
     DB_HOST = os.getenv("db_host")
     DB_PASSWORD = os.getenv("db_password")

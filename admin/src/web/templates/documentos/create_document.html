@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}{% endblock %}
+{% if doc %}
+Editar Documento
+{% else %}
+Generar Documento
+{% endif %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    <div class="col-md-8 offset-md-2">
+        <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
+        <form class="needs-validation" method="POST"
+            action="{{ url_for('documentos.editar_documento', id=doc.id) if doc else url_for('documentos.generar_documento') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="title" class="form-label">Ingrese Titulo</label>
+                    <input type="text" class="form-control" name="title" id="title" placeholder="Ej. DNI" required=""
+                        value={{ doc.titulo if doc else '' }}>
+                    <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="tipo" class="form-label">Tipo del documento</label>
+                    <select class="form-select" name="tipo" id="tipo" required="">
+                        <option value="" {% if not doc %}selected{% endif %}>Seleccione el tipo</option>
+                        {% for tipo in tipo_documento %}
+                        <option value="{{ tipo }}" {% if doc and tipo==doc.tipo %}selected{% endif %}>
+                            {{ tipo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Por favor ingrese un tipo v&aacute;lido</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="file" class="form-label">Seleccione archivo</label>
+                    <input type="file" class="form-control" name="file" id="file" required
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg"
+                        value="{{ doc.file if doc else None }}">
+                    <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.</div>
+                </div>
+                <div class="col-md-6 mx-2">
+                    <button type="submit" class="btn btn-success">Subir</button>
+                </div>
+            </div>
+        </form>
+        {% endblock %}
