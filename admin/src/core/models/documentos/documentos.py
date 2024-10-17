@@ -24,9 +24,11 @@ class Document(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(100), nullable=False)
     tipo = db.Column(db.String(100), nullable=False)
-    enlace = db.Column(db.Boolean, nullable=True)
+    es_enlace = db.Column(db.Boolean, nullable=False)   
+    enlace = db.Column(db.String(255), nullable=True)  # Cambiado a String para almacenar URL si es necesario
     fecha_subida = db.Column(db .DateTime, default=lambda: datetime.now(timezone.utc))
     amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
+    path_to_doc = db.Column(db.String(200), nullable=False)
 
 
     def __repr__(self):

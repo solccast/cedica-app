@@ -20,7 +20,7 @@ Generar Documento
         <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
         {% endif %}
         <form class="needs-validation" method="POST" enctype="multipart/form-data"
-            action="{% if doc %}{{ url_for('documentos.editar_documento', id=doc.id) }}{% else %}{{ url_for('documentos.generar_documento') }}{% endif %}">
+            action="{% if doc %}{{ url_for('documentos.mostrar_editar_documento', id=doc.id) }}{% else %}{{ url_for('documentos.generar_documento') }}{% endif %}">
             <input type="hidden" name="amazona_id" value="{{ amazona_id }}">
             <div class="row g-3">
                 <div class="col-md-6">
@@ -50,9 +50,13 @@ Generar Documento
                     <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.
                     </div>
                 </div>
-
-                <div class="col-md-6 mx-2">
-                    <button type="submit" class="btn btn-success">Subir</button>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="es_enlace" id="exampleCheck1" aria-labelledby="link?">
+                    <label class="form-check-label" for="exampleCheck1">Es un Enlace</label>
+                  </div>
+                
+                  <div class="col-md-6 mx-2">
+                    <button type="submit" class="btn btn-success">{% if doc %}Actualizar {% else %}Subir{% endif %}</button>
                 </div>
             </div>
         </form>

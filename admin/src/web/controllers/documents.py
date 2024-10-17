@@ -1,5 +1,5 @@
 from src.core.models.amazonas import find_amazona_by_id
-from src.web.helpers.documentos import documents_form, filter_by, filtros_validos, list_documents, get_data_by_document, valid_data
+from src.web.helpers.documentos import borrar_documento, documents_form, download_document, filter_by, filtros_validos, list_documents, get_data_by_document, valid_data, validate_extension
 from src.core.models.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
@@ -46,7 +46,7 @@ def manage_documents_by(amazona_id):
     if not docs:
         flash("No posee asociados documentos dicha amazona.")
     
-    data =documents_form()
+    data = documents_form()
     return render_template(
     "documentos/list_documents.html",
     controlador="documentos.manage_documents_by",
@@ -70,23 +70,56 @@ def generar_documento():
     amazona_id = request.form.get("amazona_id")
     if not amazona_id:
         flash("Error: No se encontró el ID de la amazona.")
-        return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
-
-    kwargs = get_data_by_document()
-    if not valid_data(kwargs):
-        flash("Todos los campos son requeridos.")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
 
-    create_document(**kwargs)
-    flash("Documento creado con éxito.")
+    kwargs = get_data_by_document()
+    if not valid_data(kwargs, request.files.get("file")):
+        flash("Todos los campos son requeridos.")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+    try:
+        create_document(**kwargs)
+        flash("Documento creado con éxito.")
+    except Exception as e:
+        flash(f"Error al crear el documento: {str(e)}")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+    
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
 
 
+
+
 @bp_documents.get("/editar/<int:id>")
-def editar_documento(id):
+def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form(document.amazona_id) 
     return render_template("documentos/create_document.html", doc=document, **kwargs)
+
+@bp_documents.post("/editar/<int:id>")
+def editar_documento(id):
+    """Procesa el formulario para editar un documento existente."""
+    document = find_document_by_id(id)
+    if not document:
+        flash("Documento no encontrado.")
+        return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+    
+    kwargs = get_data_by_document()
+    if not valid_data(kwargs, request.files.get("file")):
+        flash("Todos los campos son requeridos.")
+        return redirect(url_for("documentos.editar_documento", id=id))
+
+    try:
+        # Lógica para reescribir el documento si se sube uno nuevo
+        if request.files.get("file"):
+            borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
+        kwargs["id"] = document.id
+        update_document(**kwargs)
+        flash("Documento actualizado con éxito.")
+    except Exception as e:
+        flash(f"Error al actualizar el documento: {str(e)}")
+        return redirect(url_for("documentos.editar_documento", id=id))
+    
+    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+
 
 
 @bp_documents.post("/editar/<int:id>")
@@ -100,6 +133,15 @@ def actualizar(id):
 @bp_documents.get("/eliminar/<int:id>")
 def eliminar_documentos(id):
     document = find_document_by_id(id)
-    delete_document(id)
+    try:
+        borrar_documento(document.path_to_doc)
+        delete_document(id)
+    except Exception:
+        flash("El documento no pudo ser eliminado", "error")
     flash("Documento eliminado correctamente", "success")
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))
+
+
+@bp_documents.get("/descargar/<int:id>")
+def descargar_documento(id):
+    return download_document(id)

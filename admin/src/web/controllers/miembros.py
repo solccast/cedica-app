@@ -72,7 +72,7 @@ def crear_miembro_post():
         flash("Condicion invalida")
         return jsonify({"message": "Condicion invalida"}), 400
     
-    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=["documentos"], modulo="miembros")
 
     miembro_data = {
         "nombre": request.form.get("nombre"),

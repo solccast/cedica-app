@@ -17,8 +17,8 @@ def list_documents(num_page, per_page):
 
 
 def find_document_by_id(id):
-    """Metodo que obtiene un jinete/Document por su id"""
-    return Document.query.filter_by(id=id).first()
+    """Metodo que obtiene un Document por su id"""
+    return Document.query.get_or_404(id)
 
 
 def find_documents_by_amazon(amazon_id, num_page):
@@ -31,7 +31,6 @@ def update_document(**kwargs):
     document = find_document_by_id(kwargs.get("id"))
     if document is None:
         return None
-
     document.update(**kwargs)
     db.session.commit()
 
@@ -116,10 +115,8 @@ def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
     # Verificar si la fecha tiene un formato válido
     fecha_valida = validar_formato_fecha(fecha)
     if not fecha_valida:
-        # Si el formato de fecha no es válido, retorna una consulta vacía o una acción alternativa
         print(f"Error: Formato de fecha '{fecha}' no válido. No se realizará la búsqueda.")
-        return None  # También puedes devolver una consulta vacía: Document.query.filter(False)
-
+        return None  # O devolver consulta vacía: Document.query.filter(False)
     # Usar la fecha válida para filtrar por documentos con la misma fecha (sin considerar horas)
     inicio_dia = fecha_valida.replace(hour=0, minute=0, second=0, microsecond=0)
     fin_dia = fecha_valida.replace(hour=23, minute=59, second=59, microsecond=999999)
@@ -127,9 +124,7 @@ def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
     query = Document.query.filter(Document.fecha_subida >= inicio_dia, 
                                    Document.fecha_subida <= fin_dia)
 
-    # Ordenar si se especifica un criterio de ordenación
     if orden:
         query = ordenar_por_campo(query, 'fecha_subida', orden)
 
-    # Paginar los resultados
     return query.paginate(page=num_page, per_page=per_page)
