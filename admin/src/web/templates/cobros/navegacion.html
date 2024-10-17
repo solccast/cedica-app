@@ -6,7 +6,6 @@
 <!-- Barra de búsqueda, filtros y ordenamiento. -->
 <form method="GET" action="{{ url_for('cobros.listar_cobros') }}" class="mb-4">
     <div class="row g-3 mb-4">
-        <!-- Primer grupo de elementos -->
         <div class="col-md-2">
             <label for="fecha_inicio" class="form-label">Fecha de Pago (Inicio)</label>
             <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio"
@@ -41,7 +40,6 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <!-- Segundo grupo de elementos -->
         <div class="col-md-2">
             <label for="sort_by" class="form-label">Ordenar por</label>
             <select name="sort_by" class="form-select">
@@ -58,13 +56,9 @@
             </select>
         </div>
 
-        <!-- Contenedor flex para los botones -->
         <div class="col-md-6 d-flex align-items-end">
-            <!-- Botón para buscar -->
             <button type="submit" class="btn btn-primary me-2">Buscar cobros</button>
-
-            <!-- Verifica si el usuario tiene permiso para crear un cobro. -->
-            {% if 'cobro_new' in permisos %}
+            {% if system_admin or 'cobros_create' in permisos %}
             <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro', **request.args) }}">Crear cobros</a>
             {% endif %}
         </div>

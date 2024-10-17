@@ -11,7 +11,7 @@ Información del miembro
 
 
 {%block content %}
-{% if 'miembro_show' in permisos %}
+{% if 'miembro_show' in permisos or system_admin%}
 <div> <!-- Contenedor de informacion -->
 
     <p>Información detallada</p>
@@ -31,11 +31,25 @@ Información del miembro
         <li class="list-group-item">Contacto de emergencia: {{miembro.telefono_contacto_emergencia}} |
             {{miembro.nombre_contacto_emergencia}}</li>
         <li class="list-group-item">Obra social: {{miembro.obra_social}} | Afiliado: {{miembro.nro_afiliado}}</li>
-        <li> 
-            {%if {{doc_url(miembro.titulo_url)}} %}
-            <a href="{{doc_url(miembro.titulo_url)}}">Link a otro lado </a>
+        <li class="list-group-item"> Título: 
+            {%if miembro.titulo_url %}
+            <a href="{{doc_url(miembro.titulo_url)}}">Click para acceder al archivo</a>
             {%else%}
-            <p> No hay ningún documento archivo subido </p>
+            No contiene  
+            {%endif%}
+        </li>
+        <li class="list-group-item"> Copia DNI: 
+            {%if miembro.copia_dni_url %}
+            <a href="{{doc_url(miembro.copia_dni_url)}}">Click para acceder al archivo </a>
+            {%else%}
+            No contiene  
+            {%endif%}
+        </li>
+        <li class="list-group-item"> CV actualizado: 
+            {%if miembro.cv_actualizado_url %}
+            <a href="{{doc_url(miembro.cv_actualizado_url)}}">Click para acceder al archivo </a>
+            {%else%}
+            No contiene  
             {%endif%}
         </li>
     </ul>
