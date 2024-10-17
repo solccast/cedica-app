@@ -10,6 +10,7 @@ from src.web.controllers.amazonas_controller import bp_amazonas
 from src.web.controllers.documents import bp_documents
 from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.equestrian import bp_caballos
+from src.web.controllers.payments import bp_payments
 from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
 from src.core.crear_tablas import cargar_datos_iniciales
@@ -30,6 +31,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_documents)
     app.register_blueprint(bp_usuarios)
     app.register_blueprint(bp_caballos)
+    app.register_blueprint(bp_payments)
     app.register_blueprint(bp_cobros)
 
 

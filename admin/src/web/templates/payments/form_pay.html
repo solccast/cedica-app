@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    {{ 'Editar Pago' if pago else 'Nuevo Pago' }}
+{% endblock %}
+
+{% block content %}
+<h1>{{ 'Editar Pago' if pago else 'Nuevo Pago' }}</h1>
+<form method="POST" action="{{ url_for('payments.nuevo_pago' if not pago else 'payments.editar_pago', id=pago.id if pago else None) }}">
+    <div class="mb-3">
+        <label for="beneficiario" class="form-label">Beneficiario</label>
+        <input type="text" class="form-control" id="beneficiario" name="beneficiario" value="{{ pago.beneficiario if pago else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="monto" class="form-label">Monto</label>
+        <input type="number" class="form-control" id="monto" name="monto" value="{{ pago.monto if pago else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="fecha_pago" class="form-label">Fecha de Pago</label>
+        <input type="date" class="form-control" id="fecha_pago" name="fecha_pago" value="{{ pago.fecha_pago if pago else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="tipo_pago" class="form-label">Tipo de Pago</label>
+        <select class="form-control" id="tipo_pago" name="tipo_pago" required>
+            <option value="honorarios" {% if pago and pago.tipo_pago == 'honorarios' %}selected{% endif %}>Honorarios</option>
+            <option value="proveedor" {% if pago and pago.tipo_pago == 'proveedor' %}selected{% endif %}>Proveedor</option>
+            <option value="gastos_varios" {% if pago and pago.tipo_pago == 'gastos_varios' %}selected{% endif %}>Gastos Varios</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="descripcion" class="form-label">Descripción</label>
+        <textarea class="form-control" id="descripcion" name="descripcion">{{ pago.descripcion if pago else '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-success">{{ 'Actualizar Pago' if pago else 'Crear Pago' }}</button>
+</form>
+{% endblock %}
