@@ -1,0 +1,82 @@
+from src.core.equipo import Condicion, PuestoLaboral, Profesion
+from src.core import equipo
+
+def validar_profesion(nombre_profesion):
+    return hasattr(Profesion, nombre_profesion)
+
+
+def validar_puesto_laboral(nombre_puesto):
+    return hasattr(PuestoLaboral, nombre_puesto)
+
+
+def validar_condicion(nombre_condicion):
+    return hasattr(Condicion, nombre_condicion)
+
+def validar_email(email):
+    return not bool(equipo.find_miembro_by_email(email))
+
+def corregir_fecha(fecha):
+    """
+    Setea la fecha a None si es una cadena vacia
+    """
+    if fecha == "":
+        fecha = None
+
+
+def verificar_dni(dni):
+    """
+    Verifica que el dni del nuevo miembro no se encuentre actualmente en la base de datos
+    """
+
+    return not bool(equipo.find_miembro_by_dni(dni))
+
+def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
+    """
+    Valida que la fecha de inicio sea menor a la fecha de cese
+    """
+    if fecha_inicio is not None and fecha_cese is not None:
+        return fecha_inicio < fecha_cese
+    return True
+    
+
+
+def validar_crear_miembro(data):
+    if not verificar_dni(data['dni']):
+        raise ValueError("El DNI ya está registrado.")
+    
+    if not validar_email(data['email']):
+        raise ValueError("El email ya está registrado.")
+    
+    if not validar_profesion(data['profesion']):
+        raise ValueError("La profesión no es válida.")
+    
+    if not validar_puesto_laboral(data['puesto_laboral']):
+        raise ValueError("El puesto laboral no es válido.")
+    
+    if not validar_condicion(data['condicion']):
+        raise ValueError("La condición no es válida.")
+    
+    if not validar_fechas_inicio_cese(data['fecha_inicio'], data['fecha_cese']):
+        raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
+
+
+def validar_editar_miembro(id, request):
+    miembro_actual = equipo.find_miembro_by_id(id)
+
+    if request.form['dni'] != miembro_actual.dni and not verificar_dni(request.form['dni']):
+        raise ValueError("El DNI ya está registrado.")
+    
+    if request.form['email'] != miembro_actual.email and not validar_email(request.form['email']):
+        raise ValueError("El email ya está registrado.")
+
+    if not validar_profesion(request.form['profesion']):
+        raise ValueError("La profesión no es válida.")
+    
+    if not validar_puesto_laboral(request.form['puesto_laboral']):
+        raise ValueError("El puesto laboral no es válido.")
+    
+    if not validar_condicion(request.form['condicion']):
+        raise ValueError("La condición no es válida.")
+    
+    if not validar_fechas_inicio_cese(request.form['fecha_inicio'], corregir_fecha(request.form['fecha_cese'])):
+        raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")

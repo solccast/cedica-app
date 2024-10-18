@@ -1,11 +1,11 @@
-{% extends 'usuarios/base.html' %}
+{% extends 'layout.html' %}
 
 {% block title %}Crear usuario{% endblock %}
 
 {% block content %}
 <div class="container">
     <h1 class="my-4">Crear Nuevo Usuario</h1>
-    <form method="POST" action="{{ url_for('usuarios.crear_usuario') }}">
+    <form method="POST" action="{{ url_for('usuarios.crear_usuario', **request.args) }}">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" class="form-control" id="email" name="email" placeholder="Email" required>
@@ -48,6 +48,6 @@
     </form>
 
     <!-- Botón para volver al listado. -->
-    <a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn btn-secondary mt-3">Volver al listado de usuarios</a>
+    <a href="{{ url_for('usuarios.listar_usuarios', **request.args) }}" class="btn btn-secondary mt-3">Volver al listado de usuarios</a>
 </div>
 {% endblock %}

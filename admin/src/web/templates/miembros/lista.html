@@ -1,40 +1,108 @@
-{% extends 'home.html' %}
+{% extends 'layout.html' %}
 {% block title %} Listado de miembros {% endblock %}
 
 {% block head %}
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  {{ super() }}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+  integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+{{ super() }}
 {% endblock %}
 
-{% block contenido %}
 
+{% block content %}
+{% include 'miembros/buscador.html' %}
+
+{% if system_admin or 'miembro_index' in permisos %}
 <div> <!--Contenedor de toda la table -->
-    <table class="table">
-        <thead>
-          <tr>
-            {% for head in headers %}
-            <th scope="col">{{head}}</th>
-            {% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-            {% for miembro in miembros %}
-            <tr>
-                <th scope="row">{{miembro.id}}</th>
-                <td>{{miembro.nombre}}</td>
-                <td>{{miembro.apellido}}</td>
-                <td>{{miembro.dni}}</td>
-                <td>{{miembro.email}}</td>
-                <td>{{miembro.profesion.value}}</td>
-                <td>{{miembro.puesto_laboral.value}}</td>
-                <td>{{miembro.condicion.value}}</td>
-                <td>{{miembro.activo}}</td>
-                <td>{% include 'auxiliares/botones_crud.html' %}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-      </table>
+  <table class="table">
+    <thead>
+      <tr>
+        {% for head in headers %}
+        <th scope="col">{{head}}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for miembro in miembros %}
+      <tr>
+        <td>{{miembro.nombre}}</td>
+        <td>{{miembro.apellido}}</td>
+        <td>{{miembro.email}}</td>
+        <td>{{'Si' if miembro.usuario_id else 'No'}}</td>
+        <td>{{'Si' if miembro.activo else 'No'}}</td>
+        <td>
+          <div class="btn-group btn-group-sm" role="group">
+              {% if 'miembro_show' in permisos or system_admin %}
+              <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
+                <button type="submit" class="btn btn-primary">Ver</button>
+              </form>
+              {% endif %}
+    
+              {%if 'miembro_update' in permisos or system_admin%}
+              <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
+                <button type="submit" class="btn btn-primary">Editar datos</button>
+              </form>
+              {%endif%}
 
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
+                {{'Desasignar usuario' if miembro.usuario else 'Asignar usuario'}}
+              </button>
+    
+              <div class="modal fade" id="detallesModal{{miembro.id}}" tabindex="-1" aria-labelledby="detallesModalLabel{{miembro.id}}"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="detallesModalLabel{{miembro.id}}"> {{'Desasignar usuario 'if miembro.usuario_id else 'Asignar usuario'}}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form action="{{url_for('miembros.des_asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
+                        {% if miembro.usuario_id %}
+                        <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario{{miembro.usuario.email}}</p>
+                        <button type="submit" class="btn btn-danger">Desasignar</button>
+                        {% else %}
+                        <label for="usuario_email">Seleccione el email del usuario a asociar: </label>
+                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email">
+                          <option selected disabled>---</option>
+                          {% for usuario in usuarios_disponibles %}
+                          <option value="{{usuario.email}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
+                          {% endfor %}
+                        </select>
+    
+                        <button type="submit" class="btn btn-primary">Asignar</button>
+                        {% endif %}
+                      </form>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+    
+              {%if 'miembro_destroy' in permisos or system_admin%}
+              <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+              </form>
+              {%endif%}
+          </div>
+
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
 </div>
+{% else %}
+<h1>No tienes permisos para acceder a este sitio</h1>
+{% endif %}
 
+{% set pagination_items = miembros %}
+{% include 'pagination.html' %}
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+  integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+  integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
 {% endblock %}

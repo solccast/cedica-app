@@ -1,5 +1,6 @@
 import enum
 from src.core.database import db
+from datetime import datetime
 
 class Profesion(enum.Enum):
     PSICOLOGO = 'Psicologo/a'
@@ -52,7 +53,7 @@ class Miembro(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nombre = db.Column(db.String(120), nullable=False)
     apellido = db.Column(db.String(120), nullable=False)
-    dni = db.Column(db.String(10), nullable=False)
+    dni = db.Column(db.String(10), nullable=False, unique=True)
     email = db.Column(db.String(255), nullable=False)
     domicilio = db.Column(db.String(255), nullable=False)
     localidad = db.Column(db.String(120), nullable=False)
@@ -67,10 +68,18 @@ class Miembro(db.Model):
     nro_afiliado = db.Column(db.Integer, nullable=True)
     condicion = db.Column(db.Enum(Condicion), nullable=False)
     activo = db.Column(db.Boolean, nullable=False)
-    eliminado = db.Column(db.Boolean, default=False)
     usuario_id = db.Column("Usuario", db.Integer, db.ForeignKey('usuario.id'), nullable=True)
-    
+    usuario = db.relationship("Usuario", backref="miembros")
 
+    # Campos para almacenar las URLs de los documentos
+    titulo_url = db.Column(db.String(255), nullable=True)
+    copia_dni_url = db.Column(db.String(255), nullable=True)
+    cv_actualizado_url = db.Column(db.String(255), nullable=True)
+    
+    """Relación entre cobro y miembro que recibe el dinero."""
+    cobros = db.relationship("Cobro", back_populates="miembro")
+
+    created_at = db.Column(db.DateTime, default=datetime.now())
     def __repr__(self):
         return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"
     
@@ -80,7 +89,9 @@ class Miembro(db.Model):
             setattr(self, key, value)
 
 
-    def eliminar(self):
-        self.eliminado = True
+    def asociar_usuario(self, usuario_id):
+        self.usuario_id = usuario_id
 
-        
+    
+    def desasociar_usuario(self):
+        self.usuario_id = None

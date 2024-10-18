@@ -1,7 +1,29 @@
 {% extends "layout.html" %}
-{% block title %}La página buscada no existe en el sitio{% endblock %}
-
+{% block head %}
+{{ super() }}
+<link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/sticky-footer/">
+{% endblock %}
+{% block title %}La página buscada no existe{% endblock %}
+{% set show_navbar = False %}
 {% block content %}
-{{ error_description }}
-<a href="/">Volver a inicio</a>
+<body class="d-flex flex-column h-100">
+    <!-- Begin page content -->
+    <main class="flex-shrink-0">
+        <div class="container">
+            <h1 class="mt-5">{{ error_description }}</h1>
+            <p class="lead">Actualmente ha accedido a una sección inexistente!</p>
+            <p>Si desea <a href="/">Volver a inicio</a> puede acceder desde "Volver a Inicio" a la página principal</p>
+        </div>
+    </main>
+
+    <footer class="footer mt-auto py-3 bg-body-tertiary">
+        <div class="container">
+            <span class="text-body-secondary">El equipo de Cedica informa que no existe página en el dominio web accedido, producto de una solicitud (404).</span>
+        </div>
+    </footer>
+    <script src="/docs/5.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
+        </script>
+</body>
+
 {% endblock %}

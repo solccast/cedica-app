@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Detalles de {{ caballo.nombre }}</h2>
+<p><strong>Raza:</strong> {{ caballo.raza }}</p>
+<p><strong>Fecha de Ingreso:</strong> {{ caballo.fecha_ingreso }}</p>
+
+{% if 'ecuestre_update' in permisos %}
+<!-- Solo permitir editar a usuarios con el permiso de edición (Ecuestre) -->
+<a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning">Editar</a>
+{% endif %}
+
+{% if 'ecuestre_destroy' in permisos %}
+<!-- Solo permitir eliminar a usuarios con el permiso de eliminación (Ecuestre) -->
+<form method="POST" action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" class="d-inline">
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+</form>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{{ url_for('caballos.listar_caballos') }}" class="btn btn-secondary">Volver al Listado</a>
+</div>
+{% endblock %}

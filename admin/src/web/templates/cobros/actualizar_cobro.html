@@ -1,0 +1,67 @@
+{% extends 'layout.html' %}
+
+{% block title %}Actualizar Cobro{% endblock %}
+
+{% block content %}
+<!-- Formulario para actualizar un cobro. -->
+<div class="container mt-5">
+    <h1 class="mb-4">Actualizar Cobro</h1>
+    <form method="POST" action="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id, **request.args) }}">
+        <div class="mb-3">
+            <label for="fecha_pago" class="form-label">Fecha de Pago</label>
+            <input type="datetime-local" name="fecha_pago" class="form-control" id="fecha_pago"
+                value="{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="medio_pago" class="form-label">Medio de Pago</label>
+            <select name="medio_pago" class="form-select" id="medio_pago" required>
+                <option value="EFECTIVO" {% if cobro.medio_pago.value=='Efectivo' %}selected{% endif %}>Efectivo</option>
+                <option value="TARJETA_CREDITO" {% if cobro.medio_pago.value=='Tarjeta de Crédito' %}selected{% endif %}>Tarjeta de Crédito</option>
+                <option value="TARJETA_DEBITO" {% if cobro.medio_pago.value=='Tarjeta de Débito' %}selected{% endif %}>Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA" {% if cobro.medio_pago.value=='Transferencia' %}selected{% endif %}>Transferencia</option>
+                <option value="OTRO" {% if cobro.medio_pago.value=='Otro' %}selected{% endif %}>Otro</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="monto" class="form-label">Monto</label>
+            <input type="number" step="0.01" name="monto" class="form-control" id="monto" value="{{ cobro.monto }}"
+                required>
+        </div>
+        <div class="mb-3">
+            <label for="observaciones" class="form-label">Observaciones</label>
+            <textarea name="observaciones" class="form-control" id="observaciones">{{ cobro.observaciones }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label for="recibido_por_id" class="form-label">Recibido Por</label>
+            <select name="recibido_por_id" class="form-select" id="recibido_por_id" required>
+                {% for miembro in miembros %}
+                <option value="{{ miembro.id }}" {% if cobro.recibido_por_id==miembro.id %}selected{% endif %}>
+                    Dni: {{ miembro.dni }} - Nombre: {{ miembro.nombre }} - Apellido: {{ miembro.apellido }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="amazona_id" class="form-label">Jinete/Amazona</label>
+            <select name="amazona_id" class="form-select" id="amazona_id" required>
+                {% for amazona_actual in amazonas %}
+                <option value="{{ amazona_actual.id }}" {% if amazona_actual.id == amazona.id %}selected{% endif %}>
+                    Dni: {{ amazona_actual.dni }} - Nombre: {{ amazona_actual.nombre }} - Apellido: {{ amazona_actual.apellido }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="tiene_deuda" name="tiene_deuda"
+                {% if amazona.tiene_deuda %}checked{% endif %}>
+            <label class="form-check-label" for="tiene_deuda">El jinete/amazona está en deuda</label>
+        </div>        
+
+        <!-- Botón para actualizar cobro. -->
+        <button type="submit" class="btn btn-primary">Actualizar Cobro</button>
+
+        <!-- Botón para cancelar. -->
+        <a href="{{ url_for('cobros.listar_cobros', **request.args) }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

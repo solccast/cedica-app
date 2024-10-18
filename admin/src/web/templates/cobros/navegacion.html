@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+
+{% block title %}Listado de cobros{% endblock %}
+
+{% block content %}
+<!-- Barra de búsqueda, filtros y ordenamiento. -->
+<form method="GET" action="{{ url_for('cobros.listar_cobros') }}" class="mb-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <label for="fecha_inicio" class="form-label">Fecha de Pago (Inicio)</label>
+            <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio"
+                value="{{ request.args.get('fecha_inicio', '') }}">
+        </div>
+        <div class="col-md-2">
+            <label for="fecha_fin" class="form-label">Fecha de Pago (Fin)</label>
+            <input type="date" class="form-control" id="fecha_fin" name="fecha_fin"
+                value="{{ request.args.get('fecha_fin', '') }}">
+        </div>
+        <div class="col-md-2">
+            <label for="medio_pago" class="form-label">Medio de Pago</label>
+            <select class="form-select" id="medio_pago" name="medio_pago">
+                <option value="">Seleccionar</option>
+                <option value="EFECTIVO" {% if request.args.get('medio_pago') == 'EFECTIVO' %}selected{% endif %}>Efectivo</option>
+                <option value="TARJETA_CREDITO" {% if request.args.get('medio_pago') == 'TARJETA_CREDITO' %}selected{% endif %}>Tarjeta de Crédito</option>
+                <option value="TARJETA_DEBITO" {% if request.args.get('medio_pago') == 'TARJETA_DEBITO' %}selected{% endif %}>Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA" {% if request.args.get('medio_pago') == 'TRANSFERENCIA' %}selected{% endif %}>Transferencia</option>
+                <option value="OTRO" {% if request.args.get('medio_pago') == 'OTRO' %}selected{% endif %}>Otro</option>
+            </select>
+        </div>        
+        <div class="col-md-2">
+            <label for="nombre_recibido_por" class="form-label">Nombre de quien recibe</label>
+            <input type="text" class="form-control" id="nombre_recibido_por" name="nombre_recibido_por"
+                value="{{ request.args.get('nombre_recibido_por', '') }}">
+        </div>
+        <div class="col-md-2">
+            <label for="apellido_recibido_por" class="form-label">Apellido de quien recibe</label>
+            <input type="text" class="form-control" id="apellido_recibido_por" name="apellido_recibido_por"
+                value="{{ request.args.get('apellido_recibido_por', '') }}">
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <label for="sort_by" class="form-label">Ordenar por</label>
+            <select name="sort_by" class="form-select">
+                <option value="">Seleccionar</option>
+                <option value="fecha_pago" {% if request.args.get('sort_by')=='fecha_pago' %}selected{% endif %}>Fecha de Pago</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="order" class="form-label">Orden</label>
+            <select name="order" class="form-select">
+                <option value="">Seleccionar</option>
+                <option value="asc" {% if request.args.get('order')=='asc' %}selected{% endif %}>Ascendente</option>
+                <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Buscar cobros</button>
+            {% if system_admin or 'cobros_create' in permisos %}
+            <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro', **request.args) }}">Crear cobros</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<!-- Bloque para el contenido específico de cada plantilla. -->
+<div class="content">
+    {% block listado %}
+    <!-- Aquí se añadirá el contenido de las plantillas que extienden esta. -->
+    {% endblock %}
+</div>
+{% endblock %}
