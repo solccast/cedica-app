@@ -5,7 +5,7 @@ from src.core.cobros.models.cobro import Cobro
 from src.core.models.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
-
+from src.core.horses.services.services import crear_caballo
 def run():
     """
         La idea de este metodo es crear datos prefijados en la base de datos de modo que no haya que 
@@ -479,6 +479,47 @@ def run():
     create_amazona(nombre="Carmen", apellido="Lop", dni="12345178", edad=23, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=10, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
     print("Amazonas creados correctamente.")
 
+
+    caballo1 = crear_caballo(
+        id=1,
+        nombre="Relámpago",
+        fecha_nacimiento="2018-5-10",
+        genero="Macho",
+        raza="Pura Sangre",
+        pelaje="Negro",
+        tipo_adquisicion="Compra",
+        fecha_ingreso="2021-3-15",
+        ubicacion_asignada="Establo 1",
+        entrenadores=["Juan Pérez", "Carlos López"],
+        actividad_asignada="Carreras"
+    )
+
+    caballo2= crear_caballo(
+        id=2,
+        nombre="Nube",
+        fecha_nacimiento="2020-7-22",
+        genero="Hembra",
+        raza="Criollo",
+        pelaje="Blanco",
+        tipo_adquisicion="Donación",
+        fecha_ingreso="2022-4-12",
+        ubicacion_asignada="Establo 3",
+        entrenadores=["Ana Martínez"],
+        actividad_asignada="Equinoterapia"
+    )
+    caballo3= crear_caballo(
+        id=3,
+        nombre="Tormenta",
+        fecha_nacimiento="2021-3-15",  
+        genero="Macho",
+        raza="Mestizo",
+        pelaje="Gris",
+        tipo_adquisicion="Rescate",
+        fecha_ingreso="2023-1-8",
+        ubicacion_asignada="Paddock 2",
+        entrenadores=["Luis González", "María García"],
+        actividad_asignada="Entrenamiento"
+    )
 
     for i in range(1, 10):
         cobro = {
