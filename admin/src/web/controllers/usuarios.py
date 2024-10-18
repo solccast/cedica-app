@@ -45,19 +45,21 @@ def crear_usuario():
     2. alias: string(120).
     3. password: string(256).
     4. activo: boolean.
-    5. rol_id: 1/2/3/4.
+    5. bloqueado: boolean.
+    6. rol_id: 1/2/3/4.
     """
     query_params = request.args.to_dict()
     if request.method == 'POST':
-        data = {
-            'email': request.form['email'],
-            'alias': request.form['alias'],
-            'password': request.form['password'],
-            'activo': request.form['activo'] == 'true',
-            'bloqueado': request.form['bloqueado'] == 'true',
-            'rol_id': int(request.form['rol_id'])
-        }
         try:
+            data = {
+                'email': request.form['email'],
+                'alias': request.form['alias'],
+                'password': request.form['password'],
+                'activo': request.form['activo'] == 'true',
+                'bloqueado': request.form['bloqueado'] == 'true',
+                'rol_id': request.form['rol_id']
+            }
+            
             validations.validar_crear_usuario(data)
             services.crear_usuario(data)
 
