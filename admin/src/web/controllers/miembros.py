@@ -44,9 +44,12 @@ def crear_miembro():
     puestos = PuestoLaboral
     condicion = Condicion
 
+    usuario_actual=services.obtener_usuario_email(session.get("user"))
+    system_admin = usuario_actual.rol.nombre == "System Admin"
+
     permisos=services.obtener_permisos_usuario(session.get("user"))
     queryparams = request.args.to_dict()
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None, permisos=permisos, **queryparams)
+    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None, permisos=permisos, **queryparams, system_admin=system_admin)
 
 
 @bp_miembros.post("/crear")
@@ -111,8 +114,10 @@ def editar_miembro(id):
     condicion = Condicion
     miembro = equipo.find_miembro_by_id(id)
     permisos = services.obtener_permisos_usuario(session.get("user"))
+    usuario_actual=services.obtener_usuario_email(session.get("user"))
+    system_admin = usuario_actual.rol.nombre == "System Admin"
 
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=miembro, permisos=permisos)
+    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=miembro, permisos=permisos, system_admin=system_admin)
 
 
 @bp_miembros.post("/editar/<int:id>")
