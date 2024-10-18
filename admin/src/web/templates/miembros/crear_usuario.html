@@ -159,10 +159,12 @@
             <input type="file" class="form-control" id="file_cv_actualizado" name="cv_actualizado" accept=".pdf, .jpeg, .png, .doc">
           </div>
     </div>
-    {% if 'miembro_update' in permisos and miembro %}
-    <button type="submit" class="btn btn-primary">'Actualizar información del miembro</button>
+    {%if miembro %}
+        {% if 'miembro_update' in permisos and miembro or system_admin%}
+        <button type="submit" class="btn btn-primary">'Actualizar información del miembro</button>
+        {% endif %}
     {% else %}
-        {% if 'miembro_create' in permisos and not miembro %}
+        {% if 'miembro_create' in permisos and not miembro or system_admin%}
             <button type="submit" class="btn btn-primary">Crear miembro</button>
         {% endif %}
     {% endif %}
