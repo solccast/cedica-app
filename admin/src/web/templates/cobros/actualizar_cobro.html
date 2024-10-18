@@ -36,7 +36,7 @@
             <select name="recibido_por_id" class="form-select" id="recibido_por_id" required>
                 {% for miembro in miembros %}
                 <option value="{{ miembro.id }}" {% if cobro.recibido_por_id==miembro.id %}selected{% endif %}>
-                    {{ miembro.nombre }} {{ miembro.apellido }}
+                    Dni: {{ miembro.dni }} - Nombre: {{ miembro.nombre }} - Apellido: {{ miembro.apellido }}
                 </option>
                 {% endfor %}
             </select>

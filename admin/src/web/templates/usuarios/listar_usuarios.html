@@ -39,7 +39,7 @@
                                 <p><strong>Activo:</strong> {{ 'SI' if usuario.activo else 'NO' }}</p>
                                 <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
                                 <p><strong>Fecha de Creación:</strong> {{
-                                    usuario.created_at.strftime('%Y-%m-%d%H:%M:%S') }}</p>
+                                    usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
