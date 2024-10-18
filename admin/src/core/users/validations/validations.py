@@ -20,6 +20,10 @@ def validar_crear_usuario(data):
     roles_permitidos = [1, 2, 3, 4]
     if data.get('rol_id') not in roles_permitidos:
         raise ValueError("El rol proporcionado no es válido.")
+    
+    """Verificación que la contraseña tenga al menos 5 caracteres."""
+    if len(data['password']) < 5:
+        raise ValueError("La contraseña debe tener al menos 5 caracteres.")
 
 
 def validar_actualizar_usuario(user_id, data):
@@ -43,6 +47,10 @@ def validar_actualizar_usuario(user_id, data):
     roles_permitidos = [1, 2, 3, 4]
     if data.get('rol_id') not in roles_permitidos:
         raise ValueError("El rol proporcionado no es válido.")
+    
+    """Verificación que la contraseña, si se proporciona, tenga al menos 5 caracteres."""
+    if 'password' in data and len(data['password']) < 5:
+        raise ValueError("La contraseña debe tener al menos 5 caracteres.")
     
 
 def validar_gestionar_rol_usuario(rol_id):

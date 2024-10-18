@@ -12,16 +12,22 @@ class Config(object):
     
 class ProductionConfig(Config):
     """Production configuration."""
+
     MINIO_SERVER = os.getenv("MINIO_SERVER")
     MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
     MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
     MINIO_SECURE = True
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
-
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_size": 10,
+        "pool_recycle": 60,
+        "pool_pre_ping": True,
+    }
 
 
 class DevelopmentConfig(Config):
     """Production configuration."""
+    
     MINIO_SERVER = "localhost:9000"
     MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY")
     MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
