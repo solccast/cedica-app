@@ -82,16 +82,17 @@ def actualizar_cobro(cobro_id):
     cobro = services.obtener_cobro(cobro_id)
 
     if request.method == 'POST':
-        data = {
-            'fecha_pago': datetime.strptime(request.form.get('fecha_pago'), '%Y-%m-%dT%H:%M'),
-            'medio_pago': request.form.get('medio_pago'),
-            'monto': float(request.form.get('monto')),
-            'observaciones': request.form.get('observaciones'),
-            'recibido_por_id': int(request.form.get('recibido_por_id')),
-            'amazona_id': int(request.form.get('amazona_id')),
-            'tiene_deuda': request.form.get('tiene_deuda') == 'on'
-        }
         try:
+            data = {
+                'fecha_pago': datetime.strptime(request.form.get('fecha_pago'), '%Y-%m-%dT%H:%M'),
+                'medio_pago': request.form.get('medio_pago'),
+                'monto': request.form.get('monto'),
+                'observaciones': request.form.get('observaciones'),
+                'recibido_por_id': request.form.get('recibido_por_id'),
+                'amazona_id': request.form.get('amazona_id'),
+                'tiene_deuda': request.form.get('tiene_deuda') == 'on'
+            }
+
             validations.validar_actualizar_cobro(data)
             services.actualizar_cobro(cobro_id, data)
 
@@ -131,16 +132,16 @@ def crear_cobro():
     """
     query_params = request.args.to_dict()
     if request.method == 'POST':
-        data = {
-            'medio_pago': request.form['medio_pago'],
-            'monto': float(request.form['monto']),
-            'observaciones': request.form['observaciones'],
-            'recibido_por_id': int(request.form['recibido_por_id']),
-            'amazona_id': int(request.form['amazona_id']),
-            'tiene_deuda': request.form.get('tiene_deuda') == 'on'
-        }
-        
         try:
+            data = {
+                'medio_pago': request.form['medio_pago'],
+                'monto': request.form['monto'],
+                'observaciones': request.form['observaciones'],
+                'recibido_por_id': request.form['recibido_por_id'],
+                'amazona_id': request.form['amazona_id'],
+                'tiene_deuda': request.form.get('tiene_deuda') == 'on'
+            }
+
             validations.validar_crear_cobro(data)
             services.crear_cobro(data)
 

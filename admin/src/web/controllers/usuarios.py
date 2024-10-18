@@ -126,7 +126,7 @@ def asignar_desasignar_rol(user_id):
     1. user_id: integer.
     """
     try:
-        rol_id = int(request.form.get('rol'))
+        rol_id = request.form.get('rol')
         validations.validar_gestionar_rol_usuario(rol_id)
         services.gestionar_rol_usuario(user_id, rol_id)
     except Exception as error:
@@ -148,7 +148,8 @@ def actualizar_usuario(user_id):
     2. alias: string(120).
     3. password: string(256).
     4. activo: boolean.
-    5. rol_id: 1/2/3/4.
+    5. bloqueado: boolean.
+    6. rol_id: 1/2/3/4.
     Recibe los parámetros:
     1. user_id: integer.
     """
@@ -161,7 +162,7 @@ def actualizar_usuario(user_id):
             'alias': request.form['alias'],
             'activo': request.form['activo'] == 'true',
             'bloqueado': request.form['bloqueado'] == 'true',
-            'rol_id': int(request.form['rol_id'])
+            'rol_id': request.form['rol_id']
         }
         
         """Solo actualiza la contraseña en caso de que sea actualizada."""

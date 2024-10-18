@@ -37,6 +37,7 @@
                                 <p><strong>Email:</strong> {{ usuario.email }}</p>
                                 <p><strong>Alias:</strong> {{ usuario.alias }}</p>
                                 <p><strong>Activo:</strong> {{ 'SI' if usuario.activo else 'NO' }}</p>
+                                <p><strong>Bloqueado:</strong> {{ 'SI' if usuario.bloqueado else 'NO' }}</p>
                                 <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
                                 <p><strong>Fecha de Creación:</strong> {{
                                     usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>

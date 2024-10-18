@@ -14,14 +14,22 @@ def validar_crear_cobro(data):
         raise ValueError("El medio de pago proporcionado no es válido.")
 
     """Verificación de que el monto no esté vacío y sea un número positivo."""
+    try:
+        data['monto'] = float(data['monto'])
+    except (ValueError, TypeError):
+        raise ValueError("El monto debe ser un número positivo.")
     if 'monto' not in data or not isinstance(data['monto'], (int, float)) or data['monto'] <= 0:
         raise ValueError("El monto debe ser un número positivo.")
 
     """Verificación de que el campo observaciones no esté vacío y sea una cadena de texto."""
-    if 'observaciones' not in data or not isinstance(data['observaciones'], str):
+    if 'observaciones' not in data or not isinstance(data['observaciones'], str) or not data['observaciones']:
         raise ValueError("El campo 'observaciones' debe ser una cadena de texto.")
 
     """Verificación de que el campo 'recibido_por_id' sea un número entero positivo y exista en la tabla miembro."""
+    try:
+        data['recibido_por_id'] = int(data['recibido_por_id'])
+    except (ValueError, TypeError):
+        raise ValueError("Debe seleccionar un miembro válido.")
     if 'recibido_por_id' in data:
         if not isinstance(data['recibido_por_id'], int):
             raise ValueError("Debe seleccionar un miembro válido.")
@@ -32,6 +40,10 @@ def validar_crear_cobro(data):
             raise ValueError(f"Debe seleccionar un miembro válido.")
     
     """Verificación de que el campo 'amazona_id' sea un número entero positivo y exista en la tabla amazona."""
+    try:
+        data['amazona_id'] = int(data['amazona_id'])
+    except (ValueError, TypeError):
+        raise ValueError("Debe seleccionar un jinete o amazona válido.")
     if 'amazona_id' in data:
         if not isinstance(data['amazona_id'], int):
             raise ValueError("Debe seleccionar un jinete o amazona válido.")
@@ -45,6 +57,11 @@ def validar_crear_cobro(data):
 def validar_actualizar_cobro(data):
 
     """Verificación de que el monto no sea negativo."""
+    try:
+        if 'monto' in data:
+            data['monto'] = float(data['monto'])
+    except (ValueError, TypeError):
+        raise ValueError("El monto debe ser un número positivo.")
     if 'monto' in data and data['monto'] < 0:
         raise ValueError("El monto no puede ser negativo.")
 
@@ -58,6 +75,11 @@ def validar_actualizar_cobro(data):
         raise ValueError("La fecha de pago no puede estar en el futuro.")
 
     """Verificación de que el campo 'recibido_por_id' sea un número entero positivo y exista en la tabla miembro."""
+    try:
+        if 'recibido_por_id' in data:
+            data['recibido_por_id'] = int(data['recibido_por_id'])
+    except (ValueError, TypeError):
+        raise ValueError("Debe seleccionar un miembro válido.")
     if 'recibido_por_id' in data:
         if not isinstance(data['recibido_por_id'], int):
             raise ValueError("Debe seleccionar un miembro válido.")
@@ -68,6 +90,11 @@ def validar_actualizar_cobro(data):
             raise ValueError(f"Debe seleccionar un miembro válido.")
     
     """Verificación de que el campo 'amazona_id' sea un número entero positivo y exista en la tabla amazona."""
+    try:
+        if 'amazona_id' in data:
+            data['amazona_id'] = int(data['amazona_id'])
+    except (ValueError, TypeError):
+        raise ValueError("Debe seleccionar un jinete o amazona válido.")
     if 'amazona_id' in data:
         if not isinstance(data['amazona_id'], int):
             raise ValueError("Debe seleccionar un jinete o amazona válido.")

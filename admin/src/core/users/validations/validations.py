@@ -61,6 +61,12 @@ def validar_actualizar_usuario(user_id, data):
     if 'bloqueado' in data and not isinstance(data['bloqueado'], bool):
         raise ValueError("El campo 'bloqueado' debe ser si o no.")
     
+    """Verificación y conversión del campo rol a un número entero."""
+    try:
+        data['rol_id'] = int(data['rol_id'])
+    except ValueError:
+        raise ValueError("El rol debe ser un número válido.")
+
     """Verificación que el id del rol sea uno de los cuatro disponibles."""
     roles_permitidos = [1, 2, 3, 4]
     if data.get('rol_id') not in roles_permitidos:
@@ -70,6 +76,12 @@ def validar_actualizar_usuario(user_id, data):
 def validar_gestionar_rol_usuario(rol_id):
     """Validación de los datos ingresados para gestionar el rol de un usuario."""
     
+    """Verificación y conversión del campo rol a un número entero."""
+    try:
+        rol_id = int(rol_id)
+    except ValueError:
+        raise ValueError("El rol debe ser un número válido.")
+
     """Validación de que el rol_id sea válido."""
     roles_permitidos = [1, 2, 3, 4]
     if rol_id not in roles_permitidos:
