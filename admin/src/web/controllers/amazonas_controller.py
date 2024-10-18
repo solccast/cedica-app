@@ -1,3 +1,4 @@
+from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas_handler import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
 from src.web.helpers.amazonas_handler import validate_fields, list_amazons as get_amazons, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for, session
@@ -20,6 +21,7 @@ def modulo_amazonas():
 
 
 @bp_amazonas.get("index/")
+@tiene_permiso('ja_index')
 def manage_amazonas():
     """Listar o filtrar amazonas y jinetes."""
     
@@ -54,6 +56,7 @@ def manage_amazonas():
 
 
 @bp_amazonas.get("amazon_create")
+@tiene_permiso('ja_create')
 def create_amazon():
     """Retorna el template para visualizar el form de amazonas y jinetes."""
     kwargs = get_create_form()
@@ -62,6 +65,7 @@ def create_amazon():
     
     
 @bp_amazonas.post("amazon_create")
+@tiene_permiso('ja_create')
 def create_new_amazon():
     """Crea amazona y jinetes."""
     amazona = get_data_by_amazona()
@@ -78,6 +82,7 @@ def create_new_amazon():
 
     
 @bp_amazonas.get("/editar/<int:id>")
+@tiene_permiso('ja_show')
 def editar_amazona(id):
     amazona = amazons.find_amazona_by_id(id)
     kwargs = get_create_form()
@@ -85,6 +90,7 @@ def editar_amazona(id):
 
 
 @bp_amazonas.post("/editar/<int:id>")
+@tiene_permiso('ja_update')
 def editar(id):
     amazona = get_data_by_amazona()
     amazons.update_amazona(**amazona)
@@ -93,6 +99,7 @@ def editar(id):
 
 
 @bp_amazonas.get("/eliminar/<int:id>")
+@tiene_permiso('ja_delete')
 def eliminar_amazonas(id):
     amazons.delete_amazona(id)
     flash("Amazona/Jinete eliminado correctamente", "success")

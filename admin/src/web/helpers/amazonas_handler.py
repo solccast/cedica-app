@@ -3,7 +3,7 @@ from src.web.helpers.validators import validar_propuesta_institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
 from src.core.models.amazonas.amazonas import Propuesta_Institucional
-from flask import render_template, request
+from flask import request
 from .utils.file_handler import get_json_data_by
 from src.core.models import amazonas as amazons
 
@@ -45,8 +45,7 @@ def list_amazons(num_page):
 
 
 def filter_by(nombre, num_page, per_page, tipo, orden):
-    amazona = amazons
-    filtered = amazona.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
+    filtered = amazons.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
     return filtered
 
 

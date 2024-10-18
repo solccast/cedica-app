@@ -1,3 +1,4 @@
+from src.core.users.decorators.decorators import tiene_permiso
 from src.core.models.amazonas import find_amazona_by_id
 from src.web.helpers.documentos import documents_form, list_documents, get_data_by_document
 from src.core.models.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
@@ -6,6 +7,7 @@ from flask import Blueprint, render_template, request, redirect, flash, url_for
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 
 @bp_documents.get("/")
+@tiene_permiso('ja_index')
 def manage_documents():
     """Listar o filtrar amazonas y jinetes."""
     
@@ -18,6 +20,7 @@ def manage_documents():
     return render_template("documentos/list_documents.html",controlador="documentos.manage_documents", docs=docs, num_page=num_page, data=data, query_params=query_params) # query=query_params
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
+@tiene_permiso('ja_show')
 def manage_documents_by(amazona_id):
     """Listar o filtrar amazonas y jinetes."""
     
@@ -36,6 +39,7 @@ def manage_documents_by(amazona_id):
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
+@tiene_permiso('ja_create')
 def crear_documento(amazona_id):
     """Retorna el template para visualizar el form de documentos."""
     kwargs = documents_form()
@@ -43,6 +47,7 @@ def crear_documento(amazona_id):
 
 
 @bp_documents.post("crear_documento")
+@tiene_permiso('ja_create')
 def generar_documento():
     """Retorna el template para visualizar el form de documentos."""
     document = get_data_by_document()
@@ -57,6 +62,7 @@ def generar_documento():
     
     
 @bp_documents.get("/editar/<int:id>")
+@tiene_permiso('ja_show')
 def editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form()
@@ -64,6 +70,7 @@ def editar_documento(id):
 
 
 @bp_documents.post("/editar/<int:id>")
+@tiene_permiso('ja_delete')
 def actualizar(id):
     document = get_data_by_document()
     document['id'] = id  
@@ -73,6 +80,7 @@ def actualizar(id):
 
 
 @bp_documents.get("/eliminar/<int:id>")
+@tiene_permiso('ja_delete')
 def eliminar_documentos(id):
     delete_document(id)
     flash("Amazona/Jinete eliminado correctamente", "success")
