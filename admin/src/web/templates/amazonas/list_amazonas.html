@@ -36,10 +36,19 @@
                             Opciones
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item"
-                                    href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Legajo/Editar</a></li>
-                            <li><a class="dropdown-item text-danger"
-                                    href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar</a></li>
+                            {% if 'ja_update' in permisos or system_admin %}
+                                <li><a class="dropdown-item"
+                                     href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Legajo/Editar
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if 'ja_delete' in permisos or system_admin %}
+
+                                <li><a class="dropdown-item text-danger"
+                                        href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar
+                                    </a>
+                                </li>
+                            {% endif  %}
                         </ul>
                     </div>
                 </td>

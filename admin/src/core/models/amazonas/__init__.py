@@ -1,6 +1,6 @@
 from src.core.models.amazonas.amazonas import Amazona
 from src.core.database import db
-
+from .amazonas import Propuesta_Institucional
 
 def create_amazona(**kwargs):
     """Crear Amazona"""
@@ -98,3 +98,7 @@ def ordenar_por_campo(query, campo, orden):
         print(f"Error en la ordenación: {e}")
         raise
     return ordered_query
+
+
+def get_propuestas_laborales():
+    return Propuesta_Institucional.valores()

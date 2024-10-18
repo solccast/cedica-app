@@ -44,10 +44,10 @@ def crear_miembro():
     puestos = PuestoLaboral
     condicion = Condicion
 
-    usuario_actual=services.obtener_usuario_email(session.get("user"))
+    usuario_actual = services.obtener_usuario_email(session.get("user"))
     system_admin = usuario_actual.rol.nombre == "System Admin"
 
-    permisos=services.obtener_permisos_usuario(session.get("user"))
+    permisos = services.obtener_permisos_usuario(session.get("user"))
     queryparams = request.args.to_dict()
     return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None, permisos=permisos, **queryparams, system_admin=system_admin)
 
@@ -216,11 +216,11 @@ def buscar_miembros():
 
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
 
-    puestos=PuestoLaboral
+    puestos = PuestoLaboral
     headers = ["Nombre", "Apellido","Email", "Posee un usuario", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
-    usuario_actual=services.obtener_usuario_email(session.get("user"))
+    usuario_actual = services.obtener_usuario_email(session.get("user"))
     permisos = services.obtener_permisos_usuario(session.get("user"))
     system_admin = usuario_actual.rol.nombre == "System Admin"
 

@@ -6,6 +6,7 @@ from src.core.bcrypt import bcrypt
 from flask import session
 from sqlalchemy import asc, desc
 
+
 def crear_usuario(data):
     """Creación de un usuario."""
 

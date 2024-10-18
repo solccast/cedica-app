@@ -11,19 +11,34 @@
 
 {% block content %}
 <hr>
+{% if 'ja_index' in permisos or system_admin %}
 
-<div class="d-flex justify-content-center mt-4">
-  <!-- Botón para crear un jinete/amazona -->
-  <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
-    Crear Jinete/Amazona
-  </a>
+  {% if 'ja_create' in permisos or system_admin %}  
+
+  <div class="d-flex justify-content-center mt-4">
+    <!-- Botón para crear un jinete/amazona -->
+    <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
+      Crear Jinete/Amazona
+    </a>
+  {% endif %}
+
+  {% if 'ja_show' in permisos or system_admin %}
+
   <!-- Botón para listar jinetes y amazonas -->
   <a href="{{ url_for('amazonas.manage_amazonas') }}" class="btn btn-secondary mx-2">
     Listar Jinetes y Amazonas
   </a>
+  {% endif %}
+  {% if 'ja_show' in permisos or system_admin %}
   <!-- Botón para listar documentos asociados a jinetes/amazonas -->
   <a href="{{ url_for('documentos.manage_documents') }}" class="btn btn-secondary mx-2">
     Listar Documentos
   </a>
+  {% endif %}
+
 </div>
+{% else %}
+<p>No posees permisos para acceder a la página actual.</p>
+{% endif %}
+
 {% endblock %}

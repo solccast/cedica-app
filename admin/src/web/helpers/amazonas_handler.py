@@ -2,8 +2,11 @@ from src.web.helpers.documentos import documents_form, list_documents
 from src.web.helpers.validators import validar_propuesta_institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
-from src.core.models.amazonas.amazonas import Propuesta_Institucional
-from flask import request
+from src.core.models.amazonas import get_propuestas_laborales
+from src.core.horses.services.services import obtener_caballos
+from flask import request, session
+from src.core.users.services import services
+
 from .utils.file_handler import get_json_data_by
 from src.core.models import amazonas as amazons
 
@@ -17,8 +20,8 @@ def get_profesionales():
         "Profesor/a o Terapeuta": profesores_terapeutas,
         "Conductor/a del Caballo": conductores,
         "Auxiliar de Pista": auxiliares,
-        "propuesta_institucional": Propuesta_Institucional.valores(),
-        "Caballos": [] #Podría agregar aquí los caballos cargados en el sistema :)
+        "propuesta_institucional": get_propuestas_laborales(),
+        "Caballos": obtener_caballos(None)
     }
     return profesionales
 
@@ -117,12 +120,29 @@ def get_data_by_amazona():
 
 def validate_fields(amazona):
     """Valido form de edición/creación de amazonas"""
+    def existe_contenido(amazona, campos):
+        return all(amazona.get(campo) not in [None, ""] for campo in campos)
+
     try:
         # Validar los campos obligatorios
-        campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento", "localidad_nacimiento", "numero_personal", "provincia_actual", "localidad_actual", "posee_beca", "posee_asignacion", "posee_pension", "obra_social"]
-        # Validación para verificar que no estén vacíos o que sean None
+        campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
+                            "localidad_nacimiento", "numero_personal", "provincia_actual",
+                            "localidad_actual", "posee_beca", "posee_asignacion",
+                            "posee_pension", "obra_social"]
+        #  Validación para verificar que no estén vacíos o que sean None
         existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
-        return validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido
+        return validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido(amazona, campos_a_validar)
     except Exception:
-        raise("Error furiosowee")
+        raise("Error validando los campos de la amazona ingresada")
 
+
+def gestionar_permisos():
+    """ Gestiono permisos en el módulo de amazonas"""
+    user = services.obtener_usuario_email(session.get("user"))
+    #Si es de tipo técnica o admin tiene habilitadas todas las funcionalidades
+    permisos = services.obtener_permisos_usuario(user)
+    rol_valido = user.rol.nombre == "Técnica" or services.es_system_admin(user) 
+    return {
+    "permisos": permisos,
+    "system_admin": rol_valido,
+    }
