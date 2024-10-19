@@ -106,7 +106,7 @@ def actualizar_usuario(user_id, data):
         if 'alias' in data:
             usuario.alias = data['alias']
         if 'password' in data:
-            usuario.password = bcrypt.generate_password_hash(data["password"].encode("utf-8"))
+            usuario.password = bcrypt.generate_password_hash(data["password"]).decode('utf-8')
         if 'activo' in data:
             usuario.activo = data['activo']
         if 'rol_id' in data:
