@@ -169,6 +169,14 @@ def busqueda_miembros(queryparams, page_num=1):
         print(queryparams.get("puesto_laboral"))
         query = query.filter(Miembro.puesto_laboral == PuestoLaboral[queryparams.get("puesto_laboral")])
 
+    # Filtro de estado
+    estado = queryparams.get("estado", "ambos")  # Por defecto mostrar ambos
+
+    if estado == "activo":
+        query = query.filter(Miembro.activo == True)
+    elif estado == "inactivo":
+        query = query.filter(Miembro.activo == False)
+
     # Ordenamiento
     ordenar_por = queryparams.get("orden", "nombre")  # Por defecto se ordena por nombre
     direccion = queryparams.get("ordenacion", "asc")  # Por defecto ascendente

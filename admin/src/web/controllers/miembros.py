@@ -207,17 +207,23 @@ def des_asociar_usuario_post(miembro_id):
 @tiene_permiso("miembro_index")
 def buscar_miembros():
     """
-    Muestra la lista de miembros con opciones de filtrado y paginación
+    
+    :return: render_template
     """
 
     queryparams = request.args.to_dict()
+    
+    if(queryparams.get('tipo') == 'dni' and not(queryparams.get('term')).isdigit()):
+        flash("El DNI debe ser un número", "danger")
+        return redirect(url_for("miembros.buscar_miembros"))
+    
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
-
-    resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) #Los resultados acá ya deberían estar paginados
+    
+    resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) 
 
     puestos=PuestoLaboral
-    headers = ["Nombre", "Apellido","Email", "Posee un usuario", "Activo" ,""]
+    headers = ["Nombre", "Apellido","Email", "Puesto laboral", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
     usuario_actual=services.obtener_usuario_email(session.get("user"))
