@@ -77,7 +77,7 @@ class Miembro(db.Model):
     cv_actualizado_url = db.Column(db.String(255), nullable=True)
     
     """Relación entre cobro y miembro que recibe el dinero."""
-    cobros = db.relationship("Cobro", back_populates="miembro")
+    cobros = db.relationship("Cobro", back_populates="miembro", cascade="all, delete-orphan")
 
     created_at = db.Column(db.DateTime, default=datetime.now())
     def __repr__(self):
