@@ -6,7 +6,7 @@ from src.core import database
 from src.web.controllers.auth import bp_auth
 from src.web.storage import storage
 from src.web.controllers.miembros import bp_miembros
-from src.web.controllers.amazonas_controller import bp_amazonas
+from src.web.controllers.amazonas import bp_amazonas
 from src.web.controllers.documents import bp_documents
 from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.equestrian import bp_caballos

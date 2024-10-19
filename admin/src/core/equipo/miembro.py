@@ -17,6 +17,9 @@ class Profesion(enum.Enum):
 
     @classmethod
     def valores(cls):
+        """
+        Retorna los valores de la enumeración Profesion en una lista.
+        """
         return [item.value for item in cls]
 
 
@@ -36,6 +39,9 @@ class PuestoLaboral(enum.Enum):
 
     @classmethod
     def valores(cls):
+        """
+        Retorna los valores de la enumeración PuestoLaboral en una lista.
+        """
         return [item.value for item in cls]
 
 
@@ -45,6 +51,9 @@ class Condicion(enum.Enum):
 
     @classmethod
     def valores(cls):
+        """
+        Retorna los valores de la enumeración Condicion en una lista.
+        """
         return [item.value for item in cls]
 
 
@@ -75,23 +84,31 @@ class Miembro(db.Model):
     titulo_url = db.Column(db.String(255), nullable=True)
     copia_dni_url = db.Column(db.String(255), nullable=True)
     cv_actualizado_url = db.Column(db.String(255), nullable=True)
-    
-    """Relación entre cobro y miembro que recibe el dinero."""
+    #Relación entre cobro y miembro que recibe el dinero.
     cobros = db.relationship("Cobro", back_populates="miembro")
-
     created_at = db.Column(db.DateTime, default=datetime.now())
+
     def __repr__(self):
+        """ 
+        Representación de la clase Miembro en forma de string.
+        """
         return f"<#{self.id}, nombre= {self.nombre}, apellido= {self.apellido}, puesto laboral= {self.puesto_laboral}>"
     
-
     def update(self, **kwargs):
+        """
+        Actualización de los atributos del miembro.
+        """
         for key, value in kwargs.items():
             setattr(self, key, value)
 
-
     def asociar_usuario(self, usuario_id):
+        """
+        Asociación de un usuario a un miembro.
+        """
         self.usuario_id = usuario_id
-
     
     def desasociar_usuario(self):
+        """
+        Desasociación de un usuario a un miembro.
+        """
         self.usuario_id = None

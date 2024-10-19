@@ -2,7 +2,7 @@ from src.core import equipo
 from src.core.equipo.miembro import Condicion, Profesion, PuestoLaboral
 from src.core.users.models.usuario import Usuario
 from src.core.cobros.models.cobro import Cobro
-from src.core.models.amazonas import create_amazona
+from src.core.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
 from src.core.horses.services.services import crear_caballo

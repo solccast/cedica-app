@@ -23,15 +23,19 @@
 {% endblock %}
 {% block content %}
 <div class="container mt-5">
+    {% if not amazona_id %}
     {% include 'documentos/seeker-documents.html' %}
+    {% endif %}
     <h1 class="text-center">Lista de Documentos</h1>
+    {% if docs.items %}
     <table class="table table-striped mt-4">
         <thead>
             <tr>
                 <th>#</th>
                 <th>Titulo</th>
-                <th>Tipo</th>
+                <th>Categoria</th>
                 <th>Fecha Subida</th>
+                <th>Tipo</th>
                 <th class="scope my-4">Acciones</th>
             </tr>
         </thead>
@@ -43,16 +47,25 @@
                 <td>{{ document.tipo }}</td>
                 <td>{{ document.fecha_subida }}</td>
                 <td>
+                    {% if document.es_enlace %}Link{% else %}Documento{% endif %}
+                </td>
+                <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
                             aria-expanded="false">
                             Opciones
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item"
-                                    href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
-                            <li><a class="dropdown-item text-danger"
-                                    href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
+                            {% if system_admin %}
+                                <li><a class="dropdown-item" href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
+                            {% endif %}
+                            {% if document.es_enlace %}
+                                <li><a href="{{doc_url(documento.enlace)}}">Click para acceder al archivo </a></li>
+                            {% else %}
+                                <li><a class="dropdown-item" href="{{ url_for('documentos.descargar_documento', id=document.id) }}">Descargar</a></li>
+                            {% endif %}
+
                         </ul>
                     </div>
                 </td>
@@ -60,6 +73,22 @@
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <p class="my-4" style="text-align: center; text-decoration:underline">Todavía no se generó ningún documento</p>
+    {% endif %}
+    {% if amazona_id and system_admin %}
+    <hr class="my-4">
+    <div class="text-center my-4">
+        <a href="{{ url_for('documentos.crear_documento', amazona_id=amazona_id) }}"
+            class="btn btn-primary btn-lg my-3">
+            <i class="bi bi-file-earmark-plus"></i> Crear nuevo documento
+        </a>
+        <a href="{{ url_for('documentos.crear_link', amazona_id=amazona_id) }}"
+            class="btn btn-primary btn-lg my-3">
+            <i class="bi bi-file-earmark-plus"></i> Agregar Link
+        </a>
+    </div>
+    {% endif %}
 
 </div>
 {% set pagination_items = docs %}

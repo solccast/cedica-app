@@ -47,7 +47,7 @@
                 <!-- Acceso para el módulo 5 (pagos). -->
                 {% if 'pagos_index' in permisos or system_admin %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Pagos</a>
+                    <a class="nav-link" href="{{ url_for('payments.list_pagos') }}">Pagos</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 6 (jinetes/amazonas). -->
@@ -65,7 +65,7 @@
                 <!-- Acceso para el módulo 8 (ecuestre). -->
                 {% if 'ecuestre_index' in permisos or system_admin %}
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Ecuestre</a>
+                    <a class="nav-link" href="{{ url_for('caballos.listar_caballos') }}">Ecuestre</a>
                 </li>
                 {% endif %}
                 {% endif %}

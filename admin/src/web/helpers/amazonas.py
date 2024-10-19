@@ -2,10 +2,11 @@ from src.web.helpers.documentos import documents_form, list_documents
 from src.web.helpers.validators import validar_propuesta_institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
-from src.core.models.amazonas.amazonas import Propuesta_Institucional
-from flask import render_template, request
+from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales, list_amazonas
+from src.core.horses.services.services import get_caballos
+from flask import request, session
+from src.core.users.services import services
 from .utils.file_handler import get_json_data_by
-from src.core.models import amazonas as amazons
 
 
 def get_profesionales():
@@ -17,8 +18,8 @@ def get_profesionales():
         "Profesor/a o Terapeuta": profesores_terapeutas,
         "Conductor/a del Caballo": conductores,
         "Auxiliar de Pista": auxiliares,
-        "propuesta_institucional": Propuesta_Institucional.valores(),
-        "Caballos": [] #Podría agregar aquí los caballos cargados en el sistema :)
+        "propuesta_institucional": get_propuestas_laborales(),
+        "Caballos": get_caballos if not None else []
     }
     return profesionales
 
@@ -41,12 +42,11 @@ def amazon_form():
 
 
 def list_amazons(num_page):
-    return amazons.list_amazonas(num_page=num_page, per_page=5)
+    return list_amazonas(num_page=num_page, per_page=5)
 
 
 def filter_by(nombre, num_page, per_page, tipo, orden):
-    amazona = amazons
-    filtered = amazona.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
+    filtered = buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
     return filtered
 
 
@@ -116,14 +116,37 @@ def get_data_by_amazona():
     "auxiliar_de_pista": request.form.get("trackAssistant"),
     }
 
+
+def validate_fields_in_amazon_form(amazona, campos):
+    def existe_contenido(amazona, campos):
+        return all(amazona.get(campo) not in [None, ""] for campo in campos)
+
+    campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
+                        "localidad_nacimiento", "numero_personal", "provincia_actual",
+                        "localidad_actual", "posee_beca", "posee_asignacion",
+                        "posee_pension", "obra_social", "dias_de_trabajo"]
+    #  Validación para verificar que no estén vacíos o que sean None
+    existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
+    not_empty_neccesary_fields = validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido(amazona, campos_a_validar)
+
+    return not_empty_neccesary_fields and amazona["edad"] > 0 
+
+
 def validate_fields(amazona):
     """Valido form de edición/creación de amazonas"""
     try:
-        # Validar los campos obligatorios
-        campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento", "localidad_nacimiento", "numero_personal", "provincia_actual", "localidad_actual", "posee_beca", "posee_asignacion", "posee_pension", "obra_social"]
-        # Validación para verificar que no estén vacíos o que sean None
-        existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
-        return validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido
+        validate_fields_in_amazon_form(amazona=amazona)
     except Exception:
-        raise("Error furiosowee")
+        raise("Error validando los campos de la amazona ingresada")
 
+
+def gestionar_permisos():
+    """ Gestiono permisos en el módulo de amazonas"""
+    user = session.get("user")
+    permisos = services.obtener_permisos_usuario(user.email)
+    #Si es de tipo técnica o admin tiene habilitadas todas las funcionalidades
+    rol_valido = user.rol.nombre == "Técnica" or services.es_system_admin(user) 
+    return {
+    "permisos": permisos,
+    "system_admin": rol_valido,
+    }

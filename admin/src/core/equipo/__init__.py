@@ -44,7 +44,7 @@ def find_miembro_by_dni(dni):
 
 def update_miembro(**kwargs):
     """
-        Metodo que actualiza un miembro
+        Metodo que actualiza la información de un miembro
     """
 
     miembro = find_miembro_by_id(kwargs.get("id"))
@@ -62,7 +62,6 @@ def delete_miembro(id):
     """
         Metodo que elimina un miembro
     """
-    # FALTA ELIMINAR POR CASCADA 
     miembro = find_miembro_by_id(id)
     if miembro:
         db.session.delete(miembro)
@@ -145,7 +144,7 @@ def des_asociar_miembro_a_usuario(miembro_id, usuario_email):
 def busqueda_miembros(queryparams, page_num=1):
     """
         Método que realiza una búsqueda de miembros por los campos:
-        Nombre, Apellido, DNI, Email, Puesto Laboral.
+        Nombre, Apellido, DNI, Email, Puesto Laboral y Estado.
         Además permite ordenar los resultados por nombre, apellido o fecha de creación
         de manera ascendente o descendente.
     """
