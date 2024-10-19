@@ -143,9 +143,9 @@ def validate_fields(amazona):
 def gestionar_permisos():
     """ Gestiono permisos en el módulo de amazonas"""
     user = session.get("user")
-    permisos = services.obtener_permisos_usuario("user.email")
+    permisos = services.obtener_permisos_usuario(user.email)
     #Si es de tipo técnica o admin tiene habilitadas todas las funcionalidades
-    rol_valido = True#user.rol.nombre == "Técnica" or services.es_system_admin(user) 
+    rol_valido = user.rol.nombre == "Técnica" or services.es_system_admin(user) 
     return {
     "permisos": permisos,
     "system_admin": rol_valido,
