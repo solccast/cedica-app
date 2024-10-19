@@ -12,6 +12,14 @@
 {% include 'miembros/buscador.html' %}
 
 {% if system_admin or 'miembro_index' in permisos %}
+<div class="col-md-8">
+<h1>Listado de miembros</h1>
+</div>
+<div class="col-md-4 align-self-end ms-2">
+<form action="{{url_for('miembros.crear_miembro')}}" method="get">
+  <button type="submit" class="btn btn-success">Crear nuevo miembro</button>
+</form>
+</div>
 <div> <!--Contenedor de toda la table -->
   <table class="table">
     <thead>
@@ -27,23 +35,23 @@
         <td>{{miembro.nombre}}</td>
         <td>{{miembro.apellido}}</td>
         <td>{{miembro.email}}</td>
-        <td>{{'Si' if miembro.usuario_id else 'No'}}</td>
+        <td>{{miembro.puesto_laboral.value}}</td>
         <td>{{'Si' if miembro.activo else 'No'}}</td>
         <td>
-          <div class="btn-group btn-group-sm" role="group">
+          <div class="d-flex column-gap-2">
               {% if 'miembro_show' in permisos or system_admin %}
               <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
-                <button type="submit" class="btn btn-primary">Ver</button>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Ver</button>
               </form>
               {% endif %}
     
               {%if 'miembro_update' in permisos or system_admin%}
               <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
-                <button type="submit" class="btn btn-primary">Editar datos</button>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Editar datos</button>
               </form>
               {%endif%}
 
-              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
+              <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">
                 {{'Desasignar usuario' if miembro.usuario else 'Asignar usuario'}}
               </button>
     
@@ -58,18 +66,18 @@
                     <div class="modal-body">
                       <form action="{{url_for('miembros.des_asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
                         {% if miembro.usuario_id %}
-                        <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario{{miembro.usuario.email}}</p>
+                        <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario {{miembro.usuario.email}}</p>
                         <button type="submit" class="btn btn-danger">Desasignar</button>
                         {% else %}
                         <label for="usuario_email">Seleccione el email del usuario a asociar: </label>
-                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email">
-                          <option selected disabled>---</option>
+                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email" required>
+                          <option selected disabled value="">---</option>
                           {% for usuario in usuarios_disponibles %}
                           <option value="{{usuario.email}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
                           {% endfor %}
                         </select>
     
-                        <button type="submit" class="btn btn-primary">Asignar</button>
+                        <button type="submit" class="btn btn-success mt-2" >Asignar</button>
                         {% endif %}
                       </form>
                     </div>
@@ -82,10 +90,40 @@
               
     
               {%if 'miembro_destroy' in permisos or system_admin%}
-              <form action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}" method="post">
-                <button type="submit" class="btn btn-danger">Eliminar</button>
-              </form>
-              {%endif%}
+              <!-- Botón para abrir el modal de confirmación -->
+              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+              data-bs-target="#confirmDeleteModal{{ miembro.id }}">
+                Eliminar
+              </button>
+
+              <!-- Modal de confirmación -->
+              <div class="modal fade" id="confirmDeleteModal{{ miembro.id }}" tabindex="-1"
+                aria-labelledby="modalLabel{{ miembro.id }}" aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                      <div class="modal-header">
+                          <h5 class="modal-title" id="modalLabel{{ miembro.id }}">Es necesario confirmar la acción</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"
+                              aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                          ¿Estás seguro de que deseas eliminar al usuario <strong>{{ miembro.nombre }} {{miembro.apellido}}, DNI: {{miembro.dni}}</strong>?
+                          Esta acción no se puede deshacer.
+                      </div>
+                      <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary"
+                              data-bs-dismiss="modal">Cancelar</button>
+                          <form
+                              action="{{url_for('miembros.eliminar_miembro', miembro_id = miembro.id)}}"
+                              method="POST" class="d-inline">
+                              <input type="hidden" name="_method" value="DELETE">
+                              <button type="submit" class="btn btn-danger">Eliminar</button>
+                          </form>
+                      </div>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
           </div>
 
         </td>

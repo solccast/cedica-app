@@ -12,11 +12,11 @@ Información del miembro
 
 {%block content %}
 {% if 'miembro_show' in permisos or system_admin%}
-<div> <!-- Contenedor de informacion -->
+<div class="container-lg"> <!-- Contenedor de informacion -->
 
-    <p>Información detallada</p>
+    <h2>Información detallada</h2>
     <ul class="list-group list-group-flush">
-        <li class="list-group-item">Nombre y apellido: {{miembro.nombre}}</li>
+        <li class="list-group-item">Nombre y apellido: {{miembro.nombre}}, {{miembro.apellido}}</li>
         <li class="list-group-item">DNI: {{miembro.dni}}</li>
         <li class="list-group-item">Email: {{miembro.email}}</li>
         <li class="list-group-item">Domicilio: {{miembro.domicilio}}</li>
