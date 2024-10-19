@@ -15,6 +15,7 @@ def documents_form(id_for_amazon=None):
     return {
     "tipo_documento": ["entrevista", "evaluación", "planificaciones", "evolución", "crónicas", "documental"],
     "seeker_filters": ["Titulo", "Fecha de Subida", "Tipo"],
+    "amazona_id": id_for_amazon
     }
 
 

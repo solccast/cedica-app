@@ -1,3 +1,4 @@
+from admin.src.web.helpers.amazonas import gestionar_permisos
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.amazonas import find_amazona_by_id
 from src.web.helpers.documentos import documents_form, list_documents, get_data_by_document, valid_data, borrar_documento, download_document
@@ -15,10 +16,12 @@ def manage_documents():
     # Obtener parámetros de búsqueda
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
-
     docs = list_documents(num_page=num_page)
-    data = documents_form()
-    return render_template("documentos/list_documents.html",controlador="documentos.manage_documents", docs=docs, num_page=num_page, data=data, query_params=query_params) # query=query_params
+    kwargs = documents_form()
+    kwargs.update(gestionar_permisos())
+    return render_template("documentos/list_documents.html",
+                            controlador="documentos.manage_documents",
+                            docs=docs, num_page=num_page, query_params=query_params, **kwargs) # query=query_params
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
@@ -35,16 +38,15 @@ def manage_documents_by(amazona_id):
     docs = find_documents_by_amazon(amazona_id, num_page=num_page)
     if not docs:
         flash("No posee asociados documentos dicha amazona.")
-    
+    kwargs = gestionar_permisos()
     data = documents_form()
     return render_template(
     "documentos/list_documents.html",
     controlador="documentos.manage_documents_by",
     amazona_id=amazona_id,  # Esto asegura que el ID esté disponible en la plantilla
     query=query_params,
-    docs=docs,
-    data=data,
-    num_page=num_page)
+    docs=docs, data=data,
+    num_page=num_page, **kwargs)
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
