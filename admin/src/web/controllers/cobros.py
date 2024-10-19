@@ -84,7 +84,7 @@ def actualizar_cobro(cobro_id):
     if request.method == 'POST':
         try:
             data = {
-                'fecha_pago': datetime.strptime(request.form.get('fecha_pago'), '%Y-%m-%dT%H:%M'),
+                'fecha_pago': request.form.get('fecha_pago'),
                 'medio_pago': request.form.get('medio_pago'),
                 'monto': request.form.get('monto'),
                 'observaciones': request.form.get('observaciones'),
@@ -134,11 +134,11 @@ def crear_cobro():
     if request.method == 'POST':
         try:
             data = {
-                'medio_pago': request.form['medio_pago'],
-                'monto': request.form['monto'],
-                'observaciones': request.form['observaciones'],
-                'recibido_por_id': request.form['recibido_por_id'],
-                'amazona_id': request.form['amazona_id'],
+                'medio_pago': request.form.get('medio_pago'),
+                'monto': request.form.get('monto'),
+                'observaciones': request.form.get('observaciones'),
+                'recibido_por_id': request.form.get('recibido_por_id'),
+                'amazona_id': request.form.get('amazona_id'),
                 'tiene_deuda': request.form.get('tiene_deuda') == 'on'
             }
 
