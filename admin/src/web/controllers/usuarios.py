@@ -52,14 +52,14 @@ def crear_usuario():
     if request.method == 'POST':
         try:
             data = {
-                'email': request.form['email'],
-                'alias': request.form['alias'],
-                'password': request.form['password'],
-                'activo': request.form['activo'] == 'true',
-                'bloqueado': request.form['bloqueado'] == 'true',
-                'rol_id': request.form['rol_id']
+                'email': request.form.get('email'),
+                'alias': request.form.get('alias'),
+                'password': request.form.get('password'),
+                'activo': request.form.get('activo'),
+                'bloqueado': request.form.get('bloqueado'),
+                'rol_id': request.form.get('rol_id')
             }
-            
+
             validations.validar_crear_usuario(data)
             services.crear_usuario(data)
 
@@ -104,10 +104,12 @@ def bloquear_desbloquear_usuario(user_id):
     1. bloqueado: boolean.
     """
     try:
-        """Conversión del campo a booleano."""
-        bloqueado = request.form.get('bloqueado') == 'true'
-        
-        services.activar_bloquear_usuario(user_id, bloqueado)
+        data = {
+            'bloqueado': request.form.get('bloqueado')
+        }
+
+        validations.validar_bloqueado(data)
+        services.activar_bloquear_usuario(user_id, data['bloqueado'])
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')
@@ -126,9 +128,12 @@ def asignar_desasignar_rol(user_id):
     1. user_id: integer.
     """
     try:
-        rol_id = request.form.get('rol')
-        validations.validar_gestionar_rol_usuario(rol_id)
-        services.gestionar_rol_usuario(user_id, rol_id)
+        data = {
+            'rol_id': request.form.get('rol')
+        }
+
+        validations.validar_rol(data)
+        services.gestionar_rol_usuario(user_id, data['rol_id'])
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')
@@ -158,11 +163,11 @@ def actualizar_usuario(user_id):
 
     if request.method == 'POST':
         data = {
-            'email': request.form['email'],
-            'alias': request.form['alias'],
-            'activo': request.form['activo'] == 'true',
-            'bloqueado': request.form['bloqueado'] == 'true',
-            'rol_id': request.form['rol_id']
+            'email': request.form.get('email'),
+            'alias': request.form.get('alias'),
+            'activo': request.form.get('activo'),
+            'bloqueado': request.form.get('bloqueado'),
+            'rol_id': request.form.get('rol_id')
         }
         
         """Solo actualiza la contraseña en caso de que sea actualizada."""

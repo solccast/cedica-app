@@ -13,7 +13,7 @@ def validar_medio_pago(medio_pago):
         raise ValueError("El campo 'medio de pago' no puede estar vacío.")
     medios_permitidos = [medio.name for medio in MedioDePagoEnum]
     if medio_pago not in medios_permitidos:
-        raise ValueError("El medio de pago proporcionado no es válido.")    
+        raise ValueError("El medio de pago proporcionado no es válido.")
 
 
 def validar_monto(monto):
