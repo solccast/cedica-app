@@ -1,8 +1,8 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
+from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify, session
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
 from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago
-
+from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 
@@ -20,7 +20,10 @@ def list_pagos():
         'order': request.args.get('order', 'asc')
     }
     pagos_paginados = obtener_pagos(filtros, page=page, per_page=per_page)
-    return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados)
+    email = session.get("user")
+    permisos = obtener_permisos_usuario(email)
+    system_admin = es_system_admin(email)
+    return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados, permisos=permisos, system_admin=system_admin)
 
 # Ruta para crear un nuevo pago
 @bp_payments.get('/nuevo')

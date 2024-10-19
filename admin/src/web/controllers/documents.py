@@ -1,4 +1,4 @@
-from admin.src.web.helpers.amazonas import gestionar_permisos
+from src.web.helpers.amazonas import gestionar_permisos
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.amazonas import find_amazona_by_id
 from src.web.helpers.documentos import documents_form, list_documents, get_data_by_document, valid_data, borrar_documento, download_document

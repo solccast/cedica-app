@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
+from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify, session
 from src.core.horses.services.services import (
     crear_caballo, obtener_caballos, obtener_caballo_id, actualizar_caballo, eliminar_caballo
 )
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.horses.validations.validations import validar_caballo
-
+from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
 
@@ -27,10 +27,15 @@ def listar_caballos():
         query = obtener_caballos(filtros)
         caballos = query.paginate(page=page, per_page=per_page, error_out=False)
 
+        email = session.get("user")
+        permisos = obtener_permisos_usuario(email)
+        system_admin = es_system_admin(email)
         return render_template(
             'caballos/list_caballos.html',
             caballos=caballos.items,
-            pagination=caballos
+            pagination=caballos,
+            permisos=permisos,
+            system_admin=system_admin
         )
     except Exception as e:
         print(f"Error al listar caballos: {e}")
