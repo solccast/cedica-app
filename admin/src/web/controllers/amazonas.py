@@ -2,7 +2,7 @@ from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas import gestionar_permisos, list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
 from src.web.helpers.amazonas import validate_fields, list_amazons as get_amazons, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for, session
-from src.core.amazonas import amazonas
+from src.core.amazonas import amazonas, delete_amazona, find_amazona_by_id, update_amazona
 from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
@@ -87,7 +87,7 @@ def create_new_amazon():
 @bp_amazonas.get("/editar/<int:id>")
 @tiene_permiso('ja_show')
 def editar_amazona(id):
-    amazona = amazonas.find_amazona_by_id(id)
+    amazona = find_amazona_by_id(id)
     kwargs = get_create_form()
     kwargs.update(gestionar_permisos())
     return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs)
@@ -97,7 +97,7 @@ def editar_amazona(id):
 @tiene_permiso('ja_update')
 def editar(id):
     amazona = get_data_by_amazona()
-    amazonas.update_amazona(**amazona)
+    update_amazona(**amazona)
     flash("Amazona editada correctamente")
     return redirect(url_for("amazonas.manage_amazonas"))
 
@@ -105,6 +105,6 @@ def editar(id):
 @bp_amazonas.get("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
-    amazonas.delete_amazona(id)
+    delete_amazona(id)
     flash("Amazona/Jinete eliminado correctamente", "success")
     return redirect(url_for('amazonas.manage_amazonas'))

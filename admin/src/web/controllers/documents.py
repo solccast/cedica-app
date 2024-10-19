@@ -6,6 +6,7 @@ from flask import Blueprint, render_template, request, redirect, flash, url_for
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 
+
 @bp_documents.get("/")
 @tiene_permiso('ja_index')
 def manage_documents():
@@ -18,6 +19,7 @@ def manage_documents():
     docs = list_documents(num_page=num_page)
     data = documents_form()
     return render_template("documentos/list_documents.html",controlador="documentos.manage_documents", docs=docs, num_page=num_page, data=data, query_params=query_params) # query=query_params
+
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
 @tiene_permiso('ja_show')

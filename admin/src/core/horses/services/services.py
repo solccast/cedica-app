@@ -44,3 +44,7 @@ def eliminar_caballo(caballo_id):
         raise ValueError("El caballo no existe.")
     db.session.delete(caballo)
     db.session.commit()
+
+
+def get_caballos():
+    return db.session.query(Caballo).all()
