@@ -1,7 +1,7 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.models.amazonas import find_amazona_by_id
+from src.core.amazonas import find_amazona_by_id
 from src.web.helpers.documentos import documents_form, list_documents, get_data_by_document, valid_data, borrar_documento, download_document
-from src.core.models.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
+from src.core.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
@@ -53,8 +53,16 @@ def crear_documento(amazona_id):
     return render_template("documentos/create_document.html", **kwargs)
 
 
-@bp_documents.post("crear_documento")
+@bp_documents.get("/crear_link/<int:amazona_id>")
 @tiene_permiso('ja_create')
+def crear_link(amazona_id):
+    """Retorna el template para visualizar el form de documentos."""
+    kwargs = documents_form()
+    return render_template("documentos/create_link.html", **kwargs)
+
+
+
+@bp_documents.post("crear_documento")
 def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
@@ -79,6 +87,7 @@ def generar_documento():
 
 
 @bp_documents.get("/editar/<int:id>")
+@tiene_permiso('ja_update')
 def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form()
@@ -113,8 +122,9 @@ def editar_documento(id):
 
 
 @bp_documents.post("/editar/<int:id>")
-@tiene_permiso('ja_delete')
+@tiene_permiso('ja_update')
 def actualizar(id):
+    """Actualizo documento asociado a J/A en MinIO/BD"""
     document = get_data_by_document()
     document['id'] = id  
     update_document(**document)
@@ -123,8 +133,9 @@ def actualizar(id):
 
 
 @bp_documents.get("/eliminar/<int:id>")
-@tiene_permiso('ja_delete')
+@tiene_permiso('ja_destroy')
 def eliminar_documentos(id):
+    """Elimino Documento asociado a Amazonas: en MinIO y BD"""
     document = find_document_by_id(id)
     try:
         borrar_documento(document.path_to_doc)
@@ -137,4 +148,5 @@ def eliminar_documentos(id):
 
 @bp_documents.get("/descargar/<int:id>")
 def descargar_documento(id):
+    """Descarga el documento"""
     return download_document(id)

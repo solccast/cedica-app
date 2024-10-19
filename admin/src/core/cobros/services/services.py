@@ -4,7 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import asc, desc, extract
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
-from src.core.models.amazonas import Amazona
+from src.core.amazonas import Amazona
 
 def crear_cobro(data):
     """Creación de un cobro."""

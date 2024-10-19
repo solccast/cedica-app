@@ -3,7 +3,7 @@ from sqlalchemy import Enum
 import enum
 from src.core.database import db
 from src.core.equipo.miembro import Miembro
-from src.core.models.amazonas import Amazona
+from src.core.amazonas import Amazona
 
 """Enum para los medios de pago."""
 class MedioDePagoEnum(enum.Enum):

@@ -1,6 +1,6 @@
 from src.core.users.models.usuario import Usuario
 from src.core.equipo.miembro import Miembro
-from src.core.models.amazonas import Amazona
+from src.core.amazonas import Amazona
 from src.core.cobros.models.cobro import MedioDePagoEnum
 from datetime import datetime
 from sqlalchemy.orm.exc import NoResultFound

@@ -1,4 +1,4 @@
-from src.core.models.amazonas.amazonas import Propuesta_Institucional
+from src.core.amazonas import Propuesta_Institucional
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
 

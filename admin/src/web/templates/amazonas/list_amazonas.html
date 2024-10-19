@@ -42,7 +42,7 @@
                                     </a>
                                 </li>
                             {% endif %}
-                            {% if 'ja_delete' in permisos or system_admin %}
+                            {% if 'ja_destroy' in permisos or system_admin %}
 
                                 <li><a class="dropdown-item text-danger"
                                         href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar

@@ -1,4 +1,4 @@
-from src.core.models.amazonas.amazonas import Amazona
+from src.core.amazonas.amazonas import Amazona
 from src.core.database import db
 from .amazonas import Propuesta_Institucional
 

@@ -1,4 +1,5 @@
-from src.core.models.documentos.documentos import Document
+import datetime
+from src.core.documentos.documentos import Document
 from src.core.database import db
 
 

@@ -2,13 +2,12 @@ from src.web.helpers.documentos import documents_form, list_documents
 from src.web.helpers.validators import validar_propuesta_institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
-from src.core.models.amazonas import get_propuestas_laborales
+from src.core.amazonas import get_propuestas_laborales
 from src.core.horses.services.services import obtener_caballos
 from flask import request, session
 from src.core.users.services import services
-
 from .utils.file_handler import get_json_data_by
-from src.core.models import amazonas as amazons
+from src.core.amazonas import amazonas as amazons
 
 
 def get_profesionales():
@@ -118,20 +117,26 @@ def get_data_by_amazona():
     "auxiliar_de_pista": request.form.get("trackAssistant"),
     }
 
-def validate_fields(amazona):
-    """Valido form de edición/creación de amazonas"""
+
+def validate_fields_in_amazon_form(amazona, campos):
     def existe_contenido(amazona, campos):
         return all(amazona.get(campo) not in [None, ""] for campo in campos)
 
+    campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
+                        "localidad_nacimiento", "numero_personal", "provincia_actual",
+                        "localidad_actual", "posee_beca", "posee_asignacion",
+                        "posee_pension", "obra_social", "dias_de_trabajo"]
+    #  Validación para verificar que no estén vacíos o que sean None
+    existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
+    not_empty_neccesary_fields = validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido(amazona, campos_a_validar)
+
+    return not_empty_neccesary_fields and amazona["edad"] > 0 
+
+
+def validate_fields(amazona):
+    """Valido form de edición/creación de amazonas"""
     try:
-        # Validar los campos obligatorios
-        campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
-                            "localidad_nacimiento", "numero_personal", "provincia_actual",
-                            "localidad_actual", "posee_beca", "posee_asignacion",
-                            "posee_pension", "obra_social"]
-        #  Validación para verificar que no estén vacíos o que sean None
-        existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
-        return validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido(amazona, campos_a_validar)
+        validate_fields_in_amazon_form(amazona=amazona)
     except Exception:
         raise("Error validando los campos de la amazona ingresada")
 

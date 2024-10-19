@@ -1,8 +1,8 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.amazonas_handler import gestionar_permisos, list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
-from src.web.helpers.amazonas_handler import validate_fields, list_amazons as get_amazons, get_data_by_amazona
+from src.web.helpers.amazonas import gestionar_permisos, list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
+from src.web.helpers.amazonas import validate_fields, list_amazons as get_amazons, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for, session
-from src.core.models import amazonas as amazons
+from src.core.amazonas import amazonas
 from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
@@ -75,7 +75,7 @@ def create_new_amazon():
     try:
         # Validar y Guardar en la base de datos
         validate_fields(amazona=amazona)
-        amazons.create_amazona(**amazona)
+        amazonas.create_amazona(**amazona)
         flash('Amazona/Jinete creada/o exitosamente!', 'success')
     except Exception as e:
         flash('Error al crear la amazona: {}'.format(str(e)), 'error')
@@ -87,7 +87,7 @@ def create_new_amazon():
 @bp_amazonas.get("/editar/<int:id>")
 @tiene_permiso('ja_show')
 def editar_amazona(id):
-    amazona = amazons.find_amazona_by_id(id)
+    amazona = amazonas.find_amazona_by_id(id)
     kwargs = get_create_form()
     kwargs.update(gestionar_permisos())
     return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs)
@@ -97,14 +97,14 @@ def editar_amazona(id):
 @tiene_permiso('ja_update')
 def editar(id):
     amazona = get_data_by_amazona()
-    amazons.update_amazona(**amazona)
+    amazonas.update_amazona(**amazona)
     flash("Amazona editada correctamente")
     return redirect(url_for("amazonas.manage_amazonas"))
 
 
 @bp_amazonas.get("/eliminar/<int:id>")
-@tiene_permiso('ja_delete')
+@tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
-    amazons.delete_amazona(id)
+    amazonas.delete_amazona(id)
     flash("Amazona/Jinete eliminado correctamente", "success")
     return redirect(url_for('amazonas.manage_amazonas'))

@@ -6,7 +6,7 @@ from flask import request
 from flask import current_app
 from flask import request, flash, redirect,current_app
 from ulid import ULID
-from src.core.models import documentos as documents
+from src.core import documentos as documents
 from src.web.storage import client 
 
 
@@ -49,15 +49,17 @@ def validate_extension(file):
 def get_data_by_document():
     """Obtiene los datos del form. para crear/editar docs asociados a amazonas"""
     document_path = None
-    try:
-        document_path = guardar_documento(request.files.get("file"), modulo="public")
+    try:    #Intento guardar doc en MinIO
+        if not request.form.get("es_enlace"):
+            document_path = guardar_documento(request.files.get("file"), modulo="public")
     except Exception as e:
         flash(f"No se pudo guardar el documento: {str(e)}")
     
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
-        "es_enlace": request.form.get("es_enlace") == 'on',
+        "es_enlace": request.form.get("es_enlace") == 'send',
+        "enlace": request.form.get("enlace"),
         "amazona_id": request.form.get("amazona_id"),
         "path_to_doc": document_path
     }
