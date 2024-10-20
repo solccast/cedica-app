@@ -21,7 +21,8 @@ def manage_documents():
     kwargs.update(gestionar_permisos())
     return render_template("documentos/list_documents.html",
                             controlador="documentos.manage_documents",
-                            docs=docs, num_page=num_page, query_params=query_params, **kwargs) # query=query_params
+                            docs=docs, num_page=num_page,
+                            query_params=query_params, **kwargs) 
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
@@ -39,21 +40,18 @@ def manage_documents_by(amazona_id):
     if not docs:
         flash("No posee asociados documentos dicha amazona.")
     kwargs = gestionar_permisos()
-    data = documents_form()
-    return render_template(
-    "documentos/list_documents.html",
-    controlador="documentos.manage_documents_by",
-    amazona_id=amazona_id,  # Esto asegura que el ID esté disponible en la plantilla
-    query=query_params,
-    docs=docs, data=data,
-    num_page=num_page, **kwargs)
+    kwargs.update(documents_form(amazona_id))
+    return render_template("documentos/list_documents.html",
+                            controlador="documentos.manage_documents_by",
+                            query_params=query_params, docs=docs,
+                            num_page=num_page, **kwargs)
 
 
 @bp_documents.get("/crear_documento/<int:amazona_id>")
 @tiene_permiso('ja_create')
 def crear_documento(amazona_id):
     """Retorna el template para visualizar el form de documentos."""
-    kwargs = documents_form()
+    kwargs = documents_form(amazona_id)
     return render_template("documentos/create_document.html", **kwargs)
 
 
@@ -61,9 +59,8 @@ def crear_documento(amazona_id):
 @tiene_permiso('ja_create')
 def crear_link(amazona_id):
     """Retorna el template para visualizar el form de documentos."""
-    kwargs = documents_form()
+    kwargs = documents_form(amazona_id)
     return render_template("documentos/create_link.html", **kwargs)
-
 
 
 @bp_documents.post("crear_documento")

@@ -20,7 +20,7 @@
                 <label for="tipo" class="form-label">Criterio de búsqueda:</label>
                 <select class="form-select" id="tipo" name="tipo">
                     <option selected>Seleccionar tipo</option>
-                    {% for field in data["seeker_filters"] %}
+                    {% for field in seeker_filters %}
                     <option value="{{ field.lower() }}" {% if request.args.get('tipo')==field.lower() %}selected{% endif
                         %}>{{ field }}</option>
                     {% endfor %}
