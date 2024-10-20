@@ -480,46 +480,45 @@ def run():
     print("Amazonas creados correctamente.")
 
 
-    caballo1 = crear_caballo(
-        id=1,
-        nombre="Relámpago",
-        fecha_nacimiento="2018-5-10",
-        genero="Macho",
-        raza="Pura Sangre",
-        pelaje="Negro",
-        tipo_adquisicion="Compra",
-        fecha_ingreso="2021-3-15",
-        ubicacion_asignada="Establo 1",
-        entrenadores=["Juan Pérez", "Carlos López"],
-        actividad_asignada="Carreras"
-    )
+    caballo1 = crear_caballo({
+        "nombre":"Relámpago",
+        "fecha_nacimiento":"2018-5-10",
+        "genero":"Macho",
+        "raza":"Pura Sangre",
+        "pelaje":"Negro",
+        "tipo_adquisicion":"Compra",
+        "fecha_ingreso": "2021-3-15",
+        "ubicacion_asignada": "Establo 1",
+        "entrenadores":["Juan Pérez", "Carlos López"],
+        "actividad_asignada": "Carreras"
+    })
 
-    caballo2= crear_caballo(
-        id=2,
-        nombre="Nube",
-        fecha_nacimiento="2020-7-22",
-        genero="Hembra",
-        raza="Criollo",
-        pelaje="Blanco",
-        tipo_adquisicion="Donación",
-        fecha_ingreso="2022-4-12",
-        ubicacion_asignada="Establo 3",
-        entrenadores=["Ana Martínez"],
-        actividad_asignada="Equinoterapia"
-    )
-    caballo3= crear_caballo(
-        id=3,
-        nombre="Tormenta",
-        fecha_nacimiento="2021-3-15",  
-        genero="Macho",
-        raza="Mestizo",
-        pelaje="Gris",
-        tipo_adquisicion="Rescate",
-        fecha_ingreso="2023-1-8",
-        ubicacion_asignada="Paddock 2",
-        entrenadores=["Luis González", "María García"],
-        actividad_asignada="Entrenamiento"
-    )
+    caballo2= crear_caballo({
+        "nombre":"Nube",
+        "fecha_nacimiento":"2020-7-22",
+        "genero":"Hembra",
+        "raza":"Criollo",
+        "pelaje":"Blanco",
+        "tipo_adquisicion":"Donación",
+        "fecha_ingreso":"2022-4-12",
+        "ubicacion_asignada":"Establo 3",
+        "entrenadores":["Ana Martínez"],
+        "actividad_asignada":"Equinoterapia"
+    })
+
+    caballo3= crear_caballo({
+        "nombre": "Tormenta",
+        "fecha_nacimiento": "2021-3-15",
+        "genero":"Macho",
+        "raza":"Mestizo",
+        "pelaje":"Gris",
+        "tipo_adquisicion":"Rescate",
+        "fecha_ingreso":"2023-1-8",
+        "ubicacion_asignada":"Paddock 2",
+        "entrenadores":["Luis González", "María García"],
+        "actividad_asignada":"Entrenamiento"
+    })
+    
 
     for i in range(1, 10):
         cobro = {
