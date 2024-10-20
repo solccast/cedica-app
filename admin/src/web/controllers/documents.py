@@ -49,7 +49,7 @@ def manage_documents_by(amazona_id):
     num_page=num_page, **kwargs)
 
 
-@bp_documents.get("/crear_documento/<int:amazona_id>")
+@bp_documents.get("/formulario_documento/<int:amazona_id>")
 @tiene_permiso('ja_create')
 def crear_documento(amazona_id):
     """Retorna el template para visualizar el form de documentos."""
@@ -66,7 +66,7 @@ def crear_link(amazona_id):
 
 
 
-@bp_documents.post("crear_documento")
+@bp_documents.post("/crear_documento")
 def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
