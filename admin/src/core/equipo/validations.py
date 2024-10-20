@@ -1,19 +1,34 @@
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
 
+
 def validar_profesion(nombre_profesion):
+    """
+    Valida que la profesion sea una de las profesiones definidas en el enum Profesion
+    """
     return hasattr(Profesion, nombre_profesion)
 
 
 def validar_puesto_laboral(nombre_puesto):
+    """
+    Valida que el puesto laboral sea uno de los puestos laborales definidos en el enum PuestoLaboral
+    """
     return hasattr(PuestoLaboral, nombre_puesto)
 
 
 def validar_condicion(nombre_condicion):
+    """
+    Valida que la condicion sea una de las condiciones definidas en el enum Condicion
+    """
     return hasattr(Condicion, nombre_condicion)
 
+
 def validar_email(email):
+    """
+    Verifica que el email del nuevo miembro no se encuentre actualmente en la base de datos
+    """
     return not bool(equipo.find_miembro_by_email(email))
+
 
 def corregir_fecha(fecha):
     """
@@ -27,8 +42,8 @@ def verificar_dni(dni):
     """
     Verifica que el dni del nuevo miembro no se encuentre actualmente en la base de datos
     """
-
     return not bool(equipo.find_miembro_by_dni(dni))
+
 
 def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
     """
@@ -39,8 +54,10 @@ def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
     return True
     
 
-
 def validar_crear_miembro(data):
+    """
+    Validaciones para la creación de un nuevo miembro.
+    """
     if not verificar_dni(data['dni']):
         raise ValueError("El DNI ya está registrado.")
     
@@ -61,6 +78,9 @@ def validar_crear_miembro(data):
 
 
 def validar_editar_miembro(id, request):
+    """
+    Validaciones para la edición de un miembro.
+    """
     miembro_actual = equipo.find_miembro_by_id(id)
 
     if request.form['dni'] != miembro_actual.dni and not verificar_dni(request.form['dni']):

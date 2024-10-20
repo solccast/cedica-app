@@ -47,7 +47,7 @@ def manage_documents_by(amazona_id):
                             num_page=num_page, **kwargs)
 
 
-@bp_documents.get("/crear_documento/<int:amazona_id>")
+@bp_documents.get("/formulario_documento/<int:amazona_id>")
 @tiene_permiso('ja_create')
 def crear_documento(amazona_id):
     """Retorna el template para visualizar el form de documentos."""
@@ -63,7 +63,7 @@ def crear_link(amazona_id):
     return render_template("documentos/create_link.html", **kwargs)
 
 
-@bp_documents.post("crear_documento")
+@bp_documents.post("/crear_documento")
 def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
@@ -85,14 +85,13 @@ def generar_documento():
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
 
 
-
-
 @bp_documents.get("/editar/<int:id>")
 @tiene_permiso('ja_update')
 def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form()
     return render_template("documentos/create_document.html", doc=document, **kwargs)
+
 
 @bp_documents.post("/editar/<int:id>")
 def editar_documento(id):
@@ -119,7 +118,6 @@ def editar_documento(id):
         return redirect(url_for("documentos.editar_documento", id=id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
-
 
 
 @bp_documents.post("/editar/<int:id>")

@@ -26,7 +26,7 @@ Generar Documento
     {% endwith %}
     <div class="col-md-8 offset-md-2">
         <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
-        {% endif %}
+        
         <form class="needs-validation" method="POST" enctype="multipart/form-data"
             action="{% if doc %}{{ url_for('documentos.mostrar_editar_documento', id=doc.id) }}{% else %}{{ url_for('documentos.generar_documento') }}{% endif %}">
             <input type="hidden" name="amazona_id" value="{{ amazona_id }}">
