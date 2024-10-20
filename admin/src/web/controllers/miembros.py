@@ -167,8 +167,6 @@ def editar_miembro_post(id):
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")
 
-    email = session.get("user")
-    permisos = services.obtener_permisos_usuario(email)
 
     return redirect(url_for("miembros.buscar_miembros"))
 
@@ -230,7 +228,15 @@ def buscar_miembros():
     permisos = services.obtener_permisos_usuario(session.get("user"))
     system_admin = usuario_actual.rol.nombre == "System Admin"
 
-    return render_template("miembros/lista.html", permisos=permisos,controlador="miembros.buscar_miembros" ,miembros=resultado, query=queryparams, headers=headers, puestos=puestos, usuarios_disponibles=usuarios_disponibles, system_admin=system_admin)
+    return render_template("miembros/lista.html", 
+                           permisos=permisos,
+                           controlador="miembros.buscar_miembros" ,
+                           miembros=resultado, 
+                           query=queryparams, 
+                           headers=headers, 
+                           puestos=puestos, 
+                           usuarios_disponibles=usuarios_disponibles, 
+                           system_admin=system_admin)
 
 
 

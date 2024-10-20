@@ -16,9 +16,11 @@
 <h1>Listado de miembros</h1>
 </div>
 <div class="col-md-4 align-self-end ms-2">
+{%if system_admin or 'miembro_create' in permisos%}
 <form action="{{url_for('miembros.crear_miembro')}}" method="get">
   <button type="submit" class="btn btn-success">Crear nuevo miembro</button>
 </form>
+{%endif%}
 </div>
 <div> <!--Contenedor de toda la table -->
   <table class="table">
