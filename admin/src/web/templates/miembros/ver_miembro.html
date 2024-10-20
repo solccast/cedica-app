@@ -53,8 +53,8 @@ Información del miembro
             {%endif%}
         </li>
     </ul>
-
-    
+    <!-- Botón para volver al listado. -->
+    <a href="{{ url_for('miembros.buscar_miembros') }}" class="btn btn-secondary mt-3">Volver atrás</a>
 </div>
 {% else %}
 <h1> No tienes permisos para acceder a este sitio </h1>

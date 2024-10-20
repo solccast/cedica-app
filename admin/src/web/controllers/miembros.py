@@ -1,16 +1,12 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, session, jsonify
 from src.core import equipo
-from src.web.helpers import validators
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
 from src.core.equipo.miembro import Profesion
-from src.core.equipo.miembro import Miembro
 from src.core.users.services import services
-from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.models.usuario import Usuario
-from src.core.users.models.rol import Rol
-from src.web.helpers import documentos
 from src.core.equipo import validations 
+from src.core.users.decorators.decorators import tiene_permiso
+from src.web.helpers import documentos
 
 bp_miembros = Blueprint("miembros", __name__, url_prefix="/miembros")  
 
@@ -38,7 +34,7 @@ def ver_miembro(id):
 @tiene_permiso("miembro_create")
 def crear_miembro():
     """
-    Retorna el formulario para crear un miembro
+    Ruta que retorna el formulario para crear un nuevo miembro
     """
     profesiones = Profesion
     puestos = PuestoLaboral
@@ -49,7 +45,14 @@ def crear_miembro():
 
     permisos = services.obtener_permisos_usuario(session.get("user"))
     queryparams = request.args.to_dict()
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=None, permisos=permisos, **queryparams, system_admin=system_admin)
+    return render_template("miembros/crear_usuario.html", 
+                           profesiones=profesiones, 
+                           condicion=condicion, 
+                           puestos=puestos, 
+                           miembro=None, 
+                           permisos=permisos, 
+                           **queryparams, 
+                           system_admin=system_admin)
 
 
 @bp_miembros.post("/crear")
@@ -57,6 +60,27 @@ def crear_miembro():
 def crear_miembro_post():
     """
     Crea un miembro con los datos del formulario y redirige a la lista de miembros
+    Recibe:
+    1. nombre: string.
+    2. apellido: string.
+    3. dni: string.
+    4. email: string.
+    5. domicilio: string.
+    6. localidad: string.
+    7. telefono: string.
+    8. fecha_inicio: Date.
+    9. fecha_cese: Date.
+    10. nombre_contacto_emergencia: string.
+    11. telefono_contacto_emergencia: string.
+    12. puesto_laboral: string.
+    13. profesion: string.
+    14. obra_social: string.
+    15. nro_afiliado: string.
+    16. condicion: string.
+    17. activo: boolean.
+    18. titulo: file.
+    19. copia_dni: file.
+    20. cv_actualizado: file.
     """
 
     miembro_data = {
@@ -117,7 +141,13 @@ def editar_miembro(id):
     usuario_actual=services.obtener_usuario_email(session.get("user"))
     system_admin = usuario_actual.rol.nombre == "System Admin"
 
-    return render_template("miembros/crear_usuario.html", profesiones=profesiones, condicion=condicion, puestos=puestos, miembro=miembro, permisos=permisos, system_admin=system_admin)
+    return render_template("miembros/crear_usuario.html", 
+                            profesiones=profesiones, 
+                            condicion=condicion, 
+                            puestos=puestos, 
+                            miembro=miembro, 
+                            permisos=permisos, 
+                            system_admin=system_admin)
 
 
 @bp_miembros.post("/editar/<int:id>")
@@ -125,8 +155,29 @@ def editar_miembro(id):
 def editar_miembro_post(id):
     """
     Edita un miembro con los datos del formulario y redirige a la lista de miembros
+    Recibe:
+    1. id: integer.
+    2. nombre: string.
+    3. apellido: string.
+    4. dni: string.
+    5. email: string.
+    6. domicilio: string.
+    7. localidad: string.
+    8. telefono: string.
+    9. fecha_inicio: Date.
+    10. fecha_cese: Date.
+    11. nombre_contacto_emergencia: string.
+    12. telefono_contacto_emergencia: string.
+    13. puesto_laboral: string.
+    14. profesion: string.
+    15. obra_social: string.
+    16. nro_afiliado: string.
+    17. condicion: string.
+    18. activo: boolean.
+    19. titulo: file.
+    20. copia_dni: file.
+    21. cv_actualizado: file.
     """
-
     if id is None:
         return jsonify({"mensaje": "Id invalido"})
     
@@ -149,7 +200,7 @@ def editar_miembro_post(id):
         "localidad": request.form.get("localidad"),
         "telefono": request.form.get("telefono"),
         "fecha_inicio": request.form.get("fecha_inicio"),
-        "fecha_cese": validators.corregir_fecha(request.form.get("fecha_cese")),
+        "fecha_cese": validations.corregir_fecha(request.form.get("fecha_cese")),
         "nombre_contacto_emergencia": request.form.get("nombre_contacto_emergencia"),
         "telefono_contacto_emergencia": request.form.get("telefono_contacto_emergencia"),
         "profesion": Profesion[request.form.get("profesion")],
@@ -163,10 +214,8 @@ def editar_miembro_post(id):
         "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url # Asigna la URL del CV actualizado si existe
     }
         
-
     equipo.update_miembro(**miembro_nueva_info)
     flash("Miembro editado correctamente")
-
 
     return redirect(url_for("miembros.buscar_miembros"))
 
@@ -177,6 +226,8 @@ def editar_miembro_post(id):
 def eliminar_miembro(miembro_id):
     """
     Elimina un miembro y redirige a la lista de miembros
+    Recibe:
+    1. miembro_id: integer.
     """
     equipo.delete_miembro(miembro_id)
     flash("Miembro eliminado correctamente")
@@ -187,9 +238,10 @@ def eliminar_miembro(miembro_id):
 @tiene_permiso("miembro_update")
 def des_asociar_usuario_post(miembro_id):
     """
-    Desasocia o asocia, según corresponda, un miembro a un usuario  
+    Desasocia o asocia, según corresponda, un miembro a un usuario
+    Recibe: 
+    1. miembro_id: integer.  
     """
-
     usuario_email = request.form.get("usuario_email")
 
     try:
@@ -205,13 +257,20 @@ def des_asociar_usuario_post(miembro_id):
 @tiene_permiso("miembro_index")
 def buscar_miembros():
     """
-    
-    :return: render_template
+    Ruta para obtener la lista de miembros. Se obtienen los miembros según los filtros ingresados. 
+    En caso de no haber filtros, se obtienen todos los miembros ordenados por nombre.
+    Recibe los parámetros opcionales: 
+    1. term: string.
+    2. tipo: nombre, apellido, dni, email.
+    3. orden: asc/desc.
+    4. page: integer.
+    5. puesto_laboral: Administrativo, terapeuta, Conductor, etc.
+    7. estado: ambos, activo, no activos.
     """
-
     queryparams = request.args.to_dict()
     
-    if(queryparams.get('tipo') == 'dni' and not(queryparams.get('term')).isdigit()):
+    if(queryparams.get('tipo') == 'dni' 
+       and not(queryparams.get('term')).isdigit()):
         flash("El DNI debe ser un número", "danger")
         return redirect(url_for("miembros.buscar_miembros"))
     
@@ -229,14 +288,14 @@ def buscar_miembros():
     system_admin = usuario_actual.rol.nombre == "System Admin"
 
     return render_template("miembros/lista.html", 
-                           permisos=permisos,
-                           controlador="miembros.buscar_miembros" ,
-                           miembros=resultado, 
-                           query=queryparams, 
-                           headers=headers, 
-                           puestos=puestos, 
-                           usuarios_disponibles=usuarios_disponibles, 
-                           system_admin=system_admin)
+        permisos=permisos,
+        controlador="miembros.buscar_miembros" ,
+        miembros=resultado, 
+        query=queryparams, 
+        headers=headers, 
+        puestos=puestos, 
+        usuarios_disponibles=usuarios_disponibles, 
+        system_admin=system_admin)
 
 
 
