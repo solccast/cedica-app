@@ -21,7 +21,7 @@ def obtener_caballos(filtros):
         print(f"Error en la consulta: {e}")
         raise
 
-def crear_caballo(**data):
+def crear_caballo(data):
     
     validar_caballo(data)
     nuevo_caballo = Caballo(**data)

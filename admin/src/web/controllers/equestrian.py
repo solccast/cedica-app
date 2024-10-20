@@ -84,7 +84,11 @@ def detalle_caballo(id):
     if not caballo:
         flash("Caballo no encontrado", "danger")
         return redirect(url_for('caballos.listar_caballos'))
-    return render_template('caballos/detalle_caballo.html', caballo=caballo)
+    
+    email = session.get("user")
+    permisos = obtener_permisos_usuario(email)
+    system_admin = es_system_admin(email)
+    return render_template('caballos/detalle_caballo.html', caballo=caballo, permisos=permisos, system_admin=system_admin)
 
 # Ruta para editar un caballo existente
 @bp_caballos.get('/<int:id>/editar')
@@ -94,7 +98,11 @@ def editar_caballo(id):
     if not caballo:
         flash("Caballo no encontrado", "danger")
         return redirect(url_for('caballos.listar_caballos'))
-    return render_template('caballos/form_caballo.html', caballo=caballo)
+    
+    email = session.get("user")
+    permisos = obtener_permisos_usuario(email)
+    system_admin = es_system_admin(email)
+    return render_template('caballos/form_caballo.html', caballo=caballo, permisos=permisos, system_admin=system_admin)
 
 @bp_caballos.post('/<int:id>/editar')
 @tiene_permiso('ecuestre_update')

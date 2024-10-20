@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Listado de Caballos</h2>
-    {% if 'ecuestre_create' in permisos %}
+    {% if 'ecuestre_create' in permisos or system_admin %}
     <a href="{{ url_for('caballos.nuevo_caballo') }}" class="btn btn-success">Agregar Caballo</a>
     {% endif %}
 </div>
@@ -47,13 +47,13 @@
             <td>{{ caballo.actividad_asignada }}</td>
             <td>{{ caballo.fecha_ingreso }}</td>
             <td>
-                {% if 'ecuestre_show' in permisos or 'administracion_show' in permisos or 'tecnica_show' in permisos %}
+                {% if 'ecuestre_show' in permisos or system_admin %}
                 <a href="{{ url_for('caballos.detalle_caballo', id=caballo.id) }}" class="btn btn-info btn-sm">Ver</a>
                 {% endif %}
-                {% if 'ecuestre_update' in permisos %}
+                {% if 'ecuestre_update' in permisos or system_admin %}
                 <a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning btn-sm">Editar</a>
                 {% endif %}
-                {% if 'ecuestre_destroy' in permisos %}
+                {% if 'ecuestre_destroy' in permisos or system_admin %}
                 <form action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" method="POST" class="d-inline">
                     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                 </form>
