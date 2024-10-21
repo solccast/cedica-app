@@ -54,7 +54,7 @@ def get_data_by_document():
         if not request.form.get("es_enlace"):
             document_path = guardar_documento(request.files.get("file"), modulo="public")
     except Exception as e:
-        flash(f"No se pudo guardar el documento: {str(e)}")
+        print(f"No se pudo guardar el documento: {str(e)}")
     
     return {
         "titulo": request.form.get("title"),

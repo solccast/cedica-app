@@ -45,7 +45,7 @@
                 <td>{{ document.id }}</td>
                 <td>{{ document.titulo }}</td>
                 <td>{{ document.tipo }}</td>
-                <td>{{ document.fecha_subida }}</td>
+                <td>{{ document.fecha_subida.strftime('%Y-%m-%d') }}</td>
                 <td>
                     {% if document.es_enlace %}Link{% else %}Documento{% endif %}
                 </td>

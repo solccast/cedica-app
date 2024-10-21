@@ -79,8 +79,10 @@ def generar_documento():
         create_document(**kwargs)
         flash("Documento creado con éxito.")
     except Exception as e:
-        flash(f"Error al crear el documento: {str(e)}")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+        flash(f"Error al crear el documento, algún valor no es válido")
+        redirect_controller = "documentos.crear_documento" if not kwargs["es_enlace"] else "documentos.crear_link"
+
+        return redirect(url_for(redirect_controller, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
 
