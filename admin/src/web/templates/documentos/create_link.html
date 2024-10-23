@@ -11,18 +11,6 @@ Generar Link
 {% endblock %}
 {% block content %}
 <div class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="container mt-3">
-        {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
     <div class="col-md-8 offset-md-2">
         <h4 class="mb-3">Ingrese los datos para registrar un enlace</h4>
         <form class="needs-validation" method="POST" enctype="multipart/form-data"
@@ -52,7 +40,7 @@ Generar Link
                 <div class="col-md-6">
                     <label for="enlace" class="form-label">Ingrese Contenido</label>
                     <input type="text" class="form-control" name="enlace" id="enlace" placeholder="https://drive.google.com/drive/my-folder/cv" required=""
-                        value={{ doc.enlace if doc else '' }}>
+                        value="{{ doc.path_to_doc if doc else '' }}">
                     <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
                 </div>
             

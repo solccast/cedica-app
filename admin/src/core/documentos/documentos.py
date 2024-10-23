@@ -2,6 +2,20 @@ import enum
 from src.core.database import db
 from datetime import timezone, datetime
 
+"""Enum para los tipos de documentos."""
+class Tipos_Documentos(enum.Enum):
+    ENTREVISTA = "Entrevista"
+    EVALUACION = "Evaluación"
+    PLANIFICACIONES = "Planificaciones"
+    EVOLUACION = "Evolución"
+    CRONICA = "Crónicas"
+    DOCUMENTAL = "Documental"
+
+
+    @classmethod
+    def valores(cls):
+        return [item.value for item in cls]
+
 
 class Extensions(enum.Enum):
     PDF = 'pdf'
@@ -16,6 +30,7 @@ class Extensions(enum.Enum):
     def valores(cls):
         return [item.value for item in cls]
 
+
 class Document(db.Model):
     __tablename__ = 'documentos'
     
@@ -23,7 +38,6 @@ class Document(db.Model):
     titulo = db.Column(db.String(100), nullable=False)
     tipo = db.Column(db.String(100), nullable=False)
     es_enlace = db.Column(db.Boolean, nullable=False)   
-    enlace = db.Column(db.String(400), nullable=True)  # Cambiado a String para almacenar URL si es necesario
     fecha_subida = db.Column(db .DateTime, default=lambda: datetime.now(timezone.utc))
     amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
     path_to_doc = db.Column(db.String(200), nullable=True)

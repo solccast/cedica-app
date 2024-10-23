@@ -33,9 +33,9 @@
             <tr>
                 <th>#</th>
                 <th>Titulo</th>
-                <th>Categoria</th>
-                <th>Fecha Subida</th>
                 <th>Tipo</th>
+                <th>Fecha Subida</th>
+                <th>Doc/Enlace</th>
                 <th class="scope my-4">Acciones</th>
             </tr>
         </thead>
@@ -47,7 +47,7 @@
                 <td>{{ document.tipo }}</td>
                 <td>{{ document.fecha_subida.strftime('%Y-%m-%d') }}</td>
                 <td>
-                    {% if document.es_enlace %}Link{% else %}Documento{% endif %}
+                    {% if document.es_enlace %}Enlace{% else %}Documento{% endif %}
                 </td>
                 <td>
                     <div class="btn-group">
@@ -61,9 +61,9 @@
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
                             {% endif %}
                             {% if document.es_enlace %}
-                                <li><a href="{{doc_url(documento.enlace)}}">Click para acceder al archivo </a></li>
+                                <li><a class="dropdown-item" href="{{ document.path_to_doc }}">Ir al documento</a></li>
                             {% else %}
-                                <li><a class="dropdown-item" href="{{ url_for('documentos.descargar_documento', id=document.id) }}">Descargar</a></li>
+                                <li><a class="dropdown-item" href="{{ doc_url(document.path_to_doc) }}">Descargar</a></li>
                             {% endif %}
 
                         </ul>

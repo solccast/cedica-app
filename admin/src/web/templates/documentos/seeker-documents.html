@@ -1,21 +1,16 @@
 <div class="container mt-4 mb-4">
     <form method="GET" action="{{ url_for('documentos.manage_documents') }}">
         <div class="row g-3 align-items-end">
-            <!-- Botón de Reiniciar Filtros -->
             <div class="col-md-2">
                 <a class="btn btn-light" href="{{ url_for('documentos.manage_documents') }}">
                     <i class="fas fa-sync-alt"></i> Reiniciar Filtros
                 </a>
             </div>
-
-            <!-- Campo de Búsqueda por Nombre -->
             <div class="col-md-3">
                 <label for="term" class="form-label">Texto de b&uacute;queda</label>
                 <input type="text" class="form-control" id="texto" name="term" placeholder="Ej.  2024/10/16 o 2024-10-10"
                     value="{{query.term if query else ''}}">
             </div>
-
-            <!-- Filtro por Tipo -->
             <div class="col-md-3">
                 <label for="tipo" class="form-label">Criterio de búsqueda:</label>
                 <select class="form-select" id="tipo" name="tipo">
@@ -26,8 +21,6 @@
                     {% endfor %}
                 </select>
             </div>
-
-            <!-- Sele   t de Ordenar -->
             <div class="col-md-2">
                 <label for="orden" class="form-label">Ordenar:</label>
                 <select class="form-select" id="orden" name="orden">
@@ -35,8 +28,6 @@
                     <option value="desc" {% if request.args.get('orden')=='desc' %}selected{% endif %}>Nombre Z-A ↓</option>
                 </select>
             </div>
-
-            <!-- Botón de Filtrar -->
             <div class="col-md-1 d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary">Filtrar</button>
             </div>
