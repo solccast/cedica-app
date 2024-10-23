@@ -83,7 +83,7 @@ def guardar_en_minio():
     return document_path
 
 
-def generar_url_firmada(object_name, bucket_name="grupo-12", expiration=timedelta(minutes=15)):
+def generar_url_firmada(object_name, bucket_name="grupo12", expiration=timedelta(minutes=15)):
     """
      Genera una URL firmada para descargar un archivo de MinIO.
     
@@ -146,7 +146,7 @@ def guardar_documento(file, modulo: str):
     try:
         size = fstat(file.fileno()).st_size
         res = client.put_object(
-            "grupo-12", new_name, file, size, content_type=file.content_type
+            "grupo12", new_name, file, size, content_type=file.content_type
         )
         print(f"{res.object_name} subido correctamente a MinIO")
     except Exception as e:
@@ -159,7 +159,7 @@ def borrar_documento(path_to_doc: str):
     """Borra un documento existente en MinIO dado su path."""
     client = current_app.storage._client
     try:
-        client.remove_object('grupo-12',path_to_doc)
+        client.remove_object('grupo12',path_to_doc)
         print(f"Documento {path_to_doc} eliminado correctamente.")
     except S3Error as e:
         print(f"S3 Error al eliminar el documento: {e}")
