@@ -7,9 +7,9 @@ from src.core.horses.validations.validations import validar_caballo
 from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 from werkzeug.utils import secure_filename
 import io
-from src.web.storage import storage  # Importa tu configuración de MinIO
 from src.core.database import db
 from src.core.horses.documentos.documento import Documento
+from src.web.storage import storage
 
 bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
 
