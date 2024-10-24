@@ -70,7 +70,7 @@ def get_data_by_document():
 def valid_data(d, file):
     return lambda d: all(valor not in [None, '', [], {}] for valor in d.values()) and validate_extension(file)
 
-def generar_url_firmada(object_name, bucket_name="grupo-12", expiration=timedelta(minutes=15)):
+def generar_url_firmada(object_name, bucket_name="grupo12", expiration=timedelta(minutes=15)):
     """
      Genera una URL firmada para descargar un archivo de MinIO.
     
@@ -175,3 +175,13 @@ def borrar_documento(path_to_doc: str):
     except Exception as e:
         print(f"Error inesperado al eliminar el documento: {e}")
         raise
+
+
+def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes
+    """
+    Valida que el tamaño de los archivos subidos no exceda el límite permitido.
+    """
+    for file in files.values():  # Itera sobre todos los archivos subidos
+        if file and fstat(file.fileno()).st_size > max_size:
+            raise ValueError("El tamaño del archivo excede el límite permitido.")
+    return True

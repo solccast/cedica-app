@@ -34,8 +34,8 @@
     </div>
     <div class="mb-3">
         <label for="DNI" class="form-label">DNI</label>
-        <input type="text" name="dni" class="form-control" id="form_dni" required
-        value="{{ miembro.dni if miembro else '' }}"> 
+        <input type="number" name="dni" class="form-control" id="form_dni" required
+        value="{{ miembro.dni if miembro else '' }}" minlength="7"> 
     </div>
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -54,7 +54,7 @@
     </div>
     <div class="mb-3">
         <label for="telefono" class="form-label">Telefono</label>
-        <input type="tel" name="telefono" class="form-control" id="form_telefono" required
+        <input type="tel" name="telefono" class="form-control" id="form_telefono" required placeholder="Sólo números de hasta 10 dígitos de extensión" pattern="[0-9]{10}"
         value="{{ miembro.telefono if miembro else '' }}"> 
     </div>
     <div class="mb-3">
@@ -89,7 +89,7 @@
     </div>
     <div class="mb-3">
         <label for="fecha_inicio" class="form-label">Fecha de inicio</label>  
-        <input type="date" name="fecha_inicio" class="form-control" id="form_fecha_inicio" required
+        <input type="date" name="fecha_inicio" class="form-control" id="form_fecha_inicio" required max=""
         value="{{ miembro.fecha_inicio.strftime('%Y-%m-%d') if miembro and miembro.fecha_inicio else '' }}">
     </div>
     <div class="mb-3"> <!-- Si el usuario no tiene fecha de cese, se deja en blanco -->
@@ -103,8 +103,10 @@
         <input type="text" class="form-control" placeholder="Nombre del contacto" name="nombre_contacto_emergencia"
         value="{{ miembro.nombre_contacto_emergencia if miembro and miembro.nombre_contacto_emergencia else '' }}">
         <label for="telefono_contacto_emergencia"></label>
-        <input type="text" class="form-control" placeholder="Telefono" name="telefono_contacto_emergencia"
-        value="{{ miembro.telefono_contacto_emergencia if miembro and miembro.telefono_contacto_emergencia else '' }}">
+        <input type="tel" class="form-control" name="telefono_contacto_emergencia"
+        value="{{ miembro.telefono_contacto_emergencia if miembro and miembro.telefono_contacto_emergencia else '' }}"
+        placeholder="Sólo números de hasta 10 dígitos de extensión" pattern="[0-9]{10}"
+        >
     </div>
     <div class="mb-3 mt-2">
         <label for="obra_social" class="form-label">Obra social</label>
@@ -113,7 +115,7 @@
     </div>
     <div class="mb-3">
         <label for="numero_afiliado" class="form-label">Numero de afiliado</label>
-        <input type="text" class="form-control" id="form_numero_afiliado" name="nro_afiliado"
+        <input type="number" class="form-control" id="form_numero_afiliado" name="nro_afiliado"
         value="{{ miembro.nro_afiliado if miembro else '' }}">
     </div>
     <div class="mb-3">
@@ -191,6 +193,9 @@ function addFileValidationListener(inputId, maxSizeInMB) {
         }
     });
 }
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('form_fecha_inicio').setAttribute('max', today);
 
 addFileValidationListener('file_titulo', 10);        
 addFileValidationListener('file_copia_dni', 10);     
