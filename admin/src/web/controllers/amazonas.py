@@ -48,12 +48,11 @@ def manage_amazonas():
         amazonas = get_amazons(num_page=num_page)  # Cargar todos en caso de error
 
     kwargs = gestionar_permisos()
-    select_filters = list_and_filters()
+    kwargs.update(list_and_filters())
     return render_template("amazonas/list_amazonas.html",
-                           controlador="amazonas.manage_amazonas",
+                            controlador="amazonas.manage_amazonas",
                             query=query_params, amazonas=amazonas,
-                            data=select_filters, num_page=num_page,
-                            **kwargs)
+                            num_page=num_page, **kwargs)
 
 
 @bp_amazonas.get("amazon_create")

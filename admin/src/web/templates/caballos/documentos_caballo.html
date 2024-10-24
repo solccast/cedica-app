@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Documentos de {{ caballo.nombre }}</h2>
+
+<!-- Formulario para filtrar documentos -->
+<form method="GET" action="{{ url_for('caballos.documentos_caballo', id=caballo.id) }}">
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <input type="text" name="nombre" class="form-control" placeholder="Buscar por nombre" value="{{ request.args.get('nombre', '') }}">
+        </div>
+        <div class="col-md-4">
+            <select name="tipo_documento" class="form-select">
+                <option value="">Filtrar por tipo de documento</option>
+                <option value="Ficha General" {% if request.args.get('tipo_documento') == 'Ficha General' %}selected{% endif %}>Ficha General</option>
+                <option value="Planificación de Entrenamiento" {% if request.args.get('tipo_documento') == 'Planificación de Entrenamiento' %}selected{% endif %}>Planificación de Entrenamiento</option>
+                <option value="Informe de Evolución" {% if request.args.get('tipo_documento') == 'Informe de Evolución' %}selected{% endif %}>Informe de Evolución</option>
+                <option value="Carga de Imágenes" {% if request.args.get('tipo_documento') == 'Carga de Imágenes' %}selected{% endif %}>Carga de Imágenes</option>
+                <option value="Registro Veterinario" {% if request.args.get('tipo_documento') == 'Registro Veterinario' %}selected{% endif %}>Registro Veterinario</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </div>
+</form>
+
+<!-- Lista de documentos -->
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre del Documento</th>
+            <th>Tipo de Documento</th>
+            <th>Fecha de Carga</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for documento in documentos %}
+        <tr>
+            <td>{{ documento.nombre_archivo or documento.url_externa }}</td>
+            <td>{{ documento.tipo_documento }}</td>
+            <td>{{ documento.fecha_carga.strftime('%d/%m/%Y') }}</td>
+            <td>
+                {% if documento.nombre_archivo %}
+                    <a href="{{ url_for('caballos.descargar_documento', nombre_archivo=documento.nombre_archivo) }}" class="btn btn-info btn-sm">Descargar</a>
+                {% elif documento.url_externa %}
+                    <a href="{{ documento.url_externa }}" target="_blank" class="btn btn-info btn-sm">Ver Enlace</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="text-center">No se encontraron documentos.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('caballos.detalle_caballo', id=caballo.id) }}" class="btn btn-secondary">Volver</a>
+{% endblock %}

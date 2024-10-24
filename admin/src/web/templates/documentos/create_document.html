@@ -1,6 +1,5 @@
 {% extends "layout.html" %}
-
-{% block title %}{% endblock %}
+{% block title %}Agregar documento{% endblock %}
 {% if doc %}
 Editar Documento
 {% else %}
@@ -13,21 +12,8 @@ Generar Documento
 {% endblock %}
 {% block content %}
 <div class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="container mt-3">
-        {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    {% endwith %}
     <div class="col-md-8 offset-md-2">
         <h4 class="mb-3">Ingrese los datos para registrar un documento</h4>
-        
         <form class="needs-validation" method="POST" enctype="multipart/form-data"
             action="{% if doc %}{{ url_for('documentos.mostrar_editar_documento', id=doc.id) }}{% else %}{{ url_for('documentos.generar_documento') }}{% endif %}">
             <input type="hidden" name="amazona_id" value="{{ amazona_id }}">
@@ -35,7 +21,7 @@ Generar Documento
                 <div class="col-md-6">
                     <label for="title" class="form-label">Ingrese Titulo</label>
                     <input type="text" class="form-control" name="title" id="title" placeholder="Ej. DNI" required=""
-                        value={{ doc.titulo if doc else '' }}>
+                        value="{{ doc.titulo if doc else '' }}">
                     <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
                 </div>
 
@@ -55,7 +41,7 @@ Generar Documento
                     <label for="file" class="form-label">Seleccione archivo</label>
                     <input type="file" class="form-control" name="file" id="file" required
                         accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg"
-                        value="{{ doc.file if doc else None }}">
+                        value="{{ doc.path_to_doc if doc else None }}">
                     <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.</div>
                 </div>                
                   <div class="col-md-6 mx-2">
