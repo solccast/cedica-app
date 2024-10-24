@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy.orm import relationship
 from src.core.database import db
 
 class Caballo(db.Model):
@@ -16,6 +17,8 @@ class Caballo(db.Model):
     actividad_asignada = db.Column(db.String(50), nullable=False)
     creado_en = db.Column(db.DateTime, default=datetime.now)
     actualizado_en = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+    # Relación con documentos
+    documentos = relationship('Documento', back_populates='caballo', cascade='all, delete', lazy='dynamic')
 
     def __repr__(self):
         return f"<Caballo {self.nombre}>"
