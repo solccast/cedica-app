@@ -32,7 +32,7 @@
 </form>
 
 <!-- Botón para agregar un nuevo pago, visible solo si tiene el permiso -->
-{% if 'administracion_create' in permisos %}
+{% if 'pagos_create' in permisos or system_admin %}
 <a href="{{ url_for('payments.nuevo_pago') }}" class="btn btn-primary mb-3">Nuevo Pago</a>
 {% endif %}
 
@@ -57,13 +57,13 @@
             <td>{{ pago.fecha_pago }}</td>
             <td>{{ pago.tipo_pago }}</td>
             <td>
-                {% if 'administracion_show' in permisos %}
+                {% if 'pagos_show' in permisos or system_admin %}
                 <a href="{{ url_for('payments.detalle_pago', id=pago.id) }}" class="btn btn-info">Ver</a>
                 {% endif %}
-                {% if 'administracion_update' in permisos %}
+                {% if 'pagos_update' in permisos or system_admin %}
                 <a href="{{ url_for('payments.editar_pago', id=pago.id) }}" class="btn btn-warning">Editar</a>
                 {% endif %}
-                {% if 'administracion_destroy' in permisos %}
+                {% if 'pagos_destroy' in permisos or system_admin %}
                 <form action="{{ url_for('payments.eliminar_pago', id=pago.id) }}" method="POST" style="display:inline;">
                     <button type="submit" class="btn btn-danger" onclick="return confirm('¿Seguro que deseas eliminar este pago?')">Eliminar</button>
                 </form>

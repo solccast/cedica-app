@@ -8,7 +8,7 @@ bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 
 # Ruta para listar todos los pagos
 @bp_payments.get('/')
-@tiene_permiso('administracion_index')
+@tiene_permiso('pagos_index')
 def list_pagos():
     page = request.args.get('page', 1, type=int)  # Obtener el número de página desde los parámetros
     per_page = 3 # Pagos por paginita
@@ -27,7 +27,7 @@ def list_pagos():
 
 # Ruta para crear un nuevo pago
 @bp_payments.get('/nuevo')
-@tiene_permiso('administracion_create')
+@tiene_permiso('pagos_create')
 def nuevo_pago():
     """
     Muestra el formulario para crear un nuevo pago.
@@ -35,7 +35,7 @@ def nuevo_pago():
     return render_template('payments/form_pay.html')
 
 @bp_payments.post('/nuevo')
-@tiene_permiso('administracion_create')
+@tiene_permiso('pagos_create')
 def nuevo_pago_post():
     """
     Procesa el formulario y crea un nuevo pago.
@@ -61,7 +61,7 @@ def nuevo_pago_post():
 
 # Ruta para ver los detalles de un pago específico
 @bp_payments.get('/<int:id>')
-@tiene_permiso('administracion_show')
+@tiene_permiso('pagos_show')
 def detalle_pago(id):
     pago = obtener_pago_id(id)
     if not pago:
@@ -71,7 +71,7 @@ def detalle_pago(id):
 
 # Ruta para editar un pago existente
 @bp_payments.get('/<int:id>/editar')
-@tiene_permiso('administracion_update')
+@tiene_permiso('pagos_update')
 def editar_pago(id):
     pago = obtener_pago_id(id)
     if not pago:
@@ -80,7 +80,7 @@ def editar_pago(id):
     return render_template('payments/form_pay.html', pago=pago)
 
 @bp_payments.post('/<int:id>/editar')
-@tiene_permiso('administracion_update')
+@tiene_permiso('pagos_update')
 def editar_pago_post(id):
     """
     Procesa el formulario de edición y actualiza el pago.
@@ -106,7 +106,7 @@ def editar_pago_post(id):
 
 # Ruta para eliminar un pago
 @bp_payments.post('/<int:id>/eliminar')
-@tiene_permiso('administracion_destroy') 
+@tiene_permiso('pagos_destroy') 
 def eliminar_pago(id):
     try:
         validar_eliminar_pago(id)

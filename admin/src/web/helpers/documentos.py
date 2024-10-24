@@ -165,3 +165,14 @@ def borrar_documento(path_to_doc: str):
         print(f"S3 Error al eliminar el documento: {e}")
     except Exception as e:
         print(f"Error al intentar eliminar el documento.")
+        raise
+
+
+def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes
+    """
+    Valida que el tamaño de los archivos subidos no exceda el límite permitido.
+    """
+    for file in files.values():  # Itera sobre todos los archivos subidos
+        if file and fstat(file.fileno()).st_size > max_size:
+            raise ValueError("El tamaño del archivo excede el límite permitido.")
+    return True

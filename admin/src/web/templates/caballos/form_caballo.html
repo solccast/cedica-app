@@ -68,6 +68,21 @@
         </select>
     </div>
 
+    <div class="mb-3">
+        <label for="archivo" class="form-label">Subir archivo</label>
+        <input type="file" id="archivo" name="archivo" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label for="url_externa" class="form-label">O agregar un enlace externo</label>
+        <input type="url" id="url_externa" name="url_externa" class="form-control" placeholder="https://">
+    </div>
+
+    <!-- Mensaje de error -->
+    <p id="errorMensaje" class="text-danger" style="display: none;">Debes proporcionar un archivo o un enlace externo.</p>
+
     <button type="submit" class="btn btn-success">Guardar</button>
 </form>
+
+<script src="{{ url_for('static', filename='js/form_validation.js') }}"></script>
 {% endblock %}
