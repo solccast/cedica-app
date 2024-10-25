@@ -91,8 +91,6 @@ def validar_crear_miembro(data):
     Validaciones para la creación de un nuevo miembro.
     """
 
-    print("ESTO ES LO QUE ESTA RECIBIENDO: ", data, "\n", data["telefono"], "\n", data["telefono_contacto_emergencia"])
-
     validar_campos_obligatorios(data, campos_opcionales=["fecha_cese"])
 
     if not verificar_dni(data['dni']):
