@@ -55,3 +55,7 @@ function eliminarDocumento(idDocumento, idCaballo) {
         });
     }
 }
+
+function confirmarEliminacion() {
+    return confirm("¿Estás seguro de que deseas eliminar este caballo? Esta acción no se puede deshacer.");
+}
