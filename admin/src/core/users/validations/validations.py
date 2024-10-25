@@ -1,5 +1,12 @@
 from src.core.users.models.usuario import Usuario
 from src.core.users.services.services import obtener_usuario_id
+from re import match
+
+def validar_formato_email(data):
+    """Verificación que el email tenga el formato correcto."""
+    if not match(r"^[a-z0-9\.-]+@[a-z0-9\.-]+\.[a-z]{2,15}$", data['email'].lower()):
+        raise ValueError("El formato del email es inválido.")
+
 
 def validar_alias(data):
     """Verificación que el alias no esté vacío."""
@@ -47,6 +54,7 @@ def validar_crear_usuario(data):
     if len(data['password']) < 5:
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
 
+    validar_formato_email(data)
     validar_alias(data)
     validar_bloqueado(data)
     validar_rol(data)
@@ -65,6 +73,7 @@ def validar_actualizar_usuario(user_id, data):
     if 'password' in data and len(data['password']) < 5:
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
 
+    validar_formato_email(data)
     validar_alias(data)
     validar_bloqueado(data)
     validar_rol(data)
