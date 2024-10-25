@@ -46,18 +46,22 @@ def nuevo_pago_post():
         "fecha_pago": request.form.get("fecha_pago"),
         "tipo_pago": request.form.get("tipo_pago"),
         "descripcion": request.form.get("descripcion")
-    }
+    }    
     try:
-        validar_registro_pago(pago_data)
-        crear_pago(pago_data)
+        validar_registro_pago(pago_data)  # Validar los datos del pago
+        crear_pago(pago_data)  # Crear el pago en la base de datos
         flash("Pago creado correctamente", "success")
         return redirect(url_for("payments.list_pagos"))
+    
     except ValueError as e:
+        # Mostrar el error de validación al usuario
         flash(f"Error de validación: {e}", "danger")
         return render_template('payments/form_pay.html', pago=pago_data)
+
     except Exception as e:
+        # Manejar errores inesperados
         flash(f"Error al crear el pago: {e}", "danger")
-        return render_template('payments/form_pay.html')
+        return render_template('payments/form_pay.html', pago=pago_data)
 
 # Ruta para ver los detalles de un pago específico
 @bp_payments.get('/<int:id>')

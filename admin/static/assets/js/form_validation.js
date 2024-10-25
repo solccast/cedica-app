@@ -7,3 +7,51 @@ document.getElementById('caballoForm').addEventListener('submit', function(event
         document.getElementById('errorMensaje').style.display = 'block';
     }
 });
+
+function agregarCampoDocumento() {
+    const container = document.getElementById('documentos-container');
+    const documentoEntry = document.createElement('div');
+    documentoEntry.classList.add('documento-entry');
+    documentoEntry.innerHTML = `
+        <input type="file" name="archivo" class="form-control mb-2">
+        <input type="url" name="url_externa" class="form-control mb-2" placeholder="Enlace externo (opcional)">
+        <select name="tipo_documento" class="form-select mb-3">
+            <option value="">Seleccionar tipo de documento</option>
+            <option value="Ficha General">Ficha General</option>
+            <option value="Planificación de Entrenamiento">Planificación de Entrenamiento</option>
+            <option value="Informe de Evolución">Informe de Evolución</option>
+            <option value="Carga de Imágenes">Carga de Imágenes</option>
+            <option value="Registro Veterinario">Registro Veterinario</option>
+        </select>
+    `;
+    console.log('Archivo form_validation.js cargado correctamente');
+    container.appendChild(documentoEntry);
+}
+
+function eliminarDocumento(idDocumento, idCaballo) {
+    if (confirm('¿Estás seguro de que deseas eliminar este documento?')) {
+        
+        fetch(`/caballos/${idCaballo}/documento/${idDocumento}/eliminar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'  // 
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // Recargar la página o actualizar el DOM
+                return response.text();  // Recibir la respuesta como texto para manejarla
+            } else {
+                throw new Error('Error al eliminar el documento.');
+            }
+        })
+        .then(data => {
+            console.log('Documento eliminado:', data);
+            // Recargar la página después de la eliminación exitosa
+            location.reload();  // Recargar la página para actualizar la lista de documentos
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+}
