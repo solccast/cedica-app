@@ -77,7 +77,7 @@ def guardar_en_minio():
     try:
         file = request.form.get("file")
         if file:
-            document_path = guardar_documento(file, modulo="public")
+            document_path = guardar_documento(file, modulo="amazonas_docs")
     except Exception as e:
         print(f"No se pudo guardar el documento: {str(e)}")
     return document_path
