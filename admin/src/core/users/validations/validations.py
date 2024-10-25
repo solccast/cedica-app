@@ -1,20 +1,11 @@
 from src.core.users.models.usuario import Usuario
+from src.core.users.services.services import obtener_usuario_id
 
 def validar_alias(data):
     """Verificación que el alias no esté vacío."""
 
     if not data['alias']:
         raise ValueError("El campo 'alias' no puede estar vacío.")
-
-
-def validar_activo(data):
-    """Verificación que el campo activo no esté vacío y sea de tipo booleano."""
-
-    if not data['activo']:
-        raise ValueError("El campo 'activo' no puede estar vacío.")
-    if data['activo'].lower() not in ['true', 'false']:
-        raise ValueError("El campo 'activo' debe ser 'Sí' o 'No'.")
-    data['activo'] = data['activo'] == 'true'
     
 
 def validar_bloqueado(data):
@@ -57,7 +48,6 @@ def validar_crear_usuario(data):
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
 
     validar_alias(data)
-    validar_activo(data)
     validar_bloqueado(data)
     validar_rol(data)
     
@@ -76,6 +66,15 @@ def validar_actualizar_usuario(user_id, data):
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
 
     validar_alias(data)
-    validar_activo(data)
     validar_bloqueado(data)
     validar_rol(data)
+
+
+def validar_bloquear_desbloquear_usuario(user_id, data):
+    """Validación de los datos ingresados para bloquear/desbloquear un usuario, verificando que el usuario no sea system admin."""
+
+    """Verificación que el usuario no sea system admin."""
+    usuario = obtener_usuario_id(user_id)
+    if(usuario.rol.nombre == 'System Admin'):
+        raise Exception("El usuario a bloquear/desbloquear no puede ser system admin.")
+    validar_bloqueado(data)
