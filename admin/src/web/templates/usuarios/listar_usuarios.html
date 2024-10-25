@@ -36,7 +36,6 @@
                             <div class="modal-body">
                                 <p><strong>Email:</strong> {{ usuario.email }}</p>
                                 <p><strong>Alias:</strong> {{ usuario.alias }}</p>
-                                <p><strong>Activo:</strong> {{ 'SI' if usuario.activo else 'NO' }}</p>
                                 <p><strong>Bloqueado:</strong> {{ 'SI' if usuario.bloqueado else 'NO' }}</p>
                                 <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
                                 <p><strong>Fecha de Creación:</strong> {{
@@ -88,7 +87,7 @@
                 {% endif %}
 
                 <!-- Verifica si el usuario es system_admin para poder bloquear. -->
-                {% if system_admin %}
+                {% if (system_admin) and (usuario.rol.nombre != 'System Admin')%}
                 <form
                     action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id, **request.args) }}"
                     method="POST" class="d-inline">

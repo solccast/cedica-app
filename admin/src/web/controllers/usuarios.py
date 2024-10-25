@@ -15,7 +15,7 @@ def listar_usuarios():
     Ruta para obtener usuarios.
     Recibe los parámetros opcionales:
     1. email: string(120).
-    2. activo: 'si'/'no'.
+    2. bloqueado: 'si'/'no'.
     3. rol_id: 1/2/3/4.
     4. sort_by: 'email'/'created_at'.
     5. order: 'asc'/'desc'.
@@ -44,9 +44,8 @@ def crear_usuario():
     1. email: string(120).
     2. alias: string(120).
     3. password: string(256).
-    4. activo: boolean.
-    5. bloqueado: boolean.
-    6. rol_id: 1/2/3/4.
+    4. bloqueado: boolean.
+    5. rol_id: 1/2/3/4.
     """
     query_params = request.args.to_dict()
     if request.method == 'POST':
@@ -55,7 +54,6 @@ def crear_usuario():
                 'email': request.form.get('email'),
                 'alias': request.form.get('alias'),
                 'password': request.form.get('password'),
-                'activo': request.form.get('activo'),
                 'bloqueado': request.form.get('bloqueado'),
                 'rol_id': request.form.get('rol_id')
             }
@@ -108,7 +106,7 @@ def bloquear_desbloquear_usuario(user_id):
             'bloqueado': request.form.get('bloqueado')
         }
 
-        validations.validar_bloqueado(data)
+        validations.validar_bloquear_desbloquear_usuario(user_id, data)
         services.activar_bloquear_usuario(user_id, data['bloqueado'])
     except Exception as error:
         """Mensaje de error."""
@@ -152,9 +150,8 @@ def actualizar_usuario(user_id):
     1. email: string(120).
     2. alias: string(120).
     3. password: string(256).
-    4. activo: boolean.
-    5. bloqueado: boolean.
-    6. rol_id: 1/2/3/4.
+    4. bloqueado: boolean.
+    5. rol_id: 1/2/3/4.
     Recibe los parámetros:
     1. user_id: integer.
     """
@@ -165,7 +162,6 @@ def actualizar_usuario(user_id):
         data = {
             'email': request.form.get('email'),
             'alias': request.form.get('alias'),
-            'activo': request.form.get('activo'),
             'bloqueado': request.form.get('bloqueado'),
             'rol_id': request.form.get('rol_id')
         }

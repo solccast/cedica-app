@@ -18,7 +18,6 @@ def crear_usuario(data):
         email=data['email'],
         alias=data['alias'],
         password=password_hash,
-        activo=data['activo'],
         bloqueado=data['bloqueado'],
         rol_id=data['rol_id']
     )
@@ -46,19 +45,19 @@ def obtener_usuarios(query_params):
         """
         query = query.filter(Usuario.email.ilike(f"%{query_params['email']}%"))
     
-    """Búsqueda opcional de los usuarios por campo activo."""
-    if 'activo' in query_params:
+    """Búsqueda opcional de los usuarios por campo bloqueado."""
+    if 'bloqueado' in query_params:
 
         """Conversión del parámetro a minúsculas."""
-        campo_activo = query_params['activo'].lower()
+        campo_bloqueado = query_params['bloqueado'].lower()
 
-        """Búsqueda de usuarios activos."""
-        if campo_activo == 'si':
-            query = query.filter_by(activo=True)
+        """Búsqueda de usuarios bloqueados."""
+        if campo_bloqueado == 'si':
+            query = query.filter_by(bloqueado=True)
 
-        """Búsqueda de usuarios no activos."""
-        if campo_activo == 'no':
-            query = query.filter_by(activo=False)
+        """Búsqueda de usuarios no bloqueados."""
+        if campo_bloqueado == 'no':
+            query = query.filter_by(bloqueado=False)
     
     """Búsqueda opcional de los usuarios por rol, chequeando que no esté vacío."""
     if 'rol_id' in query_params and query_params['rol_id']:
@@ -107,8 +106,6 @@ def actualizar_usuario(user_id, data):
             usuario.alias = data['alias']
         if 'password' in data:
             usuario.password = bcrypt.generate_password_hash(data["password"]).decode('utf-8')
-        if 'activo' in data:
-            usuario.activo = data['activo']
         if 'rol_id' in data:
             usuario.rol_id = data['rol_id']
         if 'bloqueado' in data:

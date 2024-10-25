@@ -20,13 +20,6 @@
             <input type="password" name="password" class="form-control" id="password">
         </div>
         <div class="mb-3">
-            <label for="activo" class="form-label">Activo</label>
-            <select name="activo" class="form-select" id="activo">
-                <option value="true" {% if usuario.activo %}selected{% endif %}>Sí</option>
-                <option value="false" {% if not usuario.activo %}selected{% endif %}>No</option>
-            </select>
-        </div>
-        <div class="mb-3">
             <label for="bloqueado" class="form-label">Bloqueado</label>
             <select name="bloqueado" class="form-select" id="bloqueado">
                 <option value="true" {% if usuario.bloqueado %}selected{% endif %}>Sí</option>

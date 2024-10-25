@@ -10,10 +10,10 @@
             value="{{ request.args.get('email', '') }}">
     </div>
     <div class="col-md-2">
-        <select name="activo" class="form-select">
+        <select name="bloqueado" class="form-select">
             <option value="">Estado</option>
-            <option value="si" {% if request.args.get('activo')=='si' %}selected{% endif %}>Activo</option>
-            <option value="no" {% if request.args.get('activo')=='no' %}selected{% endif %}>No Activo</option>
+            <option value="si" {% if request.args.get('bloqueado')=='si' %}selected{% endif %}>Bloqueado</option>
+            <option value="no" {% if request.args.get('bloqueado')=='no' %}selected{% endif %}>No bloqueado</option>
         </select>
     </div>
     <div class="col-md-2">

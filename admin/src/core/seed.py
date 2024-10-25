@@ -16,7 +16,6 @@ def run():
             'email': f"{i}@example.com",
             'alias': f"Ecuestre{i}",
             'password': f"contraseña{i}",
-            'activo': True,
             'bloqueado': False,
             'rol_id': (i % 5) + 1
         }
