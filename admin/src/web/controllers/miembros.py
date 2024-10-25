@@ -300,4 +300,18 @@ def buscar_miembros():
         system_admin=system_admin)
 
 
-
+@bp_miembros.post("/bloquear_desbloquear/<int:miembro_id>")
+@tiene_permiso("miembro_update")
+def bloquear_desbloquear_miembro(miembro_id):
+    """
+    Bloquea o desbloquea un miembro
+    Recibe:
+    1. miembro_id: integer.
+    """
+    try:
+        equipo.bloquear_desbloquear_miembro(miembro_id)
+        flash("Miembro bloqueado/desbloqueado correctamente")
+    except Exception as error:
+        flash("No se pudo bloquear/desbloquear el miembro")
+    
+    return redirect(url_for("miembros.buscar_miembros"))
