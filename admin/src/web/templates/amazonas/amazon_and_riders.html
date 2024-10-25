@@ -13,13 +13,13 @@
 <hr>
 {% if 'ja_index' in permisos or system_admin %}
 
-  {% if 'ja_create' in permisos or system_admin %}  
+{% if 'ja_create' in permisos or system_admin %}
 
-  <div class="d-flex justify-content-center mt-4">
-    <!-- Botón para crear un jinete/amazona -->
-    <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
-      Crear Jinete/Amazona
-    </a>
+<div class="d-flex justify-content-center mt-4">
+  <!-- Botón para crear un jinete/amazona -->
+  <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
+    Crear Jinete/Amazona
+  </a>
   {% endif %}
 
   {% if 'ja_show' in permisos or system_admin %}

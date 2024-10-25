@@ -105,7 +105,10 @@ def crear_miembro_post():
     
     try:
         print(miembro_data)
+
         validations.validar_crear_miembro(miembro_data)
+        documentos.validar_tamaño_documento(request.files)
+        
         miembro_data["puesto_laboral"] = PuestoLaboral[request.form.get('puesto_laboral')]
         miembro_data["profesion"] = Profesion[request.form.get("profesion")]
         miembro_data["condicion"] = Condicion[request.form.get("condicion")]
@@ -116,7 +119,7 @@ def crear_miembro_post():
             miembro_data["cv_actualizado_url"] = documentos_url.get("cv_actualizado")
         except Exception as error:
             print(error)
-            flash(f"Error al subir los documentos: {error}", "danger")
+            flash(f"Error al subir los documentos. Intente más tarde.", "danger")
             return redirect(url_for("miembros.crear_miembro"))
 
         equipo.create_miembro(**miembro_data)
@@ -178,11 +181,10 @@ def editar_miembro_post(id):
     20. copia_dni: file.
     21. cv_actualizado: file.
     """
-    if id is None:
-        return jsonify({"mensaje": "Id invalido"})
     
     try:
         validations.validar_editar_miembro(id, request)
+        documentos.validar_tamaño_documento(request.files)
     except Exception as error:
         flash(f"{error}", "danger")
         return redirect(url_for("miembros.editar_miembro", id=id))
@@ -298,4 +300,18 @@ def buscar_miembros():
         system_admin=system_admin)
 
 
-
+@bp_miembros.post("/bloquear_desbloquear/<int:miembro_id>")
+@tiene_permiso("miembro_update")
+def bloquear_desbloquear_miembro(miembro_id):
+    """
+    Bloquea o desbloquea un miembro
+    Recibe:
+    1. miembro_id: integer.
+    """
+    try:
+        equipo.bloquear_desbloquear_miembro(miembro_id)
+        flash("Miembro bloqueado/desbloqueado correctamente")
+    except Exception as error:
+        flash("No se pudo bloquear/desbloquear el miembro")
+    
+    return redirect(url_for("miembros.buscar_miembros"))

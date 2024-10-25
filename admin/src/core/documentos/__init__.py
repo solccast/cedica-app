@@ -1,5 +1,5 @@
 import datetime
-from src.core.documentos.documentos import Document
+from src.core.documentos.documentos import Document, Tipos_Documentos
 from src.core.database import db
 
 
@@ -9,6 +9,11 @@ def create_document(**kwargs):
     db.session.add(document)
     db.session.commit()
     return document
+
+
+def get_tipos_de_documentos():
+    """Obtiene posibles tipos/categorias de docs."""
+    return Tipos_Documentos.valores()
 
 
 def list_documents(num_page, per_page):
@@ -42,16 +47,14 @@ def delete_document(id):
     document = find_document_by_id(id)
     if document:
         document.eliminar()
-        document.commit() 
-
     return document
 
 
-def buscar_por_titulo(titulo, num_page=1, per_page=5, orden=None):
+def buscar_por_titulo(titulo, num_page=1, per_page=5, orden='asc'):
     """Filtra Documents por nombre con paginación y ordenación."""
     query = Document.query.filter(Document.titulo.ilike(f"%{titulo}%"))
     if orden:
-        query = Document.ordenar_por_campo(query, 'titulo', orden)
+        query = ordenar_por_campo(query, 'titulo', orden)
     return query.paginate(page=num_page, per_page=per_page)
 
 
@@ -59,24 +62,17 @@ def buscar_por_tipo(tipo, num_page=1, per_page=5, orden='asc'):
     """Filtra Documents por apellido con paginación y ordenación."""
     query = Document.query.filter(Document.tipo.ilike(f"%{tipo}%"))
     if orden:
-        query = Document.ordenar_por_campo(query, 'tipo', orden)
+        query = ordenar_por_campo(query, 'tipo', orden)
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_fecha_subida(fecha, num_page=1, per_page=5, orden=None):
-    """Filtra Documents por DNI con paginación y ordenación."""
-    query = Document.query.filter(Document.dni.ilike(f"%{fecha}%"))
-    if orden:
-        query = Document.ordenar_por_campo(query, 'fecha', orden)
-    return query.paginate(page=num_page, per_page=per_page)
-
-
-def buscar_por_tipo(tipo, valor, num_page=1, per_page=5, orden=None):
+def filtrar_por_tipo(tipo, valor, num_page=1, per_page=5, orden='asc'):
     """Filtra Documents según el tipo con paginación y ordenación."""
+    print(tipo, orden, valor)
     funciones_busqueda = {
         'titulo': buscar_por_titulo,
         'tipo': buscar_por_tipo,
-        'fecha de subida': buscar_por_fecha_subida,
+        'fecha de subida': buscar_por_fecha,
     }
     buscar_func = funciones_busqueda.get(tipo)
     if buscar_func:

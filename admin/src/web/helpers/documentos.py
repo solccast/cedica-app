@@ -2,21 +2,31 @@ from asyncio import sleep
 from minio.error import S3Error
 from os import fstat
 from datetime import timedelta
-from flask import request
+from flask import request, url_for
 from flask import current_app
 from flask import request, flash, redirect,current_app
 from ulid import ULID
 from src.core import documentos as documents
 from src.web.storage import client 
+from urllib.parse import quote, unquote
 
 
 def documents_form(id_for_amazon=None):
     """Datos de Selects utilizados en template o filtrado"""
     return {
-    "tipo_documento": ["entrevista", "evaluación", "planificaciones", "evolución", "crónicas", "documental"],
-    "seeker_filters": ["Titulo", "Fecha de Subida", "Tipo"],
+    "tipo_documento": documents.get_tipos_de_documentos(),
+    "seeker_filters": ["Titulo", "Tipo", "Fecha de Subida"],
     "amazona_id": id_for_amazon
     }
+
+
+def procesar_enlace(enlace: str):
+    """ 
+    Codifica el enlace ingresado manejando los caracteres de escape necesarios.
+    """
+    # Codificar el enlace para manejar caracteres especiales
+    enlace_codificado = quote(enlace, safe=":/?#[]@!$&'()*+,;=%")
+    return enlace_codificado
 
 
 def list_documents(num_page):
@@ -25,52 +35,61 @@ def list_documents(num_page):
 
 def filter_by(nombre, num_page, per_page, tipo, orden):
     """Invoca función de ordenación dependiendo los params. del filtro"""
-    filtered = documents.buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
+    filtered = documents.filtrar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
     return filtered
 
 
 def filtros_validos(category, order):
     """Chequea los filtros de seeker-documents"""
-    validated = True
     if category == "Seleccionar tipo":
-        validated = False
         flash("Debe seleccionar un criterio disponible")
-    elif (order !='asc' and order != 'desc'):
-        flash("No se ingresó un órden válido")
-        validated=False
-    return validated
+        return False
+    return (order == 'asc' or order == 'desc')
 
 
 def validate_extension(file):
     """Chequea si la extensión del archivo es la permitida"""
-    allowed_extensions = {'pdf', 'doc', 'xls', 'jpeg'}
+    allowed_extensions = ['pdf', 'doc', 'xls', 'jpeg', 'jpg']
     extension = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
     return extension in allowed_extensions
 
+
 def get_data_by_document():
-    """Obtiene los datos del form. para crear/editar docs asociados a amazonas"""
-    document_path = None
-    try:    #Intento guardar doc en MinIO
-        if not request.form.get("es_enlace"):
-            document_path = guardar_documento(request.files.get("file"), modulo="public")
+    """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas"""
+
+    es_doc = request.form.get("es_enlace") is None
+    amazon_id = request.form.get("amazona_id")
+    file = request.files.get("file")
+    valid_file = validate_extension(file)
+    if es_doc and not valid_file:
+        flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+    try:
+        validar_tamaño_documento(files=request.files)
     except Exception as e:
-        flash(f"No se pudo guardar el documento: {str(e)}")
-    
+        flash("Los archivos no deben pesar más de 10MB")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
-        "es_enlace": request.form.get("es_enlace") == 'send',
-        "enlace": request.form.get("enlace"),
-        "amazona_id": request.form.get("amazona_id"),
-        "path_to_doc": document_path
+        "es_enlace": not es_doc,
+        "amazona_id": amazon_id,
+        "path_to_doc": guardar_en_minio() if es_doc else procesar_enlace(request.form.get("enlace"))
     }
 
 
+def guardar_en_minio():
+    document_path = None
+    try:
+        file = request.files.get("file")
+        if file:
+            document_path = guardar_documento(file, modulo="amazonas_docs")
+    except Exception as e:
+        print(f"No se pudo guardar el documento: {str(e)}")
+    return document_path
 
-def valid_data(d, file):
-    return lambda d: all(valor not in [None, '', [], {}] for valor in d.values()) and validate_extension(file)
 
-def generar_url_firmada(object_name, bucket_name="grupo-12", expiration=timedelta(minutes=15)):
+def generar_url_firmada(object_name, bucket_name="grupo12", expiration=timedelta(minutes=15)):
     """
      Genera una URL firmada para descargar un archivo de MinIO.
     
@@ -83,30 +102,10 @@ def generar_url_firmada(object_name, bucket_name="grupo-12", expiration=timedelt
         # Generar URL firmada para el objeto en MinIO
         client = current_app.storage._client
         url_firmada = client.presigned_get_object(bucket_name, object_name, expires=expiration)
-        print(f"URL firmada generada: {url_firmada}")
         return url_firmada
     except Exception as err:
         print(f"Error al generar URL firmada: {err}")
         return None
-
-
-def download_document(doc_id):
-    """Redirige a una URL firmada para descargar el documento desde MinIO.
-    :param doc_id: ID del documento en la base de datos
-    """
-    # Obtener el documento desde la base de datos
-    document = documents.find_document_by_id(doc_id)
-    if not document:
-        return "Documento no encontrado", 404
-
-    # Generar la URL firmada para el archivo en MinIO
-    url_firmada = generar_url_firmada(document.path_to_doc)
-
-    if url_firmada:
-        return redirect(url_firmada)  # Redirige a la URL firmada para descarga
-    else:
-        return "Error al generar la URL firmada", 500
-
 
 
 def almacenar_documentos(files:dict, file_keys:list, modulo: str):
@@ -150,11 +149,10 @@ def guardar_documento(file, modulo: str):
     client = current_app.storage._client
     ulid = ULID()  # Genera un ID único
     new_name = f"{modulo}/{ulid}-{file.filename}"
-    
     try:
         size = fstat(file.fileno()).st_size
         res = client.put_object(
-            "grupo-12", new_name, file, size, content_type=file.content_type
+            "grupo12", new_name, file, size, content_type=file.content_type
         )
         print(f"{res.object_name} subido correctamente a MinIO")
     except Exception as e:
@@ -167,11 +165,20 @@ def borrar_documento(path_to_doc: str):
     """Borra un documento existente en MinIO dado su path."""
     client = current_app.storage._client
     try:
-        client.remove_object('grupo-12',path_to_doc)
+        client.remove_object('grupo12',path_to_doc)
         print(f"Documento {path_to_doc} eliminado correctamente.")
     except S3Error as e:
         print(f"S3 Error al eliminar el documento: {e}")
-        raise
     except Exception as e:
-        print(f"Error inesperado al eliminar el documento: {e}")
+        print(f"Error al intentar eliminar el documento.")
         raise
+
+
+def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes
+    """
+    Valida que el tamaño de los archivos subidos no exceda el límite permitido.
+    """
+    for file in files.values():  # Itera sobre todos los archivos subidos
+        if file and fstat(file.fileno()).st_size > max_size:
+            raise ValueError("El tamaño del archivo excede el límite permitido.")
+    return True

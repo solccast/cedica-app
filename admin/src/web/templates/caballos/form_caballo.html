@@ -3,7 +3,7 @@
 {% block content %}
 <h2>{% if caballo %}Editar Caballo{% else %}Nuevo Caballo{% endif %}</h2>
 
-<form method="POST">
+<form id="caballoForm" method="POST" enctype="multipart/form-data">
     <div class="mb-3">
         <label for="nombre" class="form-label">Nombre</label>
         <input type="text" id="nombre" name="nombre" class="form-control" value="{{ caballo.nombre if caballo else '' }}" required>
@@ -68,6 +68,38 @@
         </select>
     </div>
 
-    <button type="submit" class="btn btn-success">Guardar</button>
+    <h5>Documentos y Enlaces</h5>
+<div id="documentos-container">
+    <!-- Primer campo para archivos o enlaces -->
+    <div class="documento-entry">
+        <input type="file" name="archivo" class="form-control mb-2" multiple> <!-- Permitir múltiples archivos -->
+        <input type="url" name="url_externa" class="form-control mb-2" placeholder="Enlace externo (opcional)">
+        <select name="tipo_documento" class="form-select mb-3" required>
+            <option value="">Seleccionar tipo de documento</option>
+            <option value="Ficha General">Ficha General</option>
+            <option value="Planificación de Entrenamiento">Planificación de Entrenamiento</option>
+            <option value="Informe de Evolución">Informe de Evolución</option>
+            <option value="Carga de Imágenes">Carga de Imágenes</option>
+            <option value="Registro Veterinario">Registro Veterinario</option>
+        </select>
+    </div>
+</div>
+
+
+                <!-- Botón para agregar más documentos -->
+                <button type="button" class="btn btn-secondary mb-3" onclick="agregarCampoDocumento()">Añadir otro documento</button>
+
+                <div class="mb-3">
+                    <button class="btn btn-primary" type="submit">Guardar Caballo</button>
+                    <a class="btn btn-secondary" href="{{ url_for('caballos.listar_caballos') }}">Cancelar</a>
+                </div>
+
+    <!-- Mensaje de error -->
+    <p id="errorMensaje" class="text-danger" style="display: none;">Debes proporcionar un archivo o un enlace externo.</p>
+
+    
 </form>
+
+<script src="{{ url_for('static', filename='assets/js/form_validation.js') }}"></script>
+
 {% endblock %}

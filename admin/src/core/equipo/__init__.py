@@ -208,3 +208,18 @@ def archivos_esperados():
     Retorna los nombres de los archivos esperados para un miembro.
     """
     return ["titulo", "copia_dni", "cv_actualizado"]
+
+
+def bloquear_desbloquear_miembro(id):
+    """
+    Bloquea o desbloquea un miembro.
+    """
+    miembro = find_miembro_by_id(id)
+
+    if miembro is None:
+        raise ValueError(f"Miembro con ID {id} no encontrado.")
+
+    miembro.activar_desactivar() 
+    db.session.commit()
+
+    return miembro

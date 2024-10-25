@@ -5,6 +5,11 @@
 <p><strong>Raza:</strong> {{ caballo.raza }}</p>
 <p><strong>Fecha de Ingreso:</strong> {{ caballo.fecha_ingreso }}</p>
 
+<!-- Sección de Documentos Cargados -->
+<h3>Documentos</h3>
+<!-- Botón para ver lista completa de documentos -->
+<a href="{{ url_for('caballos.documentos_caballo', id=caballo.id) }}" class="btn btn-info">Ver todos los documentos del caballo</a>
+
 {% if 'ecuestre_update' in permisos or system_admin%}
 <!-- Solo permitir editar a usuarios con el permiso de edición (Ecuestre) -->
 <a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning">Editar</a>

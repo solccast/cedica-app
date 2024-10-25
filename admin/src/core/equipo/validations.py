@@ -1,3 +1,4 @@
+from re import match
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
 
@@ -34,8 +35,10 @@ def corregir_fecha(fecha):
     """
     Setea la fecha a None si es una cadena vacia
     """
-    if fecha == "":
+    if  fecha == "":
         fecha = None
+
+    return fecha
 
 
 def verificar_dni(dni):
@@ -54,13 +57,48 @@ def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
     return True
     
 
+def validar_formato_email(email):
+    """
+    Valida que el email tenga el formato correcto
+    """
+    return bool(match(
+        "^[(a-z0-9\\-\.)]+@[(a-z0-9\\-\.)]+\.[(a-z)]{2,15}$",
+        email.lower(),
+    ))
+
+
+def validar_numero_telefono(telefono):
+    """
+    Valida que el número de teléfono tenga el formato correcto
+    """
+    return bool(match(
+        "^\d{10}$",
+        telefono,
+    ))
+
+def validar_campos_obligatorios(data, campos_opcionales=[]):
+    """
+    Verifica que ninguno de los campos obligatorios sea None o una cadena vacía, exceptúa los campos opcionales.
+    """
+    for key, value in data.items():
+        if key not in campos_opcionales and (value is None or value == ""):
+            raise ValueError(f"Campo obligatorio faltante: {key}")  
+    return True
+
+
 def validar_crear_miembro(data):
     """
     Validaciones para la creación de un nuevo miembro.
     """
+
+    validar_campos_obligatorios(data, campos_opcionales=["fecha_cese"])
+
     if not verificar_dni(data['dni']):
         raise ValueError("El DNI ya está registrado.")
     
+    if not validar_formato_email(data['email']):
+        raise ValueError("El email no tiene un formato válido.")
+
     if not validar_email(data['email']):
         raise ValueError("El email ya está registrado.")
     
@@ -70,6 +108,9 @@ def validar_crear_miembro(data):
     if not validar_puesto_laboral(data['puesto_laboral']):
         raise ValueError("El puesto laboral no es válido.")
     
+    if not validar_numero_telefono(data['telefono']) and not validar_numero_telefono(data['telefono_contacto_emergencia']):
+        raise ValueError("El número de teléfono no es válido.")
+
     if not validar_condicion(data['condicion']):
         raise ValueError("La condición no es válida.")
     
@@ -86,8 +127,14 @@ def validar_editar_miembro(id, request):
     if request.form['dni'] != miembro_actual.dni and not verificar_dni(request.form['dni']):
         raise ValueError("El DNI ya está registrado.")
     
+    if not validar_formato_email(request.form['email']):
+        raise ValueError("El email no tiene un formato válido.")
+
     if request.form['email'] != miembro_actual.email and not validar_email(request.form['email']):
         raise ValueError("El email ya está registrado.")
+
+    if not validar_numero_telefono(request.form['telefono']) and not validar_numero_telefono(request.form['telefono_contacto_emergencia']):
+        raise ValueError("El número de teléfono no tiene un formato válido.")
 
     if not validar_profesion(request.form['profesion']):
         raise ValueError("La profesión no es válida.")

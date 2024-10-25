@@ -114,3 +114,9 @@ class Miembro(db.Model):
         Desasociación de un usuario a un miembro.
         """
         self.usuario_id = None
+
+    def activar_desactivar(self):
+        """
+        Activa o desactiva un miembro.
+        """
+        self.activo = not self.activo

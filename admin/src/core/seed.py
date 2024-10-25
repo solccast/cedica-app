@@ -31,10 +31,10 @@ def run():
         domicilio="Calle falsa 123",
         email="perez.tomi@mailprueba.com",
         localidad="CABA",
-        telefono="100456789",
+        telefono="1004567891",
         fecha_inicio="2021-01-01",
         nombre_contacto_emergencia="Sofia Lopez",
-        telefono_contacto_emergencia="39292554",
+        telefono_contacto_emergencia="3929255422",
         profesion=Profesion.PSICOLOGO,
         puesto_laboral=PuestoLaboral.ADMINISTRATIVO,
         obra_social="OSDE",
@@ -50,10 +50,10 @@ def run():
         domicilio="Calle verdadera 456",
         email="gomez@mail.com",
         localidad="CABA",
-        telefono="987654321",
+        telefono="9876543212",
         fecha_inicio="2021-01-01",
         nombre_contacto_emergencia="Clara",
-        telefono_contacto_emergencia="39558922",
+        telefono_contacto_emergencia="3955891122",
         profesion=Profesion.PSICOLOGO,
         puesto_laboral=PuestoLaboral.ADMINISTRATIVO,
         obra_social="OSDE",
@@ -65,14 +65,14 @@ def run():
     miembro3 = equipo.create_miembro(
         nombre="Juan",
         apellido="Perez",
-        dni="133456708",
+        dni="13345670",
         email="pruebajuan@mailprueba.com",
         domicilio="Calle falsa 123",
         localidad="CABA",
-        telefono="123456789",
+        telefono="1234567891",
         fecha_inicio="2021-01-01",
         nombre_contacto_emergencia="Lucas Lopez",
-        telefono_contacto_emergencia="5832566",
+        telefono_contacto_emergencia="5832566999",
         profesion=Profesion.PSICOLOGO,
         puesto_laboral=PuestoLaboral.ADMINISTRATIVO,
         obra_social="OSDE",
@@ -92,7 +92,7 @@ def run():
         telefono="3417890123",
         fecha_inicio="2019-09-18",
         nombre_contacto_emergencia="Pedro Rodriguez",
-        telefono_contacto_emergencia="392958862",
+        telefono_contacto_emergencia="3929588622",
         profesion=Profesion.TERAPISTA_OCUPACIONAL,
         puesto_laboral=PuestoLaboral.AUXILIAR_DE_PISTA,
         obra_social="Galeno",
@@ -111,7 +111,7 @@ def run():
         telefono="1167890123",
         fecha_inicio="2022-01-15",
         nombre_contacto_emergencia="Patricia Mendez",
-        telefono_contacto_emergencia="3923293",
+        telefono_contacto_emergencia="3923293111",
         profesion=Profesion.PSICOLOGO,
         puesto_laboral=PuestoLaboral.CONDUCTOR,
         obra_social="Osde",
@@ -130,7 +130,7 @@ def run():
         telefono="2217891234",
         fecha_inicio="2020-02-10",
         nombre_contacto_emergencia="Tomas Sanchez",
-        telefono_contacto_emergencia="31212222",
+        telefono_contacto_emergencia="3121222200",
         profesion=Profesion.VETERINARIO,
         puesto_laboral=PuestoLaboral.HERRERO,
         obra_social="IOMA",
@@ -149,7 +149,7 @@ def run():
         telefono="1178901234",
         fecha_inicio="2023-08-25",
         nombre_contacto_emergencia="Lucia Diaz",
-        telefono_contacto_emergencia="39293111",
+        telefono_contacto_emergencia="3929311199",
         profesion=Profesion.DOCENTE,
         puesto_laboral=PuestoLaboral.DOMADOR,
         obra_social="Osde",
@@ -168,7 +168,7 @@ def run():
         telefono="1156784321",
         fecha_inicio="2021-06-10",
         nombre_contacto_emergencia="Yazmin",
-        telefono_contacto_emergencia="39003122",
+        telefono_contacto_emergencia="3900312266",
         profesion=Profesion.PSICOMOTRICISTA,
         puesto_laboral=PuestoLaboral.AUXILIAR_DE_MANTEMIENTO,
         obra_social="Galeno",
@@ -187,7 +187,7 @@ def run():
         telefono="1154321234",
         fecha_inicio="2020-10-05",
         nombre_contacto_emergencia="Placido",
-        telefono_contacto_emergencia="01139332",
+        telefono_contacto_emergencia="0113933255",
         profesion=Profesion.PROFESOR,
         puesto_laboral=PuestoLaboral.ENTRENADOR_DE_CABALLOS,
         obra_social="Swiss Medical",
@@ -206,7 +206,7 @@ def run():
         telefono="3794321123",
         fecha_inicio="2021-04-20",
         nombre_contacto_emergencia="Sol Castro",
-        telefono_contacto_emergencia="39023245",
+        telefono_contacto_emergencia="3902324511",
         profesion=Profesion.VETERINARIO,
         puesto_laboral=PuestoLaboral.VETERINARIO,
         obra_social="OSDE",
@@ -225,7 +225,7 @@ def run():
         telefono="2234321678",
         fecha_inicio="2023-09-11",
         nombre_contacto_emergencia="Martin Cabrera",
-        telefono_contacto_emergencia="392923233",
+        telefono_contacto_emergencia="3929232331",
         profesion=Profesion.OTRO,
         puesto_laboral=PuestoLaboral.ADMINISTRATIVO,
         obra_social="IOMA",
@@ -244,7 +244,7 @@ def run():
         telefono="2644321678",
         fecha_inicio="2020-07-23",
         nombre_contacto_emergencia="Juan Silva",
-        telefono_contacto_emergencia="3956672",
+        telefono_contacto_emergencia="3956672452",
         profesion=Profesion.PSICOPEDAGOGO,
         puesto_laboral=PuestoLaboral.PROFESOR_DE_EQUITACION,
         obra_social="Sancor",
@@ -263,7 +263,7 @@ def run():
         telefono="2944321456",
         fecha_inicio="2019-12-17",
         nombre_contacto_emergencia="Pedro Aguirre",
-        telefono_contacto_emergencia="39292900",
+        telefono_contacto_emergencia="3929290011",
         profesion=Profesion.MEDICO,
         puesto_laboral=PuestoLaboral.TERAPEUTA,
         obra_social="Swiss Medical",
@@ -282,7 +282,7 @@ def run():
         telefono="1145678901",
         fecha_inicio="2023-04-17",
         nombre_contacto_emergencia="Valeria",
-        telefono_contacto_emergencia="39295657",
+        telefono_contacto_emergencia="3929565777",
         profesion=Profesion.PSICOPEDAGOGO,
         puesto_laboral=PuestoLaboral.AUXILIAR_DE_MANTEMIENTO,
         obra_social="Galeno",
@@ -301,7 +301,7 @@ def run():
         telefono="3516543210",
         fecha_inicio="2021-08-05",
         nombre_contacto_emergencia="Marta Salinas",
-        telefono_contacto_emergencia="39254555",
+        telefono_contacto_emergencia="3925455544",
         profesion=Profesion.TERAPISTA_OCUPACIONAL,
         puesto_laboral=PuestoLaboral.HERRERO,
         obra_social="Sancor",
@@ -320,7 +320,7 @@ def run():
         telefono="3419876543",
         fecha_inicio="2020-09-11",
         nombre_contacto_emergencia="Daniela Dominguez",
-        telefono_contacto_emergencia="22129455",
+        telefono_contacto_emergencia="2212945577",
         profesion=Profesion.FONOAUDIOLOGO,
         puesto_laboral=PuestoLaboral.DOMADOR,
         obra_social="IOMA",
@@ -339,7 +339,7 @@ def run():
         telefono="2304321567",
         fecha_inicio="2022-02-28",
         nombre_contacto_emergencia="Renata Vega",
-        telefono_contacto_emergencia="11192922",
+        telefono_contacto_emergencia="1119292277",
         profesion=Profesion.PSICOLOGO,
         puesto_laboral=PuestoLaboral.TERAPEUTA,
         obra_social="Swiss Medical",
@@ -359,7 +359,7 @@ def run():
         telefono="1143219876",
         fecha_inicio="2023-07-01",
         nombre_contacto_emergencia="Sofia",
-        telefono_contacto_emergencia="39292922",
+        telefono_contacto_emergencia="3929292266",
         profesion=Profesion.VETERINARIO,
         puesto_laboral=PuestoLaboral.VETERINARIO,
         obra_social="Galeno",
@@ -379,7 +379,7 @@ def run():
         telefono="2644321765",
         fecha_inicio="2022-11-10",
         nombre_contacto_emergencia="Sofia Ponce",
-        telefono_contacto_emergencia="39292922",
+        telefono_contacto_emergencia="3929292236",
         profesion=Profesion.PROFESOR,
         puesto_laboral=PuestoLaboral.PROFESOR_DE_EQUITACION,
         obra_social="Osde",
@@ -398,7 +398,7 @@ def run():
         telefono="2914561234",
         fecha_inicio="2021-06-17",
         nombre_contacto_emergencia="Elena Fernandez",
-        telefono_contacto_emergencia="3539582",
+        telefono_contacto_emergencia="3539582785",
         profesion=Profesion.PSICOMOTRICISTA,
         puesto_laboral=PuestoLaboral.AUXILIAR_DE_PISTA,
         obra_social="IOMA",
@@ -417,7 +417,7 @@ def run():
         telefono="2234567890",
         fecha_inicio="2020-04-03",
         nombre_contacto_emergencia="Sosa Gustavo",
-        telefono_contacto_emergencia="11092922",
+        telefono_contacto_emergencia="1109292277",
         profesion=Profesion.DOCENTE,
         puesto_laboral=PuestoLaboral.ENTRENADOR_DE_CABALLOS,
         obra_social="Osde",
@@ -436,7 +436,7 @@ def run():
         telefono="3876543210",
         fecha_inicio="2023-05-25",
         nombre_contacto_emergencia="Celeste Herrera",
-        telefono_contacto_emergencia="39292922",
+        telefono_contacto_emergencia="3929292277",
         profesion=Profesion.PSICOPEDAGOGO,
         puesto_laboral=PuestoLaboral.DOCENTE_DE_CAPACITACION,
         obra_social="Galeno",
@@ -455,7 +455,7 @@ def run():
         telefono="2619876543",
         fecha_inicio="2022-10-12",
         nombre_contacto_emergencia="Juan López",
-        telefono_contacto_emergencia="39292922",
+        telefono_contacto_emergencia="3929292277",
         profesion=Profesion.MEDICO,
         puesto_laboral=PuestoLaboral.CONDUCTOR,
         obra_social="Sancor",
@@ -466,17 +466,17 @@ def run():
     print("Miembros creados correctamente.")
 
 
-    create_amazona(nombre="Maria", apellido="Lopez", dni="12345678", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=1, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Isabel", apellido="Lopez", dni="12345671", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=2, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Inti", apellido="Lopez", dni="12345672", edad=59, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=3, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Rosa", apellido="Lopez", dni="12345673", edad=65, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=4, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Ximena", apellido="Lopez", dni="12345674", edad=62, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=5, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Jaime", apellido="Lopez", dni="12345675", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=6, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Agustin", apellido="Lopez", dni="12345676", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=7, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Franco", apellido="Lopez", dni="12345677", edad=49, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=8, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Pedro", apellido="Lopez", dni="12345688", edad=29, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=9, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Asano", apellido="Lo", dni="12345679", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=11, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
-    create_amazona(nombre="Carmen", apellido="Lop", dni="12345178", edad=23, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=10, obra_social="IOMA", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Maria", apellido="Lopez", dni="12345678", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=1, obra_social="IOMA", profesionales_asociados="Gustavo Lynch", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Isabel", apellido="Lopez", dni="12345671", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=2, obra_social="IOMA", profesionales_asociados="Pedro Almeda", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Inti", apellido="Lopez", dni="12345672", edad=59, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=3, obra_social="IOMA", profesionales_asociados="Franco Castro", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Rosa", apellido="Lopez", dni="12345673", edad=65, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=4, obra_social="IOMA", profesionales_asociados="Lautaro Perrote", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Ximena", apellido="Lopez", dni="12345674", edad=62, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=5, obra_social="IOMA", profesionales_asociados="Ricarda Presiado", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Jaime", apellido="Lopez", dni="12345675", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=6, obra_social="IOMA", profesionales_asociados="Graciela Kulinscyk", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Agustin", apellido="Lopez", dni="12345676", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=7, obra_social="IOMA", profesionales_asociados="Sol Navarro", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Franco", apellido="Lopez", dni="12345677", edad=49, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=8, obra_social="IOMA", profesionales_asociados="Claudio Pez", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Pedro", apellido="Lopez", dni="12345688", edad=29, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=9, obra_social="IOMA", profesionales_asociados="Lida Rivero", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Asano", apellido="Lo", dni="12345679", edad=19, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=11, obra_social="IOMA", profesionales_asociados="Elon Musk", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
+    create_amazona(nombre="Carmen", apellido="Lop", dni="12345178", edad=23, provincia_nacimiento="Buenos Aires", localidad_nacimiento="Buenos Aires, Buenos Aires", numero_personal="011 421 2311", numero_de_emergencia="11 222-44123", calle_dir="1234 23", codigo_postal="B1884",nro_casa_dir="5721",nro_dpto="11", provincia_actual="Buenos Aires", localidad_actual="Villa Elisa", posee_beca=True, beca_observaciones="",porcentaje_beca="30",nro_afiliado=10, obra_social="IOMA", profesionales_asociados="Gerardo Plitz", posee_pension=False, posee_asignacion=False, certificado_discapacidad=False, dias_de_trabajo=["Lunes", "Miércoles", "Viernes"])
     print("Amazonas creados correctamente.")
 
 
