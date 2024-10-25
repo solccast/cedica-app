@@ -17,7 +17,7 @@ class Caballo(db.Model):
     creado_en = db.Column(db.DateTime, default=datetime.now)
     actualizado_en = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
     # Relación con documentos
-    documentos = db.relationship('Documento', back_populates='caballo', cascade='all, delete', lazy='dynamic')
+    documentos_equino = db.relationship('Documento', back_populates='caballo', cascade='all, delete', lazy='dynamic')
 
     def __repr__(self):
         return f"<Caballo {self.nombre}>"
