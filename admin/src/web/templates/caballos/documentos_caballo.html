@@ -42,11 +42,17 @@
             <td>{{ documento.tipo_documento }}</td>
             <td>{{ documento.fecha_carga.strftime('%d/%m/%Y') }}</td>
             <td>
-                {% if documento.nombre_archivo %}
-                    <a href="{{ url_for('caballos.descargar_documento', nombre_archivo=documento.nombre_archivo) }}" class="btn btn-info btn-sm">Descargar</a>
-                {% elif documento.url_externa %}
-                    <a href="{{ documento.url_externa }}" target="_blank" class="btn btn-info btn-sm">Ver Enlace</a>
-                {% endif %}
+                
+                {% if documento.url %}
+                <!-- Si hay URL (archivo subido), mostrar el botón de descarga -->
+                <a href="{{ documento.url }}" target="_blank" class="btn btn-info btn-sm">Descargar</a>
+            {% elif documento.url_externa %}
+                <!-- Si es un enlace externo, mostrar el enlace -->
+                <a href="{{ documento.url_externa }}" target="_blank" class="btn btn-info btn-sm">Ver Enlace</a>
+            {% else %}
+                <!-- Mostrar un mensaje si no hay URL ni enlace externo -->
+                <span>No disponible</span>
+            {% endif %}
             </td>
         </tr>
         {% else %}
