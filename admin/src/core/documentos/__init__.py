@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 from src.core.documentos.documentos import Document, Tipos_Documentos
 from src.core.database import db
 
@@ -110,9 +110,9 @@ def validar_formato_fecha(fecha_str):
 def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
     """Filtra Document por una fecha específica con validación y permite ordenación y paginación."""
     fecha_valida = validar_formato_fecha(fecha)
+    print(f"===>{fecha_valida}")
     if not fecha_valida:
-        print(f"Error: Formato de fecha '{fecha}' no válido. No se realizará la búsqueda.")
-        return None  # O devolver consulta vacía: Document.query.filter(False)
+        return None
     # Usar la fecha válida para filtrar por documentos con la misma fecha (sin considerar horas)
     inicio_dia = fecha_valida.replace(hour=0, minute=0, second=0, microsecond=0)
     fin_dia = fecha_valida.replace(hour=23, minute=59, second=59, microsecond=999999)

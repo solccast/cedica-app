@@ -24,8 +24,9 @@ def manage_documents():
         if nombre or tipo:  # Solo validar si hay un nombre o tipo
             if filtros_validos(tipo, orden):
                 docs = filter_by(nombre=nombre, num_page=num_page, per_page=5, tipo=tipo, orden=orden)
-                if not docs.items:
-                    flash("No se encontró ningún documento con dichas características.")
+                if not docs or docs.items:
+                    flash("No se encontró ningún documento con dichas características.", "error")
+                    docs = list_documents(num_page=num_page)
             else:
                 flash("Debe elegir un criterio disponible para el filtrado.")        
     except ValueError:

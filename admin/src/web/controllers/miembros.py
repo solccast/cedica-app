@@ -282,7 +282,7 @@ def buscar_miembros():
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) 
 
     puestos = PuestoLaboral
-    headers = ["Nombre", "Apellido","Email", "Posee un usuario", "Activo" ,""]
+    headers = ["Nombre", "Apellido","Email", "Puesto laboral", "Activo" ,""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
     usuario_actual = services.obtener_usuario_email(session.get("user"))
