@@ -61,7 +61,7 @@ def buscar_por_profesionales(profesionales, num_page=1, per_page=5, orden=None):
     """Filtra amazonas por profesionales asociados con paginación y ordenación."""
     query = Amazona.query.filter(Amazona.profesionales_asociados.ilike(f"%{profesionales}%"))
     if orden:
-        query = ordenar_por_campo(query, 'profesionales', orden)
+        query = ordenar_por_campo(query, 'profesionales_asociados', orden)
     return query.paginate(page=num_page, per_page=per_page)
 
 
