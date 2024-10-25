@@ -51,6 +51,9 @@
               <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
                 <button type="submit" class="btn btn-outline-primary btn-sm">Editar datos</button>
               </form>
+              <form action="{{url_for('miembros.bloquear_desbloquear_miembro',miembro_id=miembro.id)}}" method="post"> 
+                <button type="submit" class="btn btn-outline-primary btn-sm">{{'Inhabilitar' if miembro.activo else 'Activar'}}</button>
+              </form>
               {%endif%}
 
               <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#detallesModal{{miembro.id}}">

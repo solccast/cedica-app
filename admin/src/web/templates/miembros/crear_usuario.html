@@ -167,7 +167,7 @@
     </div>
     {%if miembro %}
         {% if 'miembro_update' in permisos and miembro or system_admin%}
-        <button type="submit" class="btn btn-primary">'Actualizar información del miembro</button>
+        <button type="submit" class="btn btn-primary">Actualizar información del miembro</button>
         {% endif %}
     {% else %}
         {% if 'miembro_create' in permisos and not miembro or system_admin%}
@@ -189,7 +189,7 @@ function addFileValidationListener(inputId, maxSizeInMB) {
         var file = event.target.files[0];
         if (file.size > maxSizeInBytes) {
             alert("El archivo " + file.name + " supera el tamaño máximo permitido de " + maxSizeInMB + " MB.");
-            event.target.value = ''; // Resetear el campo si el archivo es demasiado grande
+            event.target.value = ''; 
         }
     });
 }
