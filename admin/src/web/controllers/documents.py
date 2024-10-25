@@ -1,6 +1,6 @@
 from src.web.helpers.amazonas import gestionar_permisos
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, filtros_validos, validate_extension
+from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, filtros_validos
 from src.core.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
@@ -81,16 +81,13 @@ def generar_documento():
     if not amazona_id:
         flash("Error: No se encontró el ID de la amazona.")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
-    
     kwargs = get_data_by_document()
     try:
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
         flash(f"Error al crear el documento, algún valor no es válido")
-        redirect_controller = "documentos.crear_documento" if not kwargs["es_enlace"] else "documentos.crear_link"
-
-        return redirect(url_for(redirect_controller, amazona_id=amazona_id))
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
 

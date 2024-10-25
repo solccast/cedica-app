@@ -49,20 +49,26 @@ def filtros_validos(category, order):
 
 def validate_extension(file):
     """Chequea si la extensión del archivo es la permitida"""
-    allowed_extensions = {'pdf', 'doc', 'xls', 'jpeg'}
+    allowed_extensions = ['pdf', 'doc', 'xls', 'jpeg', 'jpg']
     extension = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
     return extension in allowed_extensions
 
 
 def get_data_by_document():
     """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas"""
-        
+
     es_doc = request.form.get("es_enlace") is None
     amazon_id = request.form.get("amazona_id")
-    if es_doc and not validate_extension(request.files.get("file")):
+    file = request.files.get("file")
+    valid_file = validate_extension(file)
+    if es_doc and not valid_file:
         flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
-    
+    try:
+        validar_tamaño_documento(files=request.files)
+    except Exception as e:
+        flash("Los archivos no deben pesar más de 10MB")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
@@ -75,7 +81,7 @@ def get_data_by_document():
 def guardar_en_minio():
     document_path = None
     try:
-        file = request.form.get("file")
+        file = request.files.get("file")
         if file:
             document_path = guardar_documento(file, modulo="amazonas_docs")
     except Exception as e:
