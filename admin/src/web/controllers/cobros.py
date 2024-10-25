@@ -11,7 +11,7 @@ from src.core.cobros.models.cobro import MedioDePagoEnum
 bp_cobros = Blueprint('cobros', __name__, url_prefix='/cobros')
 
 @bp_cobros.route('/', methods=['GET'])
-@tiene_permiso('cobro_index')
+@tiene_permiso('cobros_index')
 def listar_cobros():
     """
     Ruta para obtener cobros.
@@ -44,7 +44,7 @@ def listar_cobros():
 
 
 @bp_cobros.route('/eliminar/<int:cobro_id>', methods=['POST'])
-@tiene_permiso('cobro_destroy')
+@tiene_permiso('cobros_destroy')
 def eliminar_cobro(cobro_id):
     """
     Ruta para eliminar un cobro.
@@ -63,7 +63,7 @@ def eliminar_cobro(cobro_id):
 
 
 @bp_cobros.route('/cobros/actualizar/<int:cobro_id>', methods=['GET', 'POST'])
-@tiene_permiso('cobro_update')
+@tiene_permiso('cobros_update')
 def actualizar_cobro(cobro_id):
     """
     Ruta para actualizar un cobro.
@@ -118,7 +118,7 @@ def actualizar_cobro(cobro_id):
 
 
 @bp_cobros.route('/crear', methods=['GET', 'POST'])
-@tiene_permiso('cobro_new')
+@tiene_permiso('cobros_create')
 def crear_cobro():
     """
     Ruta para crear un cobro.
