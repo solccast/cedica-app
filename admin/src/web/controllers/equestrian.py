@@ -113,7 +113,8 @@ def nuevo_caballo_post():
        # Proceso de los archivos primero
         for archivo, tipo_documento in zip(archivos, tipos_documento):
             if archivo and archivo.filename.strip() and archivo_permitido(archivo.filename):
-                crear_documento_archivo(nuevo_caballo.id, archivo, tipo_documento)
+                nombre_archivo = f"{nuevo_caballo.id}_{archivo.filename}"
+                crear_documento_archivo(nuevo_caballo.id, archivo, tipo_documento, nombre_archivo)
         for url_externa, tipo_documento in zip(urls_externas, tipos_documento):
             if url_externa:  # Solo si hay un enlace externo
                 crear_documento_enlace(nuevo_caballo.id, url_externa, tipo_documento)

@@ -7,11 +7,11 @@ from src.core.horses.documentos.documento import Documento
 from src.web.storage import storage
 from src.web.config import config
 
-def crear_documento_archivo(caballo_id, archivo, tipo_documento):
+def crear_documento_archivo(caballo_id, archivo, tipo_documento, nombre_archivo):
     """Crea un documento a partir de un archivo y lo sube a MinIO."""
     if archivo and archivo.filename.strip():
         
-        nombre_archivo = secure_filename(archivo.filename)
+        
         ruta_archivo = f"caballos/{nombre_archivo}"
         bucket = 'grupo12'
         
