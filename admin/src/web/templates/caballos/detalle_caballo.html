@@ -3,7 +3,14 @@
 {% block content %}
 <h2>Detalles de {{ caballo.nombre }}</h2>
 <p><strong>Raza:</strong> {{ caballo.raza }}</p>
-<p><strong>Fecha de Ingreso:</strong> {{ caballo.fecha_ingreso }}</p>
+<p><strong>Fecha de Nacimiento:</strong> {{ caballo.fecha_nacimiento.strftime('%d/%m/%Y') }}</p>
+<p><strong>Género:</strong> {{ caballo.genero }}</p>
+<p><strong>Pelaje:</strong> {{ caballo.pelaje }}</p>
+<p><strong>Tipo de Adquisición:</strong> {{ caballo.tipo_adquisicion }}</p>
+<p><strong>Fecha de Ingreso:</strong> {{ caballo.fecha_ingreso.strftime('%d/%m/%Y') }}</p>
+<p><strong>Ubicación Asignada:</strong> {{ caballo.ubicacion_asignada }}</p>
+<p><strong>Entrenadores:</strong> {{ caballo.entrenadores | join(', ') }}</p>
+<p><strong>Actividad Asignada:</strong> {{ caballo.actividad_asignada }}</p>
 
 <!-- Sección de Documentos Cargados -->
 <h3>Documentos</h3>
@@ -17,7 +24,7 @@
 
 {% if 'ecuestre_destroy' in permisos or system_admin %}
 <!-- Solo permitir eliminar a usuarios con el permiso de eliminación (Ecuestre) -->
-<form method="POST" action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" class="d-inline">
+<form method="POST" action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" class="d-inline" onsubmit="return confirmarEliminacion();">
     <button type="submit" class="btn btn-danger">Eliminar</button>
 </form>
 {% endif %}
@@ -25,4 +32,5 @@
 <div class="mt-4">
     <a href="{{ url_for('caballos.listar_caballos') }}" class="btn btn-secondary">Volver al Listado</a>
 </div>
+<script src="{{ url_for('static', filename='assets/js/form_validation.js') }}"></script>
 {% endblock %}

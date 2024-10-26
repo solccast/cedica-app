@@ -55,3 +55,34 @@ function eliminarDocumento(idDocumento, idCaballo) {
         });
     }
 }
+
+// Asegurarse de que todos los campos de tipo de documento están seleccionados
+function validarTipoDocumento() {
+    const documentosContainer = document.getElementById("documentos-container");
+    const entries = documentosContainer.getElementsByClassName("documento-entry");
+
+    for (const entry of entries) {
+        const archivo = entry.querySelector("input[name='archivo']");
+        const urlExterna = entry.querySelector("input[name='url_externa']");
+        const tipoDocumento = entry.querySelector("select[name='tipo_documento']");
+
+        // Verificar si se ha añadido un archivo o un enlace externo
+        if ((archivo && archivo.files.length > 0) || (urlExterna && urlExterna.value.trim() !== "")) {
+            // Verificar que el tipo de documento esté seleccionado
+            if (!tipoDocumento || tipoDocumento.value.trim() === "") {
+                alert("Debe seleccionar un tipo de documento para cada archivo o enlace añadido.");
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Validación completa al enviar el formulario
+document.getElementById('caballoForm').onsubmit = function () {
+    return validarTipoDocumento();
+};
+
+function confirmarEliminacion() {
+    return confirm("¿Estás seguro de que deseas eliminar este caballo? Esta acción no se puede deshacer.");
+}

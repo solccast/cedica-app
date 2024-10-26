@@ -3,6 +3,7 @@ from src.core.horses.models.horse import Caballo
 from src.core.horses.validations.validations import validar_caballo
 from src.core.horses.documentos.documento import Documento
 from datetime import datetime
+from src.web.storage import storage
 
 def obtener_caballos(filtros):
     try:
@@ -81,6 +82,51 @@ def crear_documentacion(caballo_id, tipo, url, nombre_archivo=None, tipo_archivo
     db.session.add(nuevo_documento)
     db.session.commit()
     return nuevo_documento
+
+def filtrar_documentos_caballo(caballo, nombre=None, tipo_documento=None):
+    """
+    Filtra los documentos asociados a un caballo según el nombre o el tipo de documento.
+
+    :param caballo: Instancia del modelo Horse
+    :param nombre: Nombre o parte del nombre del documento (opcional)
+    :param tipo_documento: Tipo del documento (opcional)
+    :return: Lista de documentos filtrados
+    """
+    query = caballo.documentos_caballos  # Relación con documentos
+
+    if nombre:
+        query = query.filter(
+            Documento.nombre_archivo.ilike(f"%{nombre}%") | Documento.url_externa.ilike(f"%{nombre}%")
+        )
+    
+    if tipo_documento:
+        query = query.filter_by(tipo_documento=tipo_documento)
+    
+    return query.all()
+
+
+def eliminar_documento_caballo(doc_id):
+    """
+    Elimina un documento de un caballo, eliminando el archivo de MinIO si corresponde
+    y eliminando el registro de la base de datos.
+
+    :param doc_id: ID del documento a eliminar
+    """
+    documento = Documento.query.get(doc_id)
+    if not documento:
+        raise ValueError("Documento no encontrado.")
+
+    if documento.nombre_archivo:
+        # Intenta eliminar el archivo de MinIO si existe
+        try:
+            bucket = 'grupo12'
+            storage._client.remove_object(bucket, f"caballos/{documento.nombre_archivo}")
+        except Exception as e:
+            print(f"Error al eliminar el archivo de MinIO: {e}")
+
+    # Elimina el documento de la base de datos
+    db.session.delete(documento)
+    db.session.commit()
 
 def get_caballos():
     return db.session.query(Caballo).all()

@@ -54,7 +54,7 @@
                 <a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning btn-sm">Editar</a>
                 {% endif %}
                 {% if 'ecuestre_destroy' in permisos or system_admin %}
-                <form action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" method="POST" class="d-inline">
+                <form action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" method="POST" class="d-inline" onsubmit="return confirmarEliminacion();">
                     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                 </form>
                 {% endif %}
@@ -84,5 +84,5 @@
         {% endif %}
     </ul>
 </nav>
-
+<script src="{{ url_for('static', filename='assets/js/form_validation.js') }}"></script>
 {% endblock %}
