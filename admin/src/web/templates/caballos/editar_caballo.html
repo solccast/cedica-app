@@ -3,7 +3,7 @@
 {% block content %}
 <h2>Editar Caballo</h2>
 
-<form id="caballoForm" method="POST" enctype="multipart/form-data">
+<form id="caballoForm" method="POST" enctype="multipart/form-data" onsubmit="return validarTipoDocumento();">
 
     
     <div class="mb-3">
@@ -94,7 +94,7 @@
         <div class="documento-entry">
             <input type="file" name="archivo" class="form-control mb-2" multiple>
             <input type="url" name="url_externa" class="form-control mb-2" placeholder="Enlace externo (opcional)">
-            <select name="tipo_documento" class="form-select mb-3">
+            <select name="tipo_documento" class="form-select mb-3" >
                 <option value="">Seleccionar tipo de documento</option>
                 <option value="Ficha General">Ficha General</option>
                 <option value="Planificación de Entrenamiento">Planificación de Entrenamiento</option>
