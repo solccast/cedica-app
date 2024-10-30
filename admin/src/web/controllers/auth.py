@@ -22,6 +22,10 @@ def authenticate():
         flash("Usuario o contraseña incorrecta", "danger")
         return redirect(url_for("auth.login"))
 
+    if services.usuario_esta_bloqueado(user.email):
+        flash("Usuario bloqueado, contacte con el administrador", "danger")
+        return redirect(url_for("auth.login"))
+        
     """Almacenamiento de la sesión del usuario."""
     session["user"] = user.email
     flash("Bienvenido, la sesión se inició correctamente", "success")

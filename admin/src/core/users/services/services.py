@@ -196,3 +196,14 @@ def es_system_admin(email):
         return usuario.rol.nombre == "System Admin"
     else:
         return False
+    
+
+def usuario_esta_bloqueado(email):
+    """
+    Retorna un booleano indicando si el usuario está bloqueado.
+    """
+    usuario = obtener_usuario_email(email)
+    if usuario:
+        return usuario.bloqueado
+    else:
+        return False

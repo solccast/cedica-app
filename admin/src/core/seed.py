@@ -489,7 +489,7 @@ def run():
         "fecha_ingreso": "2021-3-15",
         "ubicacion_asignada": "Establo 1",
         "entrenadores":["Juan Pérez", "Carlos López"],
-        "actividad_asignada": "Carreras"
+        "actividad_asignada": "Monta Terapeutica"
     })
 
     caballo2= crear_caballo({
@@ -502,7 +502,7 @@ def run():
         "fecha_ingreso":"2022-4-12",
         "ubicacion_asignada":"Establo 3",
         "entrenadores":["Ana Martínez"],
-        "actividad_asignada":"Equinoterapia"
+        "actividad_asignada":"Equitación"
     })
 
     caballo3= crear_caballo({
@@ -515,7 +515,7 @@ def run():
         "fecha_ingreso":"2023-1-8",
         "ubicacion_asignada":"Paddock 2",
         "entrenadores":["Luis González", "María García"],
-        "actividad_asignada":"Entrenamiento"
+        "actividad_asignada":""
     })
     
 
