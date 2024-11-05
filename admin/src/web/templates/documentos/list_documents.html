@@ -36,7 +36,9 @@
                 <th>Tipo</th>
                 <th>Fecha Subida</th>
                 <th>Doc/Enlace</th>
+                {% if system_admin %}
                 <th class="scope my-4">Acciones</th>
+                {% endif %}
             </tr>
         </thead>
         <tbody>
@@ -49,6 +51,7 @@
                 <td>
                     {% if document.es_enlace %}Enlace{% else %}Documento{% endif %}
                 </td>
+                {% if system_admin %}
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
@@ -56,19 +59,17 @@
                             Opciones
                         </button>
                         <ul class="dropdown-menu">
-                            {% if system_admin %}
                                 <li><a class="dropdown-item" href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
-                            {% endif %}
                             {% if document.es_enlace %}
                                 <li><a class="dropdown-item" href="{{ document.path_to_doc }}">Ir al documento</a></li>
                             {% else %}
                                 <li><a class="dropdown-item" href="{{ doc_url(document.path_to_doc) }}">Descargar</a></li>
                             {% endif %}
-
                         </ul>
                     </div>
                 </td>
+                {% endif %}
             </tr>
             {% endfor %}
         </tbody>

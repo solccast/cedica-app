@@ -60,8 +60,7 @@ def get_data_by_document():
     es_doc = request.form.get("es_enlace") is None
     amazon_id = request.form.get("amazona_id")
     file = request.files.get("file")
-    valid_file = validate_extension(file)
-    if es_doc and not valid_file:
+    if es_doc and not validate_extension(file):
         flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     try:

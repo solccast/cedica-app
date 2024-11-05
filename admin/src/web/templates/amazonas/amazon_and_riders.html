@@ -10,30 +10,44 @@
 {% endblock %}
 
 {% block content %}
-<hr>
 {% if 'ja_index' in permisos or system_admin %}
-
-{% if 'ja_create' in permisos or system_admin %}
-
-<div class="d-flex justify-content-center mt-4">
-  <!-- Botón para crear un jinete/amazona -->
-  <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-primary mx-2">
-    Crear Jinete/Amazona
-  </a>
+<div class="container py-3">
+  {% if system_admin %}
+  <div class="p-5 mb-2 bg-body-tertiary border rounded-3">
+    <div class="container-fluid">
+      <h2 class="display-5 fw-bold">Registrar Jinete/Amazona</h2>
+      <p class="col-md-8 fs-4">Ingresa al formulario para el registro efectivo de un J/A nuevo en el sistema,
+        permitiendo su gestión y edición.</p>
+      <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-outline-primary" role="button">
+        Crear Jinete/Amazona
+      </a>
+    </div>
+  </div>
   {% endif %}
 
   {% if 'ja_show' in permisos or system_admin %}
-
-  <!-- Botón para listar jinetes y amazonas -->
-  <a href="{{ url_for('amazonas.manage_amazonas') }}" class="btn btn-secondary mx-2">
-    Listar Jinetes y Amazonas
-  </a>
-  {% endif %}
-  {% if 'ja_show' in permisos or system_admin %}
-  <!-- Botón para listar documentos asociados a jinetes/amazonas -->
-  <a href="{{ url_for('documentos.manage_documents') }}" class="btn btn-secondary mx-2">
-    Listar Documentos
-  </a>
+  <div class="row align-items-md-stretch">
+    <div class="col-md-6">
+      <div class="h-100 p-5 bg-body-tertiary border rounded-3">
+        <h2>Listar Jinetes y Amazonas</h2>
+        <p>Busqueda y acceso de J/A a través de un listado</p>
+        <a href="{{ url_for('amazonas.manage_amazonas') }}" class="btn btn-outline-secondary" role="button">Acceder al
+          listado
+          &#8594;
+        </a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="h-100 p-5 bg-body-tertiary border rounded-3">
+        <h2>Listar Documentos</h2>
+        <p>Acceso listado de docs/links registrados para jinetes o amazonas</p>
+        <a href="{{ url_for('documentos.manage_documents') }}" class="btn btn-outline-secondary" role="button">
+          Listar Documentos
+          &#8594;
+        </a>
+      </div>
+    </div>
+  </div>
   {% endif %}
 
 </div>
