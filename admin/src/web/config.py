@@ -8,7 +8,8 @@ class Config(object):
     SECRET_KEY = "secret"
     TESTING = False
     SESSION_TYPE = "filesystem"
-    
+    CONF_URL = 'https://accounts.google.com/.well-known/openid-configuration'
+
     
 class ProductionConfig(Config):
     """Production configuration."""
@@ -23,6 +24,8 @@ class ProductionConfig(Config):
         "pool_recycle": 60,
         "pool_pre_ping": True,
     }
+    GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
+    GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET')
 
 
 class DevelopmentConfig(Config):
@@ -38,6 +41,8 @@ class DevelopmentConfig(Config):
     DB_NAME = os.getenv("db_name")
     DB_PORT = os.getenv("db_port")
     SQLALCHEMY_DATABASE_URI = (f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}")
+    GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
+    GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET')
 
 
 class TestingConfig(Config):

@@ -13,6 +13,7 @@ from src.web.controllers.equestrian import bp_caballos
 from src.web.controllers.payments import bp_payments
 from src.web.controllers.cobros import bp_cobros
 from src.core.bcrypt import bcrypt
+from src.core import oauth
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
 from src.web.helpers import documentos
@@ -36,11 +37,14 @@ def create_app(env="development", static_folder="../../static"):
 
 
    
-   #Registrar object storage
+    #Registrar object storage
     storage.init_app(app)
     
     #Init database
     database.init_app(app)
+
+    #Init oauth
+    oauth.init_app(app)
 
     #Init bcrypt
     bcrypt.init_app(app)
