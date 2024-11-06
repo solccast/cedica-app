@@ -19,6 +19,10 @@ def login_with_google():
 
 @bp_auth.get('/login-google/callback')
 def login_with_google_callback():
+    """
+    Callback para el inicio de sesión con Google. Evalúa el email del usuario que inició sesión y
+    registra el acceso si el usuario existe o si el usuario no está bloqueado.
+    """
     token = oauth.google.authorize_access_token()
     user = token['userinfo']
 
