@@ -18,8 +18,10 @@
                 <th>Apellido</th>
                 <th>DNI</th>
                 <th>Contacto</th>
-                <th>Profesionales<br> que lo atienden</th>                
+                <th>Profesionales<br> que lo atienden</th>
+                {% if system_admin %}
                 <th class="scope my-4">Acciones</th>
+                {% endif %}
             </tr>
         </thead>
         <tbody>
@@ -31,28 +33,26 @@
                 <td>{{ amazon.dni }}</td>
                 <td>{{ amazon.numero_personal }}</td>
                 <td>{{ amazon.profesionales_asociados }}</td>
+                {% if system_admin %}
                 <td>
                     <div class="btn-group">
-                        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                            aria-expanded="false">
                             Opciones
                         </button>
                         <ul class="dropdown-menu">
-                            {% if 'ja_update' in permisos or system_admin %}
-                                <li><a class="dropdown-item"
-                                     href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Legajo/Editar
-                                    </a>
-                                </li>
-                            {% endif %}
-                            {% if 'ja_destroy' in permisos or system_admin %}
-
-                                <li><a class="dropdown-item text-danger"
-                                        href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar
-                                    </a>
-                                </li>
-                            {% endif  %}
+                            <li><a class="dropdown-item"
+                                    href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Legajo/Editar
+                                </a>
+                            </li>
+                            <li><a class="dropdown-item text-danger"
+                                    href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </td>
+                {% endif %}
             </tr>
             {% endfor %}
         </tbody>

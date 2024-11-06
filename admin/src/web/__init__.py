@@ -21,7 +21,7 @@ from src.core.users.services.services import obtener_permisos_usuario, es_system
 
 session = Session()
 
-def create_app(env="development", static_folder="../../static"):
+def create_app(env="production", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
@@ -34,8 +34,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_caballos)
     app.register_blueprint(bp_payments)
     app.register_blueprint(bp_cobros)
-
-
    
     #Registrar object storage
     storage.init_app(app)
