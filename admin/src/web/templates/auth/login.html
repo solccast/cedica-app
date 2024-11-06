@@ -18,5 +18,8 @@
     <button type="submit" class="btn btn-primary">Acceder</button>
   </form>
 
-  <a href="{{url_for('auth.login_with_google')}}">Acceso con Google</a>
+  <div class="mt-3">
+    <span> ¿Deseas iniciar sesión con una cuenta de google existente? </span>
+    <a href="{{url_for('auth.login_with_google')}}" class="btn btn-dark">Acceso con Google</a>
+  </div>
 {% endblock %}
