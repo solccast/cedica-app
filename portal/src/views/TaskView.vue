@@ -1,9 +1,9 @@
 <script setup>
-import Tasks from '../components/Task.vue'
+import Task from '../components/Task.vue'
 </script>
 
 <template>
     <main>
-        <Tasks />
+        <Task />
     </main>
 </template>

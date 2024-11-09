@@ -1,85 +1,93 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { RouterLink, RouterView } from 'vue-router';
+import Footer from './components/Footer.vue';
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <div class="app">
+    <!-- Header Section (Menú de Navegación) -->
+    <header class="header bg-dark text-white py-3">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+          <!-- Logo a la izquierda -->
+          <RouterLink to="/" class="navbar-brand">CEDICA</RouterLink>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+          <!-- Toggler para pantallas pequeñas -->
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
-  </header>
+          <!-- Enlaces de navegación -->
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                <RouterLink to="/information" class="nav-link">Información</RouterLink>
+              </li>
+              <li class="nav-item">
+                <RouterLink to="/task" class="nav-link">Actividades</RouterLink>
+              </li>
+              <li class="nav-item">
+                <RouterLink to="/contact" class="nav-link">Contacto</RouterLink>
+              </li>
+              <li class="nav-item">
+                <RouterLink to="/news" class="nav-link">Noticias</RouterLink>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </header>
 
-  <RouterView />
+    <!-- Main Content Section (Vista específica) -->
+    <main class="container mt-4 flex-grow-1">
+      <RouterView />
+    </main>
+
+    <!-- Usamos el componente Footer -->
+    <Footer />
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+/* Estilos adicionales */
+.app {
+  font-family: 'Arial', sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* Asegura que la altura sea al menos el 100% de la ventana */
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.header {
+  border-bottom: 2px solid #e3e3e3;
 }
 
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
-nav a.router-link-exact-active {
-  color: var(--color-text);
+.navbar-nav .nav-link {
+  font-size: 1.1rem;
+  margin-right: 15px;
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.navbar-nav .nav-link:hover {
+  text-decoration: underline;
 }
 
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+/* Espaciado del contenido */
+.container {
+  max-width: 1200px;
 }
 
-nav a:first-of-type {
-  border: 0;
+.navbar-toggler {
+  border: none;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+/* Permite que el main crezca para ocupar el espacio disponible */
+.main-content {
+  flex-grow: 1;
 }
 </style>
