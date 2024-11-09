@@ -5,20 +5,22 @@ import Footer from './components/Footer.vue';
 
 <template>
   <div class="app">
-    <!-- Header Section (Menú de Navegación) -->
+
+    <!-- Menú de navegación. -->
     <header class="header bg-dark text-white py-3">
       <div class="container">
         <nav class="navbar navbar-expand-lg navbar-dark">
-          <!-- Logo a la izquierda -->
+
+          <!-- Logo de cedica. -->
           <RouterLink to="/" class="navbar-brand">CEDICA</RouterLink>
 
-          <!-- Toggler para pantallas pequeñas -->
+          <!-- Toggler para menú responsive. -->
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
             aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
 
-          <!-- Enlaces de navegación -->
+          <!-- Enlaces de navegación. -->
           <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
@@ -39,54 +41,56 @@ import Footer from './components/Footer.vue';
       </div>
     </header>
 
-    <!-- Main Content Section (Vista específica) -->
+    <!-- Contenido principal. -->
     <main class="container mt-4 flex-grow-1">
       <RouterView />
     </main>
 
-    <!-- Usamos el componente Footer -->
+    <!-- Componente con el footer. -->
     <Footer />
   </div>
 </template>
 
 <style scoped>
-/* Estilos adicionales */
+/* Estilos generales. */
 .app {
   font-family: 'Arial', sans-serif;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* Asegura que la altura sea al menos el 100% de la ventana */
 }
 
 .header {
   border-bottom: 2px solid #e3e3e3;
 }
 
+/* Logo con el nombre de cedica. */
 .navbar-brand {
   font-size: 1.5rem;
   font-weight: bold;
 }
 
+/* Enlaces del navbar. */
 .navbar-nav .nav-link {
   font-size: 1.1rem;
   margin-right: 15px;
 }
 
+/* Enlaces del navbar con el mouse por encima. */
 .navbar-nav .nav-link:hover {
   text-decoration: underline;
 }
 
-/* Espaciado del contenido */
+/* Contenedor del navbar. */
 .container {
   max-width: 1200px;
 }
 
+/* Botón para desplegar el navbar. */
 .navbar-toggler {
   border: none;
 }
 
-/* Permite que el main crezca para ocupar el espacio disponible */
 .main-content {
   flex-grow: 1;
 }
