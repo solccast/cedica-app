@@ -4,8 +4,9 @@ import FormContact from '../components/formContact.vue'
 
 <template>
     <main>
-        <h1>Formulario de contacto</h1>
-        <p>En breve nos comunicaremos con vos.</p>
-        <FormContact/>
+        <div class="container">
+            <h1 class="text-center">Formulario de contacto</h1>
+            <FormContact/>
+        </div>
     </main>
 </template>

@@ -1,23 +1,39 @@
 <script setup>
 import { ref, onMounted} from 'vue'
+import { validateContact } from '@/validations/validateForm.js'
+import Modal from '@/components/Modal.vue'
 
 const title = ref('')
 const email = ref('')
 const message = ref('')
+const messageLength = ref(0) 
+const maxMessageLength = 500
+
+const showModal = ref(false)
+const modalMessage = ref('')
+const modalTitle = ref('')
+
+const updateMessageLength = () => {
+    messageLength.value = message.value.length
+}
 
 const submitForm = () => {
 
-    if (title.value && email.value && message.value) {
-        console.log('Nombre:', title.value)
-        console.log('Correo electrónico:', email.value)
-        console.log('Mensaje:', message.value)
-        // Aquí envía el formulario y el token al servidor para validación
-        alert('Mensaje enviado con éxito')
-       
-        // Aquí puedes añadir la lógica para enviar el formulario al servidor
-    } else {
-        alert('Por favor, completa todos los campos.')
+    const form = {
+        email: email.value,
+        asunto: title.value,
+        message: message.value
     }
+    
+    if (validateContact(form)){
+        modalMessage.value = 'Tu consulta ha sido enviada correctamente. Nos pondremos en contacto a la brevedad.'
+        modalTitle.value = '¡Consulta enviada!'
+    } else{
+        modalMessage.value = 'Por favor, corrobora que todos los campos estén correctamente completados.'
+        modalTitle.value = 'Hubo un error'
+    }
+    
+    showModal.value = true // Muestra el modal
 }
 
 onMounted(() => {
@@ -34,22 +50,28 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class=".container">
+    <div class="container">
         <form @submit.prevent="submitForm">
             <div class="form-floating mb-3">
-                <input v-model="title" id="name" type="text" required class="form-control" placeholder="Juan Perez Balcedo"/>
-                <label for="name">Asunto de la consulta</label>
+                <input v-model="title" id="name" type="text" required class="form-control" placeholder="Consulta sobre un presupuesto" minlength="5" maxlength="100"/>
+                <label for="name">Asunto de la consulta*</label>
             </div>
             
             <div class="form-floating mb-3">
                 <input v-model="email" id="email" type="email" placeholder="mail@prueba.com" class="form-control"/>
-                <label for="email">Dirección de correo electrónico</label>
+                <label for="email">Dirección de correo electrónico*</label>
             </div>
             
             <div class="form-floating mb-3">
-                <textarea v-model="message" class="form-control" id="message" rows="10" required maxlength="500" style="height: 100px" minlength="10" placeholder="Dejanos tu consulta :)"></textarea>
-                <label for="message">Dejanos tu mensaje </label>
+                <textarea v-model="message" @input="updateMessageLength" class="form-control" id="message" rows="10" required maxlength="500" style="height: 100px" minlength="10" placeholder="Dejanos tu consulta :)"></textarea>
+                <label for="message">Dejanos tu mensaje* (hasta 500 caracteres)</label>
+                
+                <div class="character-counter">
+                    {{ messageLength }} / {{ maxMessageLength }} 
+                </div>
             </div>
+            
+            <p class=".small">Los campos marcados con * son obligatorios.</p>
             
             <div class="mb-3">
                 <div class="g-recaptcha" id="recaptcha">
@@ -57,14 +79,18 @@ onMounted(() => {
                 </div>
             </div>
 
-            <button type="submit">Enviar</button>
+            <button type="submit"  class="btn btn-dark">Enviar</button>
         </form>
+        <Modal v-if="showModal" :message="modalMessage" :title="modalTitle" @close="showModal = false" />
+
     </div>
 </template>
 
-<script>
-export default {
-    name: "FormContact",
-};
-
-</script>
+<style scoped>
+.character-counter {
+    font-size: 0.9em;
+    color: gray;
+    text-align: right;
+    margin-top: 5px;
+}
+</style>
