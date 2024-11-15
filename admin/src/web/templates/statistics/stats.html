@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+
+{% block title %}Panel de Datos{% endblock %}
+
+{% block head %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='stats.css')}}">
+{% endblock %}
+
+
+{% block content %}
+<div class="row-1">
+    <div class="box active-users">
+        <h2 class="box-title">
+            Usuarios activos en el sistema
+        </h2>
+        <span class="stat-percentage red">
+            Sin actividad:
+        </span>
+        <h1 class="number-fs">{{ sucursales_stats|length }}</h1>
+        <div class="box-footer">
+            <a style="margin-bottom: 10px;">&#169 Cedica</a>
+        </div>
+    </div>
+    <div class="box page-views">
+        <h2 class="box-title">Incapacidades Predominantes</h2>
+        <div class="graph">
+            <!-- {% for sucu in sucursales_stats %}
+            <div {{ sucu.label|safe }} {{ sucu.height_style|safe }}></div>
+            {% endfor %} -->
+        </div>
+        <div class="box-footer">
+            <a> &#8733 Mayor cantidad de incapacidades registradas</a>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2 - main stats -->
+<div class="row-2">
+    <div class="stat-box">
+        <div class="stat-title">
+            <span>Usuarios</span>
+            <span class="stat-percentage green"> ->
+            </span>
+        </div>
+        <h1 class="number-fs">
+            33
+        </h1>
+    </div>
+    <div class="stat-box">
+        <div class="stat-title">
+            Equinos registrados
+        </div>
+        <h1 class="number-fs" style="font-display: center;">
+            11
+        </h1>
+    </div>
+    <div class="stat-box">
+        <div class="stat-title">
+            Miembros registrados
+            <span class="stat-percentage red">
+                ->
+            </span>
+        </div>
+        <h2>
+            Suc. N°7
+        </h2>
+        <p style="font-size: small;"> 7 </p>
+    </div>
+    <div class="stat-box">
+        <div class="stat-title">
+            Miembros becados
+            <span class="stat-percentage green">
+                ->
+            </span>
+        </div>
+        <h2>
+            Suc. N°7
+        </h2>
+        <p style="font-size: small;"> 7 </p>
+    </div>
+</div>
+
+</div>
+{% endblock %}
