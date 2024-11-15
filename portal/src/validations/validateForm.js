@@ -3,17 +3,17 @@ function validateEmail(email) {
     return emailPattern.test(email);
 }
 
-function validateAsunto(asunto) {
-    return asunto.length > 0 && asunto.length <= 100;
+function validateTitulo(title) {
+    return title.length > 0 && title.length <= 100;
 }
 
-function validateMessage(message) {
-    return message.length > 0 && message.length <= 500;
+function validateDescription(description) {
+    return description.length > 0 && description.length <= 500;
 }
 
 function validateContact(form) {
-    const { email, asunto, message } = form;
-    return validateEmail(email) && validateAsunto(asunto) && validateMessage(message);
+    const { email, title, description } = form;
+    return validateEmail(email) && validateTitulo(title) && validateDescription(description);
 }
 
 export {
