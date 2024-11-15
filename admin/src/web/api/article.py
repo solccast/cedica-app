@@ -23,4 +23,4 @@ def create():
         kwargs = create_article_schema.load(attrs)
         new_article = create_article(**kwargs)
         data = article_schema.dump(new_article)
-        return jsonify(data), 200
+        return jsonify(data), 201
