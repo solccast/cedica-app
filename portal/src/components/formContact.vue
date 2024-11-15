@@ -59,13 +59,18 @@ const submitForm = async () => {
             modalTitle.value = '¡Consulta enviada!';
             resetForm();
         } catch (error) {
-            if (error.response.status == 401) {
-                modalMessage.value = 'Hubo un error con los campos ingresados. Verifica que esten completos e intenta nuevamente'
-                modalTitle.value = 'Error en los campos a completar'
-            } else {
+            if (error.code == "ERR_NETWORK"){
                 modalMessage.value = 'Hubo un error al enviar tu consulta. Por favor, intenta nuevamente.'
-                modalTitle.value = 'Error al enviar la consulta'
-            } 
+                modalTitle.value = 'Error al enviar la consulta' 
+            } else{
+                if (error.response.status == 401) {
+                    modalMessage.value = 'Hubo un error con los campos ingresados. Verifica que esten completos e intenta nuevamente'
+                    modalTitle.value = 'Error en los campos a completar'
+                } else {
+                    modalMessage.value = 'Hubo un error al enviar tu consulta. Por favor, intenta nuevamente.'
+                    modalTitle.value = 'Error al enviar la consulta'
+                } 
+            }
         }
     } else{
         modalMessage.value = 'Por favor, corrobora que todos los campos estén completos.'
