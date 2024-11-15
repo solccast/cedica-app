@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted} from 'vue'
 import { validateContact } from '@/validations/validateForm.js'
+import { sendMessage } from '@/helper/form.js'
 import Modal from '@/components/Modal.vue'
 
 const title = ref('')
@@ -13,27 +14,66 @@ const showModal = ref(false)
 const modalMessage = ref('')
 const modalTitle = ref('')
 
+const recaptchaToken = ref('')
+
+const isSubmitting = ref(false)
+
+
+const onCaptchaCompleted = (response) => {
+    recaptchaToken.value = response;
+};
+
 const updateMessageLength = () => {
     messageLength.value = message.value.length
 }
 
-const submitForm = () => {
+const resetForm = () => {
+    title.value = ''
+    email.value = ''
+    message.value = ''
+    messageLength.value = 0
+}
+
+const submitForm = async () => {
+    isSubmitting.value = true;
+
+    if (!recaptchaToken.value) {
+        modalMessage.value = 'Por favor, completa el captcha.'
+        modalTitle.value = 'Error de CAPTCHA'
+        showModal.value = true
+        return
+    }
+
 
     const form = {
         email: email.value,
-        asunto: title.value,
-        message: message.value
+        title: title.value,
+        description: message.value
     }
     
     if (validateContact(form)){
-        modalMessage.value = 'Tu consulta ha sido enviada correctamente. Nos pondremos en contacto a la brevedad.'
-        modalTitle.value = '¡Consulta enviada!'
+        //Lamado a la API
+        try{
+            await sendMessage(form);
+            modalMessage.value = 'Tu consulta ha sido enviada correctamente. Nos pondremos en contacto a la brevedad.';
+            modalTitle.value = '¡Consulta enviada!';
+            resetForm();
+        } catch (error) {
+            if (error.response.status == 401) {
+                modalMessage.value = 'Hubo un error con los campos ingresados. Verifica que esten completos e intenta nuevamente'
+                modalTitle.value = 'Error en los campos a completar'
+            } else {
+                modalMessage.value = 'Hubo un error al enviar tu consulta. Por favor, intenta nuevamente.'
+                modalTitle.value = 'Error al enviar la consulta'
+            } 
+        }
     } else{
-        modalMessage.value = 'Por favor, corrobora que todos los campos estén correctamente completados.'
+        modalMessage.value = 'Por favor, corrobora que todos los campos estén completos.'
         modalTitle.value = 'Hubo un error'
     }
     
     showModal.value = true // Muestra el modal
+    isSubmitting.value = false;
 }
 
 onMounted(() => {
@@ -41,6 +81,7 @@ onMounted(() => {
         window.grecaptcha.ready(() => {
             window.grecaptcha.render('recaptcha', {
                 sitekey: (import.meta.env.VITE_SITE_KEY),
+                callback: onCaptchaCompleted
             })
         })
     } else {
@@ -79,7 +120,7 @@ onMounted(() => {
                 </div>
             </div>
 
-            <button type="submit"  class="btn btn-dark">Enviar</button>
+            <button type="submit"  class="btn btn-dark" :disabled="isSubmitting">Enviar</button>
         </form>
         <Modal v-if="showModal" :message="modalMessage" :title="modalTitle" @close="showModal = false" />
 
