@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, session, jsonify
 from src.core.users.services import services
+from src.core.users.validations import validations
 from src.core.oauth import oauth
 
 bp_auth = Blueprint("auth", __name__, url_prefix="/acceso")
@@ -24,14 +25,21 @@ def login_with_google_callback():
     registra el acceso si el usuario existe o si el usuario no está bloqueado.
     """
     token = oauth.google.authorize_access_token()
-    user = token['userinfo']
+    user_info = token['userinfo']
+    user = services.obtener_usuario_email(user_info["email"])
 
-    if not services.obtener_usuario_email(user["email"]):
-        flash("Usuario o contraseña incorrecta", "danger")
+    if not user:
+        validations.validar_registrar_usuario_google(user)
+        services.registrar_usuario_google(user)
+        flash("Tu cuenta quedó pendiente de validación.", "success")
         return redirect(url_for("auth.login"))
 
-    if services.usuario_esta_bloqueado(user["email"]):
-        flash("Usuario bloqueado, contacte con el administrador", "danger")
+    if not services.usuario_aprobado(user):
+        flash("Tu cuenta aún no ha sido aprobada.", "danger")
+        return redirect(url_for("auth.login"))
+    
+    if services.usuario_esta_bloqueado(user):
+        flash("Usuario bloqueado, contáctese con el administrador", "danger")
         return redirect(url_for("auth.login"))
 
     session["user"] = user["email"]
@@ -44,17 +52,21 @@ def login_with_google_callback():
 
 @bp_auth.post("/")
 def authenticate():
-    """Valida los datos recibidos para confirmar el acceso al sitio o no."""
-
+    """
+    Valida los datos recibidos para confirmar el acceso al sitio o no.
+    """
     params = request.form
-    
-    user = services.validar_contraseña(params["email"], params["password"])
+    user = services.obtener_usuario_email(params["email"])
 
-    if user is None:
+    if not user :
+        flash("Usuario no registrado en el sistema", "danger")
+        return redirect(url_for("auth.login"))
+
+    if services.validar_contraseña(user, params["password"]) is None:
         flash("Usuario o contraseña incorrecta", "danger")
         return redirect(url_for("auth.login"))
 
-    if services.usuario_esta_bloqueado(user.email):
+    if services.usuario_esta_bloqueado(user):
         flash("Usuario bloqueado, contacte con el administrador", "danger")
         return redirect(url_for("auth.login"))
         
