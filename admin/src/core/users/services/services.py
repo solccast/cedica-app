@@ -166,10 +166,10 @@ def obtener_usuario_email(email):
     return Usuario.query.filter_by(email=email).first()
 
 
-def validar_contraseña(email, password):
+def validar_contraseña(user, password):
     """Validación de la contraseña de un usuario."""
-    user = obtener_usuario_email(email)
-    if user and bcrypt.check_password_hash(user.password, password):
+    
+    if user.password and bcrypt.check_password_hash(user.password, password):
         return user
     else:
         return None
@@ -198,12 +198,42 @@ def es_system_admin(email):
         return False
     
 
-def usuario_esta_bloqueado(email):
+def usuario_esta_bloqueado(usuario):
     """
-    Retorna un booleano indicando si el usuario está bloqueado.
+    Retorna un booleano indicando si el usuario está bloqueado. 
     """
-    usuario = obtener_usuario_email(email)
     if usuario:
         return usuario.bloqueado
-    else:
-        return False
+    
+
+def usuario_aprobado(usuario):
+    """
+    Retorna un booleano indicando si el usuario está aprobado.
+    """
+    if usuario:
+        return usuario.aprobado    
+
+
+def obtener_usuarios_pendientes():
+    """
+    Retorna los usuarios que están pendientes de aprobación.
+    """
+    usuarios_pendientes = Usuario.query.filter_by(aprobado=True).all()
+    return usuarios_pendientes
+
+
+def registrar_usuario_google(user):
+    """
+    Registra un usuario en la base de datos con los datos de Google.
+    """
+    usuario = Usuario(
+        email=user["email"],
+        alias=None,
+        password=None,
+        bloqueado=True,
+        rol_id=None,
+        aprobado=False
+    )
+    
+    db.session.add(usuario)
+    db.session.commit()
