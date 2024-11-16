@@ -1,6 +1,6 @@
 <template>
     <div class="container my-4">
-        <h3 class="mb-4">Noticias</h3>
+        <h3 class="mb-4 text-center text-primary">Noticias Destacadas</h3>
 
         <!-- Mostrar mensaje mientras se carga. -->
         <div v-if="loading" class="text-center">
@@ -21,18 +21,25 @@
         <!-- Mostrar noticias si ya cargaron. -->
         <div v-else>
             <div v-for="(newsItem, index) in news" :key="index"
-                class="news-item mb-4 p-4 border rounded shadow-sm bg-light">
-                <h5 class="news-title">{{ newsItem.title }}</h5>
+                class="news-item mb-4 p-4 rounded shadow-sm bg-white position-relative">
+                <h5 class="news-title text-primary">{{ newsItem.title }}</h5>
                 <p class="news-summary">{{ newsItem.summary }}</p>
                 <p><small><strong>Publicado:</strong> {{ newsItem.published_at }}</small></p>
-                <button @click="showDetails(newsItem)" class="btn btn-primary mt-2">Ver completo</button>
+
+                <button v-if="!newsItem.showDetails" @click="showDetails(newsItem)"
+                    class="btn btn-outline-primary mt-2">
+                    Ver completo
+                </button>
 
                 <!-- Mostrar detalles si está seleccionado. -->
-                <div v-if="newsItem.showDetails" class="news-details mt-3">
+                <div v-if="newsItem.showDetails" class="news-details mt-3 p-3">
                     <p><strong>Contenido:</strong> {{ newsItem.content }}</p>
                     <p><strong>Actualizado:</strong> {{ newsItem.updated_at }}</p>
                     <p><strong>Autor:</strong> {{ newsItem.author }}</p>
                     <p><strong>Estado:</strong> {{ newsItem.status }}</p>
+                    <button @click="showDetails(newsItem)" class="btn btn-outline-danger mt-3">
+                        Cerrar noticia
+                    </button>
                 </div>
             </div>
 
@@ -101,10 +108,14 @@ export default {
 </script>
 
 <style scoped>
+.container {
+    max-width: 900px;
+}
+
 .news-item {
-    background-color: #f9f9f9;
     border: 1px solid #ddd;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
 }
 
 .news-item:hover {
@@ -113,7 +124,7 @@ export default {
 }
 
 .news-title {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: bold;
 }
 
@@ -123,18 +134,41 @@ export default {
 }
 
 .news-details {
-    background-color: #f1f1f1;
-    padding: 1rem;
+    background-color: #f8f9fa;
     border-radius: 8px;
+    transition: all 0.3s ease;
+    animation: fadeIn 0.5s;
 }
 
-.btn-primary {
-    font-size: 1rem;
-    padding: 0.5rem 1rem;
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
-.spinner-border {
-    width: 3rem;
-    height: 3rem;
+.btn-outline-primary {
+    font-size: 0.95rem;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.btn-outline-primary:hover {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+.btn-outline-danger {
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
 }
 </style>

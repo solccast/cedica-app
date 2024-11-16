@@ -15,7 +15,7 @@ export const useNewsStore = defineStore('newsStore', {
     // Datos de paginación.
     pagination: {
       page: 1,
-      perPage: 1,
+      perPage: 3,
       total: 0
     },
     // Indicador de carga.
