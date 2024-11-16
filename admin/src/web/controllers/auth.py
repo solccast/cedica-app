@@ -29,8 +29,8 @@ def login_with_google_callback():
     user = services.obtener_usuario_email(user_info["email"])
 
     if not user:
-        validations.validar_registrar_usuario_google(user)
-        services.registrar_usuario_google(user)
+        validations.validar_registrar_usuario_google(user_info)
+        services.registrar_usuario_google(user_info)
         flash("Tu cuenta quedó pendiente de validación.", "success")
         return redirect(url_for("auth.login"))
 
