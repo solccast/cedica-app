@@ -69,14 +69,6 @@ def create_app(env="production", static_folder="../../static"):
         system_admin = es_system_admin(email)
         return render_template("home.html", permisos=permisos, system_admin=system_admin)
     
-    @app.after_request
-    def after_request(response):
-        response.headers.add("Access-Control-Allow-Origin", "http://localhost:5173")
-        response.headers.add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        response.headers.add("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        response.headers.add("Access-Control-Allow-Credentials", "true")
-        return response 
-
     @app.cli.command(name="reset-db")
     def reset_db():
         database.reset()
