@@ -196,11 +196,19 @@ def es_system_admin(email):
     
 
 def usuario_esta_bloqueado(email):
-    """
-    Retorna un booleano indicando si el usuario está bloqueado.
-    """
+    """Retorna un booleano indicando si el usuario está bloqueado."""
     usuario = obtener_usuario_email(email)
     if usuario:
         return usuario.bloqueado
     else:
         return False
+    
+
+def obtener_rol(rol_id):
+    """Retorna el rol dado su ID."""
+    return Rol.query.filter_by(id=rol_id).one()
+
+
+def obtener_usuario_email_repetido(email, user_id):
+    """Retorna el usuario con el email solicitado pero que no sea el usuario actual."""
+    return Usuario.query.filter(Usuario.email == email, Usuario.id != user_id).first()

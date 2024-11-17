@@ -1,6 +1,6 @@
 from src.core.users.models.usuario import Usuario
 from src.core.users.models.rol import Rol
-from src.core.users.services.services import obtener_usuario_id
+from src.core.users.services.services import obtener_usuario_id, obtener_rol, obtener_usuario_email, obtener_usuario_email_repetido
 from re import match
 from sqlalchemy.orm.exc import NoResultFound
 
@@ -37,7 +37,7 @@ def validar_rol(data):
        
     """Verificación que el id del rol sea uno de los disponibles."""
     try:
-        rol = Rol.query.filter_by(id=data['rol_id']).one()
+        rol = obtener_rol(data['rol_id'])
     except NoResultFound:
         raise ValueError("El rol proporcionado no existe.")
 
@@ -48,7 +48,7 @@ def validar_crear_usuario(data):
     """Verificación que el email no esté vacío y sea único."""
     if not data['email']:
         raise ValueError("El campo 'email' no puede estar vacío.")
-    if Usuario.query.filter_by(email=data['email']).first():
+    if obtener_usuario_email(data['email']):
         raise ValueError("El email ya está registrado.")
     
     """Verificación que la contraseña no esté vacía y tenga al menos 5 caracteres."""
@@ -69,7 +69,7 @@ def validar_actualizar_usuario(user_id, data):
     """Verificación que el email sea único, excluyendo el usuario actual."""
     if not data['email']:
         raise ValueError("El campo 'email' no puede estar vacío.")
-    if Usuario.query.filter(Usuario.email == data['email'], Usuario.id != user_id).first():
+    if obtener_usuario_email_repetido(data['email'], user_id):
         raise ValueError("El email ya está registrado.")
     
     """Verificación que la contraseña, si se proporciona, tenga al menos 5 caracteres."""
