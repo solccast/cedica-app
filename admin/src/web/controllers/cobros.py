@@ -37,8 +37,11 @@ def listar_cobros():
         """Obtención de permisos del usuario actual."""
         permisos = obtener_permisos_usuario(email)
 
+        """Obtención de los medios de pago."""
+        medios = MedioDePagoEnum
+
         """Renderización de la plantilla."""
-        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin)
+        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin, medios=medios)
     except Exception as error:
         return jsonify({"error": f"Error al obtener los cobros: {str(error)}"}), 500
 
@@ -114,7 +117,10 @@ def actualizar_cobro(cobro_id):
     """Obtención del amazona asociado al cobro."""
     amazona = services.obtener_amazona(cobro_id)
 
-    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, amazona=amazona, **query_params)
+    """Obtención de los medios de pago."""
+    medios = MedioDePagoEnum
+
+    return render_template('cobros/actualizar_cobro.html', cobro=cobro, miembros=miembros, amazonas=amazonas, amazona=amazona, medios=medios, **query_params)
 
 
 @bp_cobros.route('/crear', methods=['GET', 'POST'])
@@ -161,5 +167,8 @@ def crear_cobro():
     """Obtención de la lista de amazonas."""
     amazonas = services.obtener_amazonas_sin_cobro_mes_actual()
 
+    """Obtención de los medios de pago."""
+    medios = MedioDePagoEnum
+
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas, **query_params)
+    return render_template('cobros/crear_cobro.html', miembros=miembros, amazonas=amazonas, medios=medios, **query_params)

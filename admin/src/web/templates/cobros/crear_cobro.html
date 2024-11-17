@@ -10,11 +10,9 @@
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select class="form-select" id="medio_pago" name="medio_pago" required>
                 <option value="">Seleccionar Medio de Pago</option>
-                <option value="EFECTIVO">Efectivo</option>
-                <option value="TARJETA_CREDITO">Tarjeta de Crédito</option>
-                <option value="TARJETA_DEBITO">Tarjeta de Débito</option>
-                <option value="TRANSFERENCIA">Transferencia Bancaria</option>
-                <option value="OTRO">Otro</option>
+                {% for medio in medios %}
+                <option value="{{ medio.name }}">{{ medio.value }}</option>
+                {% endfor %}
             </select>
         </div>
         <div class="mb-3">
