@@ -19,12 +19,13 @@
     <div class="col-md-2">
         <select name="rol_id" class="form-select">
             <option value="">Rol</option>
-            <option value="1" {% if request.args.get('rol_id')=='1' %}selected{% endif %}>Técnica</option>
-            <option value="2" {% if request.args.get('rol_id')=='2' %}selected{% endif %}>Ecuestre</option>
-            <option value="3" {% if request.args.get('rol_id')=='3' %}selected{% endif %}>Voluntariado</option>
-            <option value="4" {% if request.args.get('rol_id')=='4' %}selected{% endif %}>Administración</option>
+            {% for rol in roles %}
+                <option value="{{ rol.id }}" {% if request.args.get('rol_id')|int == rol.id %}selected{% endif %}>
+                    {{ rol.nombre }}
+                </option>
+            {% endfor %}
         </select>
-    </div>
+    </div>    
     <div class="col-md-2">
         <select name="sort_by" class="form-select">
             <option value="">Ordenar por</option>

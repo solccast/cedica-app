@@ -48,6 +48,7 @@ def crear_usuario():
     5. rol_id: 1/2/3/4.
     """
     query_params = request.args.to_dict()
+    roles = services.obtener_roles()
     if request.method == 'POST':
         try:
             data = {
@@ -71,7 +72,7 @@ def crear_usuario():
             return redirect(url_for('usuarios.crear_usuario', **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/crear_usuario.html', **query_params)
+    return render_template('usuarios/crear_usuario.html', roles=roles, **query_params)
 
 
 @bp_usuarios.route('/eliminar/<int:user_id>', methods=['POST'])
@@ -157,6 +158,7 @@ def actualizar_usuario(user_id):
     """
     usuario = services.obtener_usuario_id(user_id)
     query_params = request.args.to_dict()
+    roles = services.obtener_roles()
 
     if request.method == 'POST':
         data = {
@@ -184,4 +186,4 @@ def actualizar_usuario(user_id):
             return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params)
+    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, roles=roles, **query_params)

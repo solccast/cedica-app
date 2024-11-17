@@ -29,10 +29,9 @@
         <div class="mb-3">
             <label for="rol_id" class="form-label">Rol</label>
             <select name="rol_id" class="form-select" id="rol_id" required>
-                <option value="1" {% if usuario.rol_id==1 %}selected{% endif %}>Técnica</option>
-                <option value="2" {% if usuario.rol_id==2 %}selected{% endif %}>Ecuestre</option>
-                <option value="3" {% if usuario.rol_id==3 %}selected{% endif %}>Voluntariado</option>
-                <option value="4" {% if usuario.rol_id==4 %}selected{% endif %}>Administración</option>
+                {% for rol in roles %}
+                <option value="{{ rol.id }}" {% if usuario.rol_id==rol.id %}selected{% endif %}>{{ rol.nombre }}</option>
+                {% endfor %}
             </select>
         </div>
 
