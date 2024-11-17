@@ -1,20 +1,23 @@
-from src.core.users.models.usuario import Usuario
-from src.core.users.models.rol import Rol
 from src.core.users.services.services import obtener_usuario_id, obtener_rol, obtener_usuario_email, obtener_usuario_email_repetido
 from re import match
 from sqlalchemy.orm.exc import NoResultFound
 
 def validar_formato_email(data):
-    """Verificación que el email tenga el formato correcto."""
+    """Verificación que el email tenga el formato correcto y no supere la longitud máxima."""
+
     if not match(r"^[a-z0-9\.-]+@[a-z0-9\.-]+\.[a-z]{2,15}$", data['email'].lower()):
         raise ValueError("El formato del email es inválido.")
+    if len(data['email']) > 120:
+        raise ValueError("El email no puede superar los 120 caracteres.")
 
 
 def validar_alias(data):
-    """Verificación que el alias no esté vacío."""
+    """Verificación que el alias no esté vacío y no supere la longitud máxima."""
 
     if not data['alias']:
         raise ValueError("El campo 'alias' no puede estar vacío.")
+    if len(data['alias']) > 120:
+        raise ValueError("El alias no puede superar los 120 caracteres.")
     
 
 def validar_bloqueado(data):
@@ -28,16 +31,14 @@ def validar_bloqueado(data):
 
 
 def validar_rol(data):
-    """Verificación y conversión del campo rol a un número entero."""
+    """Verificación que el id del rol sea uno de los disponibles y conversión del campo rol a un número entero."""
 
     try:
         data['rol_id'] = int(data['rol_id'])
     except ValueError:
         raise ValueError("El rol debe ser un número válido.")
-       
-    """Verificación que el id del rol sea uno de los disponibles."""
     try:
-        rol = obtener_rol(data['rol_id'])
+        obtener_rol(data['rol_id'])
     except NoResultFound:
         raise ValueError("El rol proporcionado no existe.")
 
@@ -51,11 +52,13 @@ def validar_crear_usuario(data):
     if obtener_usuario_email(data['email']):
         raise ValueError("El email ya está registrado.")
     
-    """Verificación que la contraseña no esté vacía y tenga al menos 5 caracteres."""
+    """Verificación que la contraseña no esté vacía, tenga al menos 5 caracteres y menos de 64 caracteres."""
     if not data['password']:
         raise ValueError("El campo 'contraseña' no puede estar vacío.")
     if len(data['password']) < 5:
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
+    if len(data['password']) > 64:
+        raise ValueError("La contraseña no debe superar los 64 caracteres.")
 
     validar_formato_email(data)
     validar_alias(data)
@@ -72,9 +75,11 @@ def validar_actualizar_usuario(user_id, data):
     if obtener_usuario_email_repetido(data['email'], user_id):
         raise ValueError("El email ya está registrado.")
     
-    """Verificación que la contraseña, si se proporciona, tenga al menos 5 caracteres."""
+    """Verificación que la contraseña, si se proporciona, tenga al menos 5 caracteres y menos de 64 caracteres."""
     if 'password' in data and len(data['password']) < 5:
         raise ValueError("La contraseña debe tener al menos 5 caracteres.")
+    if 'password' in data and len(data['password']) > 64:
+        raise ValueError("La contraseña no debe superar los 64 caracteres.")
 
     validar_formato_email(data)
     validar_alias(data)

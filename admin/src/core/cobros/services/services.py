@@ -147,7 +147,7 @@ def obtener_cobro(cobro_id):
 
 
 def obtener_miembros():
-    """Obtener todos los miembros."""
+    """Obtener todos los miembros con fecha de cese null."""
     return Miembro.query.filter(Miembro.fecha_cese.is_(None)).all()
 
 
