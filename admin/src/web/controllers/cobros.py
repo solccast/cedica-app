@@ -56,6 +56,7 @@ def eliminar_cobro(cobro_id):
     """
     query_params = request.args.to_dict()
     try:
+        validations.validar_eliminar_cobro(cobro_id)
         services.eliminar_cobro(cobro_id)
     except Exception as error:
         """Mensaje de error."""

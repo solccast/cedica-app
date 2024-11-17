@@ -1,6 +1,7 @@
 from src.core.users.models.usuario import Usuario
 from src.core.equipo.miembro import Miembro
 from src.core.amazonas import Amazona
+from src.core.cobros.models.cobro import Cobro
 from src.core.cobros.models.cobro import MedioDePagoEnum
 from datetime import datetime
 from sqlalchemy.orm.exc import NoResultFound
@@ -94,3 +95,12 @@ def validar_actualizar_cobro(data):
     validar_recibido_por_id(data['recibido_por_id'])
     validar_amazona_id(data['amazona_id'])
     validar_fecha_pago(data['fecha_pago'])
+
+
+def validar_eliminar_cobro(cobro_id):
+    """Validación de que el ID del cobro sea válido y exista en la base de datos."""
+       
+    try:
+        db.session.query(Cobro).filter_by(id=cobro_id).one()
+    except NoResultFound:
+        raise ValueError(f"No existe el cobro solicitado.")
