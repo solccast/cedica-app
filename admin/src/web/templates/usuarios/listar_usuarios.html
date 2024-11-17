@@ -7,6 +7,9 @@
     <thead>
         <tr>
             <th>Email</th>
+            <th>Estado</th>
+            <th>Rol</th>
+            <th>Fecha de Creación</th>
             <th>Acciones</th>
         </tr>
     </thead>
@@ -14,6 +17,9 @@
         {% for usuario in usuarios %}
         <tr>
             <td>{{ usuario.email }}</td>
+            <td>{{ 'Bloqueado' if usuario.bloqueado else 'No Bloqueado' }}</td>
+            <td>{{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</td>
+            <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
                 {% if system_admin or 'user_show' in permisos %}
