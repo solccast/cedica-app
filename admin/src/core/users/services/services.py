@@ -5,7 +5,7 @@ from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
 from flask import session
 from sqlalchemy import asc, desc
-from constants import PAGINACION
+from src.core.constants import PAGINACION
 
 def crear_usuario(data):
     """Creación de un usuario."""

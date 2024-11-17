@@ -5,7 +5,7 @@ from sqlalchemy import asc, desc, extract
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
 from src.core.amazonas import Amazona
-from constants import PAGINACION
+from src.core.constants import PAGINACION
 
 def crear_cobro(data):
     """Creación de un cobro."""
