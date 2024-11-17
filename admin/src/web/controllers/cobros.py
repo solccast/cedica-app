@@ -29,6 +29,7 @@ def listar_cobros():
     query_params = request.args
 
     try:
+        validations.validar_filtro_fecha(query_params.get('fecha_inicio'), query_params.get('fecha_fin'))
         cobros = services.obtener_cobros(query_params)
         email = session.get('user')
         usuario_actual = obtener_usuario_email(email)
@@ -43,7 +44,11 @@ def listar_cobros():
         """Renderización de la plantilla."""
         return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin, medios=medios)
     except Exception as error:
-        return jsonify({"error": f"Error al obtener los cobros: {str(error)}"}), 500
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+
+    """Redirección al listado de cobros."""
+    return redirect(url_for('cobros.listar_cobros'))
 
 
 @bp_cobros.route('/eliminar/<int:cobro_id>', methods=['POST'])

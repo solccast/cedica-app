@@ -104,3 +104,10 @@ def validar_eliminar_cobro(cobro_id):
         db.session.query(Cobro).filter_by(id=cobro_id).one()
     except NoResultFound:
         raise ValueError(f"No existe el cobro solicitado.")
+    
+
+def validar_filtro_fecha(fecha_inicio, fecha_fin):
+    """Validación de que ambas fechas existan y sean válidas."""
+
+    if (fecha_inicio and not fecha_fin) or (not fecha_inicio and fecha_fin):
+        raise ValueError("Ambas fechas deben ser proporcionadas.")
