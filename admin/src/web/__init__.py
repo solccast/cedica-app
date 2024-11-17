@@ -12,6 +12,8 @@ from src.web.controllers.usuarios import bp_usuarios
 from src.web.controllers.equestrian import bp_caballos
 from src.web.controllers.payments import bp_payments
 from src.web.controllers.cobros import bp_cobros
+from src.web.controllers.statistics import bp_stats
+from src.web.api.article import bp_articles
 from src.core.bcrypt import bcrypt
 from src.core import oauth
 from src.core.crear_tablas import cargar_datos_iniciales
@@ -34,6 +36,9 @@ def create_app(env="production", static_folder="../../static"):
     app.register_blueprint(bp_caballos)
     app.register_blueprint(bp_payments)
     app.register_blueprint(bp_cobros)
+    app.register_blueprint(bp_stats)
+    #API
+    app.register_blueprint(bp_articles)
    
     #Registrar object storage
     storage.init_app(app)

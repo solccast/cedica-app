@@ -6,18 +6,24 @@
 <!-- Formulario para actualizar usuario. -->
 <div class="container mt-5">
     <h1 class="mb-4">Actualizar Usuario</h1>
-    <form method="POST" action="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}">
+    {%if action == 'usuarios.aprobar_usuario' %}
+    <div class="alert alert-warning" role="alert">
+        <p>El usuario está pendiente de aprobación. Por favor, rellene los campos necesarios para aprobarlo.</p>
+    </div>
+    {%endif%}
+
+    <form method="POST" action="{{ url_for(action, user_id=usuario.id, **request.args) }}">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" id="email" value="{{ usuario.email }}" required>
+            <input type="email" name="email" class="form-control" id="email" value="{{ usuario.email }}" required {% if action=="usuarios.aprobar_usuario" %} readonly {%endif%}>
         </div>
         <div class="mb-3">
             <label for="alias" class="form-label">Alias</label>
-            <input type="text" name="alias" class="form-control" id="alias" value="{{ usuario.alias }}" required>
+            <input type="text" name="alias" class="form-control" id="alias" {%if usuario.alias %} value="{{ usuario.alias }}" {%endif%} required>
         </div>
         <div class="mb-3">
-            <label for="password" class="form-label">Contraseña (dejar vacío si no se cambia)</label>
-            <input type="password" name="password" class="form-control" id="password">
+            <label for="password" class="form-label">Contraseña {%if not action == 'usuarios.aprobar_usuario' %}(dejar vacío si no se cambia) {%endif%}</label>
+            <input type="password" name="password" class="form-control" id="password" {%if action =='usuarios.aprobar_usuario' %} required minlength="5" maxlength="256" {%endif%}>
         </div>
         <div class="mb-3">
             <label for="bloqueado" class="form-label">Bloqueado</label>
@@ -29,6 +35,7 @@
         <div class="mb-3">
             <label for="rol_id" class="form-label">Rol</label>
             <select name="rol_id" class="form-select" id="rol_id" required>
+                <option value="" selected disabled>Seleccionar...</option>
                 <option value="1" {% if usuario.rol_id==1 %}selected{% endif %}>Técnica</option>
                 <option value="2" {% if usuario.rol_id==2 %}selected{% endif %}>Ecuestre</option>
                 <option value="3" {% if usuario.rol_id==3 %}selected{% endif %}>Voluntariado</option>
@@ -40,7 +47,11 @@
         <button type="submit" class="btn btn-primary">Actualizar Usuario</button>
 
         <!-- Botón para cancelar. -->
+         {% if action == 'usuarios.aprobar_usuario' %}
+        <a href="{{ url_for('usuarios.listar_usuarios_pendientes', **request.args) }}" class="btn btn-secondary">Cancelar</a>
+        {% else %}
         <a href="{{ url_for('usuarios.listar_usuarios', **request.args) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
     </form>
 </div>
 {% endblock %}

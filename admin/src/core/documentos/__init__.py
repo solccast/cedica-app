@@ -68,7 +68,6 @@ def buscar_por_tipo(tipo, num_page=1, per_page=5, orden='asc'):
 
 def filtrar_por_tipo(tipo, valor, num_page=1, per_page=5, orden='asc'):
     """Filtra Documents según el tipo con paginación y ordenación."""
-    print(tipo, orden, valor)
     funciones_busqueda = {
         'titulo': buscar_por_titulo,
         'tipo': buscar_por_tipo,
@@ -90,7 +89,6 @@ def ordenar_por_campo(query, campo, orden):
         else:
             ordered_query = query.order_by(getattr(Document, campo).desc())
     except Exception as e:
-        print(f"Error en la ordenación: {e}")
         raise
     return ordered_query
 
@@ -110,7 +108,6 @@ def validar_formato_fecha(fecha_str):
 def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
     """Filtra Document por una fecha específica con validación y permite ordenación y paginación."""
     fecha_valida = validar_formato_fecha(fecha)
-    print(f"===>{fecha_valida}")
     if not fecha_valida:
         return None
     # Usar la fecha válida para filtrar por documentos con la misma fecha (sin considerar horas)

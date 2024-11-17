@@ -33,11 +33,21 @@
             <ul class="navbar-nav mx-auto fs-5">
                 {% if session.user %}
                 <!-- Acceso para el módulo 2 (usuarios). -->
-                {% if 'user_index' in permisos or system_admin %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('usuarios.listar_usuarios') }}">Usuarios</a>
+                {% if 'user_index' in permisos or system_admin or 'user_accept' in permisos%}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" href="#" role="button"
+                    aria-expanded="false">Usuarios</a>
+                    <ul class="dropdown-menu">
+                        {%if system_admin or 'user_index' in permisos %}
+                        <li> <a href="{{url_for('usuarios.listar_usuarios')}}" class="dropdown-item"> Usuarios del sistema</a></li>
+                        {% endif %}
+                        {%if system_admin or 'user_accept' in permisos %}
+                        <li> <a href="{{url_for('usuarios.listar_usuarios_pendientes')}}" class="dropdown-item"> Usuarios a confirmar</a></li>
+                        {% endif %}
+                    </ul>
                 </li>
                 {% endif %}
+
                 <!-- Acceso para el módulo 4 (equipo). -->
                 {% if 'miembro_index' in permisos or system_admin %}
                 <li class="nav-item">
@@ -68,6 +78,9 @@
                     <a class="nav-link" href="{{ url_for('caballos.listar_caballos') }}">Ecuestre</a>
                 </li>
                 {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('stats.get_stats') }}">Estadísticas</a>
+                </li>
                 {% endif %}
             </ul>
 

@@ -19,7 +19,30 @@
   </form>
 
   <div class="mt-3">
-    <span> ¿Deseas iniciar sesión con una cuenta de google existente? </span>
-    <a href="{{url_for('auth.login_with_google')}}" class="btn btn-dark">Acceso con Google</a>
+    <button type="button"  class="btn btn-dark" data-bs-toggle="modal"
+    data-bs-target="#confirmDeleteModal">Acceder con una cuenta de Google</button>
+      <!-- Modal de confirmación -->
+      <div class="modal fade" id="confirmDeleteModal" tabindex="-1"
+      aria-labelledby="modalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="modalLabel">Acceso con Google</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"
+                      aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p>En caso de no estar registrado en el sistema se generará un usuario que quedará pendiente de validación por la administración.</p>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary"
+                      data-bs-dismiss="modal">Cancelar</button>
+                      <a type="submit" class="btn btn-success" href="{{url_for('auth.login_with_google')}}">Acceder</a>
+
+              </div>
+          </div>
+      </div>
+  </div>
+
   </div>
 {% endblock %}
