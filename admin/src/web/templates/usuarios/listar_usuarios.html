@@ -130,12 +130,10 @@
                                         <label for="rolSelect" class="form-label">Seleccionar Rol</label>
                                         <select class="form-select" id="rolSelect" name="rol" required>
                                             {% for rol in roles %}
-                                            {% if rol.nombre != 'System Admin' %}
                                             <option value="{{ rol.id }}" {% if usuario.rol and usuario.rol.id==rol.id %}
                                                 selected {% endif %}>
                                                 {{ rol.nombre }}
                                             </option>
-                                            {% endif %}
                                             {% endfor %}
                                         </select>
                                     </div>
