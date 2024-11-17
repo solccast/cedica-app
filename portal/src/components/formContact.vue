@@ -28,6 +28,8 @@ const updateMessageLength = () => {
 }
 
 const resetForm = () => {
+    window.grecaptcha.reset()
+    recaptchaToken.value = ''
     title.value = ''
     email.value = ''
     message.value = ''
@@ -48,7 +50,8 @@ const submitForm = async () => {
     const form = {
         email: email.value,
         title: title.value,
-        description: message.value
+        description: message.value,
+        recaptcha: recaptchaToken.value
     }
     
     if (validateContact(form)){
@@ -66,6 +69,10 @@ const submitForm = async () => {
                 if (error.response.status == 401) {
                     modalMessage.value = 'Hubo un error con los campos ingresados. Verifica que esten completos e intenta nuevamente'
                     modalTitle.value = 'Error en los campos a completar'
+
+                } else if (error.response.status == 400){
+                    modalMessage.value = 'Hubo un error al evaluar el captcha. Por favor, intenta nuevamente.'
+                    modalTitle.value = 'Reintenta el reCAPTCHA'
                 } else {
                     modalMessage.value = 'Hubo un error al enviar tu consulta. Por favor, intenta nuevamente.'
                     modalTitle.value = 'Error al enviar la consulta'

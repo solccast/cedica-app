@@ -15,7 +15,7 @@ const sendMessage = async (data) => {
     const dataToSend = addDataMessage(data);
     
     try {
-        const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/api/messages`, dataToSend);
+        const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/api/messages/`, dataToSend);
         return response.data;
     } catch (error) {
         console.error(error);
