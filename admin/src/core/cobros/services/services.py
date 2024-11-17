@@ -85,7 +85,7 @@ def obtener_cobros(query_params):
 
 def actualizar_cobro(cobro, data):
     """Actualizar un cobro."""
-    
+
     try:
         """Actualización del cobro con los datos provistos."""
         if cobro:
@@ -147,7 +147,7 @@ def obtener_cobro(cobro_id):
 
 def obtener_miembros():
     """Obtener todos los miembros."""
-    return Miembro.query.all()
+    return Miembro.query.filter(Miembro.fecha_cese.is_(None)).all()
 
 
 def obtener_amazonas():
