@@ -7,6 +7,9 @@
     <thead>
         <tr>
             <th>Fecha de Pago</th>
+            <th>Medio de Pago</th>
+            <th>Nombre miembro</th>
+            <th>Apellido miembro</th>
             <th>Acciones</th>
         </tr>
     </thead>
@@ -15,6 +18,9 @@
         {% for cobro in cobros.items %}
         <tr>
             <td>{{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ cobro.medio_pago.value }}</td>
+            <td>{{ cobro.miembro.nombre }}</td>
+            <td>{{ cobro.miembro.apellido }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
                 {% if system_admin or 'cobros_show' in permisos %}
@@ -97,7 +103,7 @@
         {% endfor %}
         {% else %}
         <tr>
-            <td colspan="2" class="text-center">No se encontraron resultados</td>
+            <td colspan="5" class="text-center">No se encontraron resultados</td>
         </tr>
         {% endif %}
     </tbody>
