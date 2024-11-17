@@ -36,6 +36,12 @@ def obtener_usuarios(query_params):
     if email:
         query = query.filter(Usuario.email != email)
 
+    """ Se restringe la búsqueda a los usuarios aprobados. """
+    if not 'aprobado' in query_params:
+        query = query.filter_by(aprobado=True)
+    else: 
+        query = query.filter_by(aprobado=False)
+
     """Búsqueda opcional de los usuarios por email, chequeando que no esté vacío."""
     if 'email' in query_params and query_params['email']:
         """
@@ -110,6 +116,9 @@ def actualizar_usuario(user_id, data):
             usuario.rol_id = data['rol_id']
         if 'bloqueado' in data:
             usuario.bloqueado = data['bloqueado']
+        if 'aprobado' in data: 
+            usuario.aprobado = data['aprobado']
+
         
         """Almacenamiento del usuario en la BD."""
         db.session.commit()

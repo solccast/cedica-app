@@ -8,7 +8,7 @@ class Usuario(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     alias = db.Column(db.String(120), nullable=True)
     password = db.Column(db.String(256), nullable=True)
-    bloqueado = db.Column(db.Boolean, default=True)
+    bloqueado = db.Column(db.Boolean, default=False)
     aprobado = db.Column(db.Boolean, default=True, nullable=False)
 
     """Clave foránea para acceder al rol."""
