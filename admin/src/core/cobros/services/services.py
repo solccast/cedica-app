@@ -83,12 +83,10 @@ def obtener_cobros(query_params):
     return cobros_paginados
 
 
-def actualizar_cobro(cobro_id, data):
+def actualizar_cobro(cobro, data):
     """Actualizar un cobro."""
+    
     try:
-        """Se obtiene el cobro."""
-        cobro = obtener_cobro(cobro_id)
-
         """Actualización del cobro con los datos provistos."""
         if cobro:
             if 'fecha_pago' in data:

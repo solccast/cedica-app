@@ -98,7 +98,7 @@ def actualizar_cobro(cobro_id):
             }
 
             validations.validar_actualizar_cobro(data)
-            services.actualizar_cobro(cobro_id, data)
+            services.actualizar_cobro(cobro, data)
 
             """Redirección al listado de cobros."""
             return redirect(url_for('cobros.listar_cobros', **query_params))
