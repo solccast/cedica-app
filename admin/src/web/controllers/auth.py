@@ -42,7 +42,7 @@ def login_with_google_callback():
         flash("Usuario bloqueado, contáctese con el administrador", "danger")
         return redirect(url_for("auth.login"))
 
-    session["user"] = user["email"]
+    session["user"] = user_info["email"]
     flash("Bienvenido, la sesión se inició correctamente", "success")
     permisos = services.obtener_permisos_usuario(session.get("user"))
     system_admin = services.es_system_admin(session.get("user"))
