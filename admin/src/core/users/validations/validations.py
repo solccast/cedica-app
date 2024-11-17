@@ -1,6 +1,8 @@
 from src.core.users.models.usuario import Usuario
+from src.core.users.models.rol import Rol
 from src.core.users.services.services import obtener_usuario_id
 from re import match
+from sqlalchemy.orm.exc import NoResultFound
 
 def validar_formato_email(data):
     """Verificación que el email tenga el formato correcto."""
@@ -32,11 +34,12 @@ def validar_rol(data):
         data['rol_id'] = int(data['rol_id'])
     except ValueError:
         raise ValueError("El rol debe ser un número válido.")
-    
-    """Verificación que el id del rol sea uno de los cuatro disponibles."""
-    roles_permitidos = [1, 2, 3, 4]
-    if data['rol_id'] not in roles_permitidos:
-        raise ValueError("El rol proporcionado no es válido.")
+       
+    """Verificación que el id del rol sea uno de los disponibles."""
+    try:
+        rol = Rol.query.filter_by(id=data['rol_id']).one()
+    except NoResultFound:
+        raise ValueError("El rol proporcionado no existe.")
 
 
 def validar_crear_usuario(data):
