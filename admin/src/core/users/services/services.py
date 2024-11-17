@@ -92,11 +92,8 @@ def obtener_usuarios(query_params):
     return usuarios_paginados
 
 
-def actualizar_usuario(user_id, data):
+def actualizar_usuario(usuario, data):
     """Actualización de un usuario."""
-
-    """Se obtiene el usuario."""
-    usuario = Usuario.query.get(user_id)
     
     """Actualización del usuario con los datos provistos."""
     if usuario:

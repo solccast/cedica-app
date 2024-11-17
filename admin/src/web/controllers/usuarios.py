@@ -174,7 +174,7 @@ def actualizar_usuario(user_id):
 
         try:
             validations.validar_actualizar_usuario(user_id, data)
-            services.actualizar_usuario(user_id, data)
+            services.actualizar_usuario(usuario, data)
 
             """Redirección al listado de usuarios."""
             return redirect(url_for('usuarios.listar_usuarios', **query_params))
