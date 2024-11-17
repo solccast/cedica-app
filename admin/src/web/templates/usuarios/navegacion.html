@@ -4,11 +4,12 @@
 
 {% block content %}
 <!-- Barra de búsqueda, filtros y ordenamiento. -->
-<form method="GET" action="{{ url_for('usuarios.listar_usuarios') }}" class="row g-3 mb-4">
+<form method="GET" action="{{ url_for(action) }}" class="row g-3 mb-4">
     <div class="col-md-2">
         <input type="text" name="email" class="form-control" placeholder="Buscar por email"
             value="{{ request.args.get('email', '') }}">
     </div>
+    {%if action == "usuarios.listar_usuarios" %}
     <div class="col-md-2">
         <select name="bloqueado" class="form-select">
             <option value="">Estado</option>
@@ -25,6 +26,7 @@
             <option value="4" {% if request.args.get('rol_id')=='4' %}selected{% endif %}>Administración</option>
         </select>
     </div>
+    {% endif %}
     <div class="col-md-2">
         <select name="sort_by" class="form-select">
             <option value="">Ordenar por</option>
@@ -45,10 +47,13 @@
     </div>
     <!-- Verifica si el usuario tiene permiso para crear un usuario. -->
     {% if system_admin or 'user_new' in permisos %}
-    <div class="col-md-1">
-        <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario', **request.args) }}">Crear</a>
-    </div>
+        {%if action == "usuarios.listar_usuarios" %}
+            <div class="col-md-1">
+                <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario', **request.args) }}">Crear</a>
+            </div>
+        {% endif %}
     {% endif %}
+    
 </form>
 
 <!-- Bloque para el contenido específico de cada plantilla. -->
