@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from datetime import timedelta
 import os
 load_dotenv()
 
@@ -9,7 +10,8 @@ class Config(object):
     TESTING = False
     SESSION_TYPE = "filesystem"
     CONF_URL = 'https://accounts.google.com/.well-known/openid-configuration'
-
+    SESSION_PERMANENT = True
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=3)
     
 class ProductionConfig(Config):
     """Production configuration."""
