@@ -227,8 +227,11 @@ def eliminar_miembro(miembro_id):
     Recibe:
     1. miembro_id: integer.
     """
-    equipo.delete_miembro(miembro_id)
-    flash("Miembro eliminado correctamente")
+    try:
+        equipo.delete_miembro(miembro_id)
+        flash("Miembro eliminado correctamente")
+    except Exception as error:
+        flash("No es posible realizar la acción", "danger")
     return redirect(url_for("miembros.buscar_miembros"))
 
 
