@@ -104,11 +104,8 @@ def crear_miembro_post():
     }
     
     try:
-        print(miembro_data)
-
         validations.validar_crear_miembro(miembro_data)
         documentos.validar_tamaño_documento(request.files)
-        
         miembro_data["puesto_laboral"] = PuestoLaboral[request.form.get('puesto_laboral')]
         miembro_data["profesion"] = Profesion[request.form.get("profesion")]
         miembro_data["condicion"] = Condicion[request.form.get("condicion")]
@@ -118,7 +115,6 @@ def crear_miembro_post():
             miembro_data["copia_dni_url"] = documentos_url.get("copia_dni")
             miembro_data["cv_actualizado_url"] = documentos_url.get("cv_actualizado")
         except Exception as error:
-            print(error)
             flash(f"Error al subir los documentos. Intente más tarde.", "danger")
             return redirect(url_for("miembros.crear_miembro"))
 
@@ -282,7 +278,7 @@ def buscar_miembros():
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) 
 
     puestos = PuestoLaboral
-    headers = ["Nombre", "Apellido","Email", "Puesto laboral", "Activo" ,""]
+    headers = ["Nombre", "Apellido","Email","DNI" ,"Puesto laboral", "Activo" ,"Miembro creado",""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
     usuario_actual = services.obtener_usuario_email(session.get("user"))

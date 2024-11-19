@@ -37,8 +37,10 @@
         <td>{{miembro.nombre}}</td>
         <td>{{miembro.apellido}}</td>
         <td>{{miembro.email}}</td>
+        <td>{{miembro.dni}}</td>
         <td>{{miembro.puesto_laboral.value}}</td>
         <td>{{'Si' if miembro.activo else 'No'}}</td>
+        <td>{{miembro.created_at.strftime('%d-%m-%Y') }}</td>
         <td>
           <div class="d-flex column-gap-2">
               {% if 'miembro_show' in permisos or system_admin %}
