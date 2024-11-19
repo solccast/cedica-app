@@ -239,17 +239,46 @@ def eliminar_miembro(miembro_id):
 @tiene_permiso("miembro_update")
 def des_asociar_usuario_post(miembro_id):
     """
-    Desasocia o asocia, según corresponda, un miembro a un usuario
+    Desasocia un miembro a un usuario
     Recibe: 
     1. miembro_id: integer.  
     """
-    usuario_email = request.form.get("usuario_email")
 
     try:
-        equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_email=usuario_email)
-        flash("Asignacion realizada correctamente")
-    except:
-        flash("No se pudo asociar el miembro al usuario")
+        miembro = equipo.find_miembro_by_id(miembro_id)
+        if miembro: 
+            validations.validar_des_asociar_miembro_a_usuario(miembro)
+            equipo.desasociar_miembro_a_usuario(miembro)
+            flash("Desasociación del usuario realizado con éxito")
+        else :
+            flash("Miembro no encontrado")
+    except ValueError as e:
+        flash("No se pudo asociar/desasociar el miembro al usuario")
+    
+    return redirect(url_for("miembros.buscar_miembros"))
+
+
+@bp_miembros.post("/asociar_usuario/<int:miembro_id>")
+@tiene_permiso("miembro_update")
+def asociar_usuario_post(miembro_id):
+    """
+    Asocia un miembro a un usuario
+    Recibe:
+    1. miembro_id: integer.
+    2. usuario_id: integer.
+    """
+    usuario_id = request.form.get("usuario_id")
+    try:
+        miembro = equipo.find_miembro_by_id(miembro_id)
+        usuario = services.obtener_usuario_id(usuario_id)
+        if (miembro and usuario):
+            validations.validar_asociar_miembro_a_usuario(miembro, usuario)
+            equipo.asociar_miembro_a_usuario(miembro, usuario)
+            flash("Asociación realizada con éxito")
+        else :
+            flash("No se pudo asociar el miembro al usuario")
+    except ValueError as e:
+        flash(f"Error: {e}")
     
     return redirect(url_for("miembros.buscar_miembros"))
 

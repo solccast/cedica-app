@@ -71,16 +71,20 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                      {%if miembro.usuario_id%}
                       <form action="{{url_for('miembros.des_asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
+                      {%else%}
+                      <form action="{{url_for('miembros.asociar_usuario_post', miembro_id=miembro.id)}}" method="post">
+                      {%endif%}
                         {% if miembro.usuario_id %}
                         <p>El miembro {{miembro.apellido}}, {{miembro.nombre}} está asociada al usuario {{miembro.usuario.email}}</p>
                         <button type="submit" class="btn btn-danger">Desasignar</button>
                         {% else %}
-                        <label for="usuario_email">Seleccione el email del usuario a asociar: </label>
-                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_email" required>
+                        <label for="usuario_id">Seleccione el email del usuario a asociar: </label>
+                        <select class="form-select form select-sm" aria-label=".form-select-sm example" name="usuario_id" required>
                           <option selected disabled value="">---</option>
                           {% for usuario in usuarios_disponibles %}
-                          <option value="{{usuario.email}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
+                          <option value="{{usuario.id}}">Email: {{usuario.email}}, Alias: {{usuario.alias}}</option>
                           {% endfor %}
                         </select>
     
