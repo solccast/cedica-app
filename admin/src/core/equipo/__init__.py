@@ -42,16 +42,10 @@ def find_miembro_by_dni(dni):
     return Miembro.query.filter_by(dni=dni).first()
 
 
-def update_miembro(**kwargs):
+def update_miembro(miembro, **kwargs):
     """
         Metodo que actualiza la información de un miembro
     """
-
-    miembro = find_miembro_by_id(kwargs.get("id"))
-
-    if miembro is None:
-        return None
-
     miembro.update(**kwargs)
     db.session.commit()
 

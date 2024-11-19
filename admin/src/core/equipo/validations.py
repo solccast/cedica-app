@@ -119,19 +119,18 @@ def validar_crear_miembro(data):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
 
 
-def validar_editar_miembro(id, request):
+def validar_editar_miembro(miembro, request):
     """
     Validaciones para la edición de un miembro.
     """
-    miembro_actual = equipo.find_miembro_by_id(id)
 
-    if request.form['dni'] != miembro_actual.dni and not verificar_dni(request.form['dni']):
+    if request.form['dni'] != miembro.dni and not verificar_dni(request.form['dni']):
         raise ValueError("El DNI ya está registrado.")
     
     if not validar_formato_email(request.form['email']):
         raise ValueError("El email no tiene un formato válido.")
 
-    if request.form['email'] != miembro_actual.email and not validar_email(request.form['email']):
+    if request.form['email'] != miembro.email and not validar_email(request.form['email']):
         raise ValueError("El email ya está registrado.")
 
     if not validar_numero_telefono(request.form['telefono']) and not validar_numero_telefono(request.form['telefono_contacto_emergencia']):

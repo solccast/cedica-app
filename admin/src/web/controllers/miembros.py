@@ -177,19 +177,21 @@ def editar_miembro_post(id):
     20. copia_dni: file.
     21. cv_actualizado: file.
     """
+    miembro_actual = equipo.find_miembro_by_id(id)
+    if not miembro_actual:
+        flash("Miembro no encontrado", "danger")
+        return redirect(url_for("miembros.buscar_miembros"))
     
     try:
-        validations.validar_editar_miembro(id, request)
+        validations.validar_editar_miembro(miembro_actual, request)
         documentos.validar_tamaño_documento(request.files)
     except Exception as error:
         flash(f"{error}", "danger")
         return redirect(url_for("miembros.editar_miembro", id=id))
-
-    miembro_actual = equipo.find_miembro_by_id(id)    
+  
     documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
 
     miembro_nueva_info = {
-        "id": id,
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),
         "email": request.form.get("email"),
@@ -212,7 +214,7 @@ def editar_miembro_post(id):
         "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url # Asigna la URL del CV actualizado si existe
     }
         
-    equipo.update_miembro(**miembro_nueva_info)
+    equipo.update_miembro(miembro_actual, **miembro_nueva_info)
     flash("Miembro editado correctamente")
 
     return redirect(url_for("miembros.buscar_miembros"))
