@@ -117,8 +117,8 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
 
     # Procesar los archivos subidos según las claves proporcionadas
     for file_key in file_keys:
-        if file_key in request.files:
-            file = request.files[file_key]
+        if file_key in files:
+            file = files[file_key]
             if file.filename != "":
                 client = current_app.storage._client
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
