@@ -189,7 +189,12 @@ def editar_miembro_post(id):
         flash(f"{error}", "danger")
         return redirect(url_for("miembros.editar_miembro", id=id))
   
-    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+    try:
+        documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+        documentos.eliminar_documentos_previos(miembro=miembro_actual, documentos_url=documentos_url, claves_documentos=equipo.archivos_esperados())
+    except Exception as error:
+        flash(f"Error al subir los documentos. Intente más tarde.", "danger")
+        return redirect(url_for("miembros.editar_miembro", id=id))
 
     miembro_nueva_info = {
         "nombre": request.form.get("nombre"),
@@ -209,9 +214,9 @@ def editar_miembro_post(id):
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
         "activo": bool(request.form.get("activo")),
-        "titulo_url":documentos_url.get("titulo") or miembro_actual.titulo_url,  # Asigna la URL del título si existe
-        "copia_dni_url": documentos_url.get("copia_dni") or miembro_actual.copia_dni_url,  # Asigna la URL de la copia DNI si existe
-        "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url # Asigna la URL del CV actualizado si existe
+        "titulo_url":documentos_url.get("titulo") or miembro_actual.titulo_url,  
+        "copia_dni_url": documentos_url.get("copia_dni") or miembro_actual.copia_dni_url, 
+        "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url 
     }
         
     equipo.update_miembro(miembro_actual, **miembro_nueva_info)
