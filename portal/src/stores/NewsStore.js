@@ -59,7 +59,7 @@ export const useNewsStore = defineStore('newsStore', {
         }).toString();
   
         // Realiza la solicitud a la API.
-        const response = await axios.get(`https://admin-grupo12.proyecto2024.unlp.edu.ar/api/news?${queryParams}`);
+        const response = await axios.get(`${import.meta.env.VITE_URL_API}/api/news?${queryParams}`);
         const { data, total } = response.data;
   
         // Actualiza el estado con los datos de la API.
