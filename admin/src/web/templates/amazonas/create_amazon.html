@@ -171,14 +171,11 @@ Incorporando J/A
                 </div>
                 <div class="col-sm-6 my-4 mb-0">
                     <label for="grant" class="form-label">¿Posee beca actualmente?</label>
-                    <!-- Radio button para "Sí" -->
                     <div class="form-check form-check-inline mb-1 my-4">
                         <input class="form-check-input" type="radio" id="radio_yes" name="beca-option" value="yes"
                             onclick="toggleTextField()" {% if amazona and amazona.beca %} checked {% endif %}>
                         <label class="form-check-label" for="flexRadioDefault1">Sí</label>
                     </div>
-
-                    <!-- Radio button para "No" -->
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioNo" name="beca-option" value="no"
                             onclick="toggleTextField()" {% if amazona and not amazona.beca %} checked {% endif %}>
@@ -206,7 +203,7 @@ Incorporando J/A
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioNo" name="select-disc-option" value="no"
                             onclick="toggleSelectField()" {% if amazona and not amazona.certificado_disc %} checked {%
-                            endif %} <!-- Valor por defecto al crear -->
+                            endif %}>
                         <label class="form-check-label" for="flexRadioDefault2">No</label>
                     </div>
                 </div>
@@ -268,13 +265,13 @@ Incorporando J/A
                 <!-- Checkboxes que serán habilitados o deshabilitados -->
                 <div class="col-sm-6" id="div1">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="yes"
-                            {% if amazona and amazona.auh %} checked {% endif %}>
+                        <input class="form-check-input" type="checkbox" name="auh" id="inlineCheckbox1" value="yes" {%
+                            if amazona and amazona.auh %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox1">Asignación Universal por hijo.</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2"
-                            value="yes" {% if amazona and amazona.auh_disc %} checked {% endif %}>
+                        <input class="form-check-input" type="checkbox" name="auh-disc" id="inlineCheckbox2" value="yes"
+                            {% if amazona and amazona.auh_disc %} checked {% endif %}>
                         <label class="form-check-label" for="inlineCheckbox2">Asignación Universal por hijo con
                             Discapacidad.</label>
                     </div>
@@ -506,7 +503,8 @@ Incorporando J/A
                     <select class="form-control" id="teacher" name="teacher">
                         <option value="">Seleccione un/a profesor/a o terapeuta</option>
                         {% for prof in profesionales["Profesor/a o Terapeuta"] %}
-                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif %}>
+                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif
+                            %}>
                             {{ prof }}
                         </option>
                         {% endfor %}
