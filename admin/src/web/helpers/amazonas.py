@@ -149,5 +149,6 @@ def gestionar_permisos():
     rol_valido = user_actual.rol.nombre == "Técnica" or services.es_system_admin(user_actual.email) 
     return {
     "permisos": permisos,
-    "system_admin": rol_valido,
+    "valid_role": rol_valido,
+    "system_admin":rol_valido   
     }
