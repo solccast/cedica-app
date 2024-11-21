@@ -117,8 +117,8 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
 
     # Procesar los archivos subidos según las claves proporcionadas
     for file_key in file_keys:
-        if file_key in request.files:
-            file = request.files[file_key]
+        if file_key in files:
+            file = files[file_key]
             if file.filename != "":
                 client = current_app.storage._client
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
@@ -181,3 +181,19 @@ def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en byt
         if file and fstat(file.fileno()).st_size > max_size:
             raise ValueError("El tamaño del archivo excede el límite permitido.")
     return True
+
+
+def eliminar_documentos_previos(miembro, documentos_url, claves_documentos):
+    """
+    Elimina los documentos previos de un miembro si se han subido nuevos.
+    
+    Args:
+        miembro (object): El miembro actual, con las URLs de los documentos existentes.
+        documentos_url (dict): Diccionario con las URLs de los nuevos documentos.
+        claves_documentos (list): Lista de claves que representan los tipos de documentos (e.g., ["titulo", "copia_dni", "cv_actualizado"]).
+    """
+    for clave in claves_documentos:
+        nuevo_documento = documentos_url.get(clave)
+        documento_anterior = getattr(miembro, f"{clave}_url", None)
+        if nuevo_documento and documento_anterior:
+            borrar_documento(documento_anterior)

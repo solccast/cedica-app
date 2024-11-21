@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, Response
 from src.core.board import list_articles, create_article
 from src.web.schemas.article import article_schema, articles_schema, create_article_schema
 
-bp_articles = Blueprint("api", __name__, url_prefix="/api/consultas")
+bp_articles = Blueprint("api", __name__, url_prefix="/consultas")
 
 
 @bp_articles.get('/')

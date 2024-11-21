@@ -6,9 +6,10 @@ class Usuario(db.Model):
     __tablename__ = "usuario"
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    alias = db.Column(db.String(120), nullable=False)
-    password = db.Column(db.String(256), nullable=False)
+    alias = db.Column(db.String(120), nullable=True)
+    password = db.Column(db.String(256), nullable=True)
     bloqueado = db.Column(db.Boolean, default=False)
+    aprobado = db.Column(db.Boolean, default=True, nullable=False)
 
     """Clave foránea para acceder al rol."""
     rol_id = db.Column(db.Integer, db.ForeignKey("rol.id"), nullable=True)
@@ -21,5 +22,4 @@ class Usuario(db.Model):
     
     def __repr__(self):
         return (f"<ID={self.id}, EMAIL={self.email}, ALIAS={self.alias}, "
-                f"ACTIVO={self.activo}, BLOQUEADO={self.bloqueado}, "
-                f"SYSTEM_ADMIN={self.system_admin}>")
+                f"BLOQUEADO={self.bloqueado}, ")

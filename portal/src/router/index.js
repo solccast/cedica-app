@@ -18,7 +18,12 @@ const router = createRouter({
       path: '/task',
       name: 'task',
       component: () => import('../views/TaskView.vue'),
-    }
+    },
+    { 
+      path:'/contact',
+      name: 'contact',
+      component: () => import('../views/ContactView.vue'),
+    },
   ],
 })
 

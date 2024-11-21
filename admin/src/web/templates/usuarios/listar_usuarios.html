@@ -2,7 +2,7 @@
 
 {% block listado %}
 <!-- Tabla con los usuarios, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'user_index' in permisos %}
+{% if system_admin or 'user_index' in permisos or 'user_accept' in permisos%}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -15,141 +15,180 @@
         <tr>
             <td>{{ usuario.email }}</td>
             <td>
-                <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if system_admin or 'user_show' in permisos %}
-                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                    data-bs-target="#detallesModal{{ usuario.id }}">
-                    Ver Detalles
-                </button>
-
-                <!-- Modal para el manejo de información del usuario. -->
-                <div class="modal fade" id="detallesModal{{ usuario.id }}" tabindex="-1"
-                    aria-labelledby="detallesModalLabel{{ usuario.id }}" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="detallesModalLabel{{ usuario.id }}">Detalles de {{
-                                    usuario.alias }}</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p><strong>Email:</strong> {{ usuario.email }}</p>
-                                <p><strong>Alias:</strong> {{ usuario.alias }}</p>
-                                <p><strong>Bloqueado:</strong> {{ 'SI' if usuario.bloqueado else 'NO' }}</p>
-                                <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
-                                <p><strong>Fecha de Creación:</strong> {{
-                                    usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
-                {% if system_admin or 'user_destroy' in permisos %}
-                <!-- Botón para abrir el modal de confirmación -->
+                <!--Caso en que se busque el listado de usuarios pendientes-->
+                {% if action == 'usuarios.listar_usuarios_pendientes' %}
+                
+                <a class="btn btn-outline-primary btn-sm" href="{{url_for('usuarios.aprobar_usuario', user_id=usuario.id, **request.args)}}">Aceptar</a>
                 <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                    data-bs-target="#confirmDeleteModal{{ usuario.id }}">
-                    Eliminar
+                        data-bs-target="#confirmDeleteModal{{ usuario.id }}">
+                        Eliminar
                 </button>
 
-                <!-- Modal de confirmación -->
-                <div class="modal fade" id="confirmDeleteModal{{ usuario.id }}" tabindex="-1"
-                    aria-labelledby="modalLabel{{ usuario.id }}" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="modalLabel{{ usuario.id }}">Confirmar Eliminación</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                ¿Estás seguro de que deseas eliminar al usuario <strong>{{ usuario.email }}</strong>?
-                                Esta acción no se puede deshacer.
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary"
-                                    data-bs-dismiss="modal">Cancelar</button>
-                                <form
-                                    action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id, **request.args) }}"
-                                    method="POST" class="d-inline">
-                                    <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-danger">Eliminar</button>
-                                </form>
+                    <!-- Modal de confirmación -->
+                    <div class="modal fade" id="confirmDeleteModal{{ usuario.id }}" tabindex="-1"
+                        aria-labelledby="modalLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLabel{{ usuario.id }}">Confirmar Eliminación</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    ¿Estás seguro de que deseas rechazar al usuario <strong>{{ usuario.email }}</strong>?
+                                    Esta acción no se puede deshacer.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <form action="{{ url_for('usuarios.rechazar_usuario', user_id=usuario.id, **request.args) }}"
+                                        method="POST" class="d-inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                {% endif %}
-
-                <!-- Verifica si el usuario es system_admin para poder bloquear. -->
-                {% if (system_admin) and (usuario.rol.nombre != 'System Admin')%}
-                <form
-                    action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id, **request.args) }}"
-                    method="POST" class="d-inline">
-                    <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
-                    <button type="submit" class="btn btn-outline-primary btn-sm">
-                        {{ 'Desbloquear' if usuario.bloqueado else 'Bloquear' }}
+                {% else %}
+                    <!-- Verifica si el usuario tiene permiso para ver detalles. -->
+                    {% if system_admin or 'user_show' in permisos %}
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#detallesModal{{ usuario.id }}">
+                        Ver Detalles
                     </button>
-                </form>
-                {% endif %}
 
-                <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
-                {% if system_admin or 'user_update' in permisos %}
-                <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}"
-                    class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
-                {% endif %}
-
-                <!-- Verifica si el usuario es system_admin para poder asignar roles. -->
-                {% if system_admin %}
-                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                    data-bs-target="#rolesModal{{ usuario.id }}">
-                    Manejo de Roles
-                </button>
-
-                <!-- Modal para el manejo de roles. -->
-                <div class="modal fade" id="rolesModal{{ usuario.id }}" tabindex="-1" aria-labelledby="rolesModalLabel"
-                    aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="rolesModalLabel">Asignar Roles a {{ usuario.alias }}</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <!-- Formulario para elegir roles -->
-                                <form
-                                    action="{{ url_for('usuarios.asignar_desasignar_rol', user_id=usuario.id, **request.args) }}"
-                                    method="POST">
-                                    <div class="mb-3">
-                                        <label for="rolSelect" class="form-label">Seleccionar Rol</label>
-                                        <select class="form-select" id="rolSelect" name="rol" required>
-                                            {% for rol in roles %}
-                                            {% if rol.nombre != 'System Admin' %}
-                                            <option value="{{ rol.id }}" {% if usuario.rol and usuario.rol.id==rol.id %}
-                                                selected {% endif %}>
-                                                {{ rol.nombre }}
-                                            </option>
-                                            {% endif %}
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-bs-dismiss="modal">Cerrar</button>
-                                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                                    </div>
-                                </form>
+                    <!-- Modal para el manejo de información del usuario. -->
+                    <div class="modal fade" id="detallesModal{{ usuario.id }}" tabindex="-1"
+                        aria-labelledby="detallesModalLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="detallesModalLabel{{ usuario.id }}">Detalles de {{
+                                        usuario.alias }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p><strong>Email:</strong> {{ usuario.email }}</p>
+                                    <p><strong>Alias:</strong> {{ usuario.alias }}</p>
+                                    <p><strong>Bloqueado:</strong> {{ 'SI' if usuario.bloqueado else 'NO' }}</p>
+                                    <p><strong>Rol:</strong> {{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</p>
+                                    <p><strong>Fecha de Creación:</strong> {{
+                                        usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                    {% endif %}
+
+                    <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
+                    {% if system_admin or 'user_destroy' in permisos %}
+                    <!-- Botón para abrir el modal de confirmación -->
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal{{ usuario.id }}">
+                        Eliminar
+                    </button>
+
+                    <!-- Modal de confirmación -->
+                    <div class="modal fade" id="confirmDeleteModal{{ usuario.id }}" tabindex="-1"
+                        aria-labelledby="modalLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLabel{{ usuario.id }}">Confirmar Eliminación</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    ¿Estás seguro de que deseas eliminar al usuario <strong>{{ usuario.email }}</strong>?
+                                    Esta acción no se puede deshacer.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <form
+                                        action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id, **request.args) }}"
+                                        method="POST" class="d-inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Verifica si el usuario es system_admin para poder bloquear. -->
+                    {% if (system_admin) and (usuario.rol.nombre != 'System Admin')%}
+                    <form
+                        action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id, **request.args) }}"
+                        method="POST" class="d-inline">
+                        <input type="hidden" name="bloqueado" value="{{ 'false' if usuario.bloqueado else 'true' }}">
+                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                            {{ 'Desbloquear' if usuario.bloqueado else 'Bloquear' }}
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
+                    {% if system_admin or 'user_update' in permisos %}
+                    <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}"
+                        class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
+                    {% endif %}
+
+                    <!-- Verifica si el usuario es system_admin para poder asignar roles. -->
+                    {% if system_admin %}
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#rolesModal{{ usuario.id }}">
+                        Manejo de Roles
+                    </button>
+
+                    <!-- Modal para el manejo de roles. -->
+                    <div class="modal fade" id="rolesModal{{ usuario.id }}" tabindex="-1" aria-labelledby="rolesModalLabel"
+                        aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="rolesModalLabel">Asignar Roles a {{ usuario.alias }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Formulario para elegir roles -->
+                                    <form
+                                        action="{{ url_for('usuarios.asignar_desasignar_rol', user_id=usuario.id, **request.args) }}"
+                                        method="POST">
+                                        <div class="mb-3">
+                                            <label for="rolSelect" class="form-label">Seleccionar Rol</label>
+                                            <select class="form-select" id="rolSelect" name="rol" required>
+                                                {% for rol in roles %}
+                                                {% if rol.nombre != 'System Admin' %}
+                                                <option value="{{ rol.id }}" {% if usuario.rol and usuario.rol.id==rol.id %}
+                                                    selected {% endif %}>
+                                                    {{ rol.nombre }}
+                                                </option>
+                                                {% endif %}
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Cerrar</button>
+                                            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
                 {% endif %}
+            
+
+                
             </td>
         </tr>
         {% endfor %}
@@ -167,13 +206,13 @@
         {% if usuarios.has_prev %}
         <li class="page-item">
             <a class="page-link"
-                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
+                href="{{ url_for(action, page=usuarios.prev_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
         </li>
         {% endif %}
         {% if usuarios.has_next %}
         <li class="page-item">
             <a class="page-link"
-                href="{{ url_for('usuarios.listar_usuarios', page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
+                href="{{ url_for(action, page=usuarios.next_num, email=request.args.get('email'), activo=request.args.get('activo'), rol_id=request.args.get('rol_id'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
         </li>
         {% endif %}
     </ul>

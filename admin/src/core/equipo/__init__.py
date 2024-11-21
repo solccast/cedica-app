@@ -42,16 +42,10 @@ def find_miembro_by_dni(dni):
     return Miembro.query.filter_by(dni=dni).first()
 
 
-def update_miembro(**kwargs):
+def update_miembro(miembro, **kwargs):
     """
         Metodo que actualiza la información de un miembro
     """
-
-    miembro = find_miembro_by_id(kwargs.get("id"))
-
-    if miembro is None:
-        return None
-
     miembro.update(**kwargs)
     db.session.commit()
 
@@ -66,6 +60,8 @@ def delete_miembro(id):
     if miembro:
         db.session.delete(miembro)
         db.session.commit()
+    else :
+        raise ValueError(f"Miembro con ID {id} no encontrado.")
 
 
 
@@ -111,34 +107,37 @@ def profesion_existe(nombre_profesion):
     return (nombre_profesion in obtener_profesiones())
 
  
+def obtener_miembro_asociado_usuario(usuario):
+    """
+    Metodo que obtiene el miembro asociado a un usuario
+    """
+    return Miembro.query.filter_by(usuario_id=usuario.id).first()
 
-def des_asociar_miembro_a_usuario(miembro_id, usuario_email):
+
+def asociar_miembro_a_usuario(miembro, usuario):
     """
         Metodo que asocia un miembro a la cuenta de un usuario
     """
-    
-    miembro = find_miembro_by_id(miembro_id)
-    
-    # Manejo del caso donde no se encuentra el miembro
-    if not miembro:
-        raise ValueError(f"Miembro con ID {miembro_id} no encontrado.")
 
-    if (miembro.usuario_id): 
-        miembro.desasociar_usuario()
-    else:    
-        #Buscar si el usuario ya tiene asociado un miembro
-        usuario = services.obtener_usuario_email(usuario_email)
-
-        miembro_asociado = Miembro.query.filter_by(usuario_id=usuario.id).first()
-
-        if not miembro_asociado:
-            miembro.asociar_usuario(usuario.id)
-        else:
-            raise ValueError(f"El usuario {usuario_email} ya tiene un miembro asociado")
-    
-    db.session.commit()
+    if miembro: 
+        miembro.asociar_usuario(usuario.id)
+        db.session.commit()
+    else:
+        print('no se pudo realizar la accion en el modelo')
+        raise ValueError(f"No se pudo realizar la acción") 
     
     return miembro
+
+
+def desasociar_miembro_a_usuario(miembro):
+    """
+        Metodo que desasocia un miembro a la cuenta de un usuario
+    """
+    if miembro: 
+        miembro.desasociar_usuario()
+        db.session.commit()
+    else: 
+        raise ValueError(f"No se pudo realizar la acción")
 
 
 def busqueda_miembros(queryparams, page_num=1):
@@ -165,7 +164,6 @@ def busqueda_miembros(queryparams, page_num=1):
         query = query.filter(Miembro.email.ilike(f"%{term}%"))
     
     if queryparams.get("puesto_laboral"):
-        print(queryparams.get("puesto_laboral"))
         query = query.filter(Miembro.puesto_laboral == PuestoLaboral[queryparams.get("puesto_laboral")])
 
     # Filtro de estado

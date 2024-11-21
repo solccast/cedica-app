@@ -87,3 +87,10 @@ def validar_bloquear_desbloquear_usuario(user_id, data):
     if(usuario.rol.nombre == 'System Admin'):
         raise Exception("El usuario a bloquear/desbloquear no puede ser system admin.")
     validar_bloqueado(data)
+
+
+def validar_registrar_usuario_google(data):
+    """Validación de los datos ingresados para registrar un usuario con Google."""
+
+    validar_formato_email(data)
+    

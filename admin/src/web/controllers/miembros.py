@@ -104,11 +104,8 @@ def crear_miembro_post():
     }
     
     try:
-        print(miembro_data)
-
         validations.validar_crear_miembro(miembro_data)
         documentos.validar_tamaño_documento(request.files)
-        
         miembro_data["puesto_laboral"] = PuestoLaboral[request.form.get('puesto_laboral')]
         miembro_data["profesion"] = Profesion[request.form.get("profesion")]
         miembro_data["condicion"] = Condicion[request.form.get("condicion")]
@@ -118,7 +115,6 @@ def crear_miembro_post():
             miembro_data["copia_dni_url"] = documentos_url.get("copia_dni")
             miembro_data["cv_actualizado_url"] = documentos_url.get("cv_actualizado")
         except Exception as error:
-            print(error)
             flash(f"Error al subir los documentos. Intente más tarde.", "danger")
             return redirect(url_for("miembros.crear_miembro"))
 
@@ -181,19 +177,26 @@ def editar_miembro_post(id):
     20. copia_dni: file.
     21. cv_actualizado: file.
     """
+    miembro_actual = equipo.find_miembro_by_id(id)
+    if not miembro_actual:
+        flash("Miembro no encontrado", "danger")
+        return redirect(url_for("miembros.buscar_miembros"))
     
     try:
-        validations.validar_editar_miembro(id, request)
+        validations.validar_editar_miembro(miembro_actual, request)
         documentos.validar_tamaño_documento(request.files)
     except Exception as error:
         flash(f"{error}", "danger")
         return redirect(url_for("miembros.editar_miembro", id=id))
-
-    miembro_actual = equipo.find_miembro_by_id(id)    
-    documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+  
+    try:
+        documentos_url = documentos.almacenar_documentos(files=request.files, file_keys=equipo.archivos_esperados(), modulo="miembros")
+        documentos.eliminar_documentos_previos(miembro=miembro_actual, documentos_url=documentos_url, claves_documentos=equipo.archivos_esperados())
+    except Exception as error:
+        flash(f"Error al subir los documentos. Intente más tarde.", "danger")
+        return redirect(url_for("miembros.editar_miembro", id=id))
 
     miembro_nueva_info = {
-        "id": id,
         "nombre": request.form.get("nombre"),
         "apellido": request.form.get("apellido"),
         "email": request.form.get("email"),
@@ -211,12 +214,12 @@ def editar_miembro_post(id):
         "nro_afiliado": request.form.get("nro_afiliado"),
         "condicion": Condicion[request.form.get("condicion")],
         "activo": bool(request.form.get("activo")),
-        "titulo_url":documentos_url.get("titulo") or miembro_actual.titulo_url,  # Asigna la URL del título si existe
-        "copia_dni_url": documentos_url.get("copia_dni") or miembro_actual.copia_dni_url,  # Asigna la URL de la copia DNI si existe
-        "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url # Asigna la URL del CV actualizado si existe
+        "titulo_url":documentos_url.get("titulo") or miembro_actual.titulo_url,  
+        "copia_dni_url": documentos_url.get("copia_dni") or miembro_actual.copia_dni_url, 
+        "cv_actualizado_url": documentos_url.get("cv_actualizado") or miembro_actual.cv_actualizado_url 
     }
         
-    equipo.update_miembro(**miembro_nueva_info)
+    equipo.update_miembro(miembro_actual, **miembro_nueva_info)
     flash("Miembro editado correctamente")
 
     return redirect(url_for("miembros.buscar_miembros"))
@@ -231,8 +234,11 @@ def eliminar_miembro(miembro_id):
     Recibe:
     1. miembro_id: integer.
     """
-    equipo.delete_miembro(miembro_id)
-    flash("Miembro eliminado correctamente")
+    try:
+        equipo.delete_miembro(miembro_id)
+        flash("Miembro eliminado correctamente")
+    except Exception as error:
+        flash("No es posible realizar la acción", "danger")
     return redirect(url_for("miembros.buscar_miembros"))
 
 
@@ -240,17 +246,46 @@ def eliminar_miembro(miembro_id):
 @tiene_permiso("miembro_update")
 def des_asociar_usuario_post(miembro_id):
     """
-    Desasocia o asocia, según corresponda, un miembro a un usuario
+    Desasocia un miembro a un usuario
     Recibe: 
     1. miembro_id: integer.  
     """
-    usuario_email = request.form.get("usuario_email")
 
     try:
-        equipo.des_asociar_miembro_a_usuario(miembro_id=miembro_id, usuario_email=usuario_email)
-        flash("Asignacion realizada correctamente")
-    except:
-        flash("No se pudo asociar el miembro al usuario")
+        miembro = equipo.find_miembro_by_id(miembro_id)
+        if miembro: 
+            validations.validar_des_asociar_miembro_a_usuario(miembro)
+            equipo.desasociar_miembro_a_usuario(miembro)
+            flash("Desasociación del usuario realizado con éxito")
+        else :
+            flash("Miembro no encontrado")
+    except ValueError as e:
+        flash("No se pudo asociar/desasociar el miembro al usuario")
+    
+    return redirect(url_for("miembros.buscar_miembros"))
+
+
+@bp_miembros.post("/asociar_usuario/<int:miembro_id>")
+@tiene_permiso("miembro_update")
+def asociar_usuario_post(miembro_id):
+    """
+    Asocia un miembro a un usuario
+    Recibe:
+    1. miembro_id: integer.
+    2. usuario_id: integer.
+    """
+    usuario_id = request.form.get("usuario_id")
+    try:
+        miembro = equipo.find_miembro_by_id(miembro_id)
+        usuario = services.obtener_usuario_id(usuario_id)
+        if (miembro and usuario):
+            validations.validar_asociar_miembro_a_usuario(miembro, usuario)
+            equipo.asociar_miembro_a_usuario(miembro, usuario)
+            flash("Asociación realizada con éxito")
+        else :
+            flash("No se pudo asociar el miembro al usuario")
+    except ValueError as e:
+        flash(f"Error: {e}")
     
     return redirect(url_for("miembros.buscar_miembros"))
 
@@ -282,7 +317,7 @@ def buscar_miembros():
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) 
 
     puestos = PuestoLaboral
-    headers = ["Nombre", "Apellido","Email", "Puesto laboral", "Activo" ,""]
+    headers = ["Nombre", "Apellido","Email","DNI" ,"Puesto laboral", "Activo" ,"Miembro creado",""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
     usuario_actual = services.obtener_usuario_email(session.get("user"))

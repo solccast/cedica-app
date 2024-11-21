@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from datetime import timedelta
 import os
 load_dotenv()
 
@@ -9,7 +10,8 @@ class Config(object):
     TESTING = False
     SESSION_TYPE = "filesystem"
     CONF_URL = 'https://accounts.google.com/.well-known/openid-configuration'
-
+    SESSION_PERMANENT = True
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=3)
     
 class ProductionConfig(Config):
     """Production configuration."""
@@ -26,7 +28,7 @@ class ProductionConfig(Config):
     }
     GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET')
-
+    RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY')
 
 class DevelopmentConfig(Config):
     """Production configuration."""
@@ -43,7 +45,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = (f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}")
     GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET')
-
+    RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY')
 
 class TestingConfig(Config):
     """Production configuration."""

@@ -25,13 +25,15 @@ def cargar_datos_iniciales():
     permiso_user_destroy = Permiso(nombre="user_destroy") #Permiso para eliminar un usuario.
     permiso_user_update = Permiso(nombre="user_update") #Permiso para actualizar un usuario.
     permiso_user_show = Permiso(nombre="user_show") #Permiso para mostrar los datos de un usuario.
+    permiso_user_accept = Permiso(nombre="user_accept") #Permiso para aceptar un usuario en el sistema.
+
     # Agregar permisos a la sesión
     db.session.add(permiso_user_index)
     db.session.add(permiso_user_new)
     db.session.add(permiso_user_destroy)
     db.session.add(permiso_user_update)
     db.session.add(permiso_user_show)
-
+    db.session.add(permiso_user_accept)
 
     # Permisos módulo 4 - equipo
     permiso_miembro_index = Permiso(nombre="miembro_index") #Permiso para acceder al listado de miembros
@@ -104,6 +106,7 @@ def cargar_datos_iniciales():
 
     # Asignación de permisos al rol Administración.
     rol_administracion.permisos.extend([
+        permiso_user_accept,
         permiso_miembro_create,
         permiso_miembro_destroy,
         permiso_miembro_index,

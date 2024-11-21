@@ -1,5 +1,6 @@
-from flask import Flask, render_template, session as sesion
+from flask import Flask, render_template, session as sesion, jsonify
 from flask_session import Session
+from flask_cors import CORS
 from src.web.config import config
 from src.web.helpers import handler
 from src.core import database
@@ -13,7 +14,7 @@ from src.web.controllers.equestrian import bp_caballos
 from src.web.controllers.payments import bp_payments
 from src.web.controllers.cobros import bp_cobros
 from src.web.controllers.statistics import bp_stats
-from src.web.api.article import bp_articles
+from src.web.api import bp_api
 from src.core.bcrypt import bcrypt
 from src.core import oauth
 from src.core.crear_tablas import cargar_datos_iniciales
@@ -27,6 +28,11 @@ def create_app(env="production", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
+    #Configuracion CORS 
+    CORS(app, resources={r"/api/*": {"origins": ["https://grupo12.proyecto2024.linti.unlp.edu.ar"], 
+                                     "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"], 
+                                     "allow_headers": ["Content-Type", "Authorization"] }})
+
     #Blueprints
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
@@ -38,7 +44,7 @@ def create_app(env="production", static_folder="../../static"):
     app.register_blueprint(bp_cobros)
     app.register_blueprint(bp_stats)
     #API
-    app.register_blueprint(bp_articles)
+    app.register_blueprint(bp_api)
    
     #Registrar object storage
     storage.init_app(app)
@@ -62,7 +68,7 @@ def create_app(env="production", static_folder="../../static"):
         permisos = obtener_permisos_usuario(email)
         system_admin = es_system_admin(email)
         return render_template("home.html", permisos=permisos, system_admin=system_admin)
-
+    
     @app.cli.command(name="reset-db")
     def reset_db():
         database.reset()

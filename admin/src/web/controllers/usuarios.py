@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template, flash, redirect, url_for, session
+from flask import Blueprint, request, render_template, flash, redirect, url_for, session, jsonify
 from src.core.users.services import services
 from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
@@ -32,7 +32,7 @@ def listar_usuarios():
     permisos = services.obtener_permisos_usuario(email)
 
     """Renderización de la plantilla."""
-    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin)
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin, action='usuarios.listar_usuarios')
 
 
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
@@ -181,7 +181,90 @@ def actualizar_usuario(user_id):
             flash(f'{error}', 'danger')
 
             """Redirección al formulario en caso de error."""
-            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params))
+            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params), action='usuarios.actualizar_usuario')
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params)
+    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params, action='usuarios.actualizar_usuario')
+
+
+@bp_usuarios.route('/pendientes', methods=['GET'])
+@tiene_permiso('user_accept')
+def listar_usuarios_pendientes():
+    """
+    Ruta para obtener usuarios pendientes.
+    Recibe los parámetros opcionales:
+    1. email: string(120).
+    2. sort_by: 'email'/'created_at'.
+    3. order: 'asc'/'desc'.
+    4. page: integer.
+    """
+    query_params = request.args.to_dict()
+    query_params['aprobado'] = False
+
+    usuarios = services.obtener_usuarios(query_params)
+    
+    roles = services.obtener_roles()
+    email = session.get('user')
+    system_admin = services.es_system_admin(email)
+
+    """Obtención de permisos del usuario actual."""
+    permisos = services.obtener_permisos_usuario(email)
+
+    """Renderización de la plantilla."""
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin, action='usuarios.listar_usuarios_pendientes')
+
+
+@bp_usuarios.route('/aprobar/<int:user_id>', methods=['POST', 'GET'])
+@tiene_permiso('user_accept')
+def aprobar_usuario(user_id):
+    """
+    Ruta para aprobar un usuario.
+    Recibe los parámetros:
+    1. user_id: integer.
+    """
+    user = services.obtener_usuario_id(user_id)
+    query_params = request.args.to_dict()
+    if user and not user.aprobado: 
+        if request.method == 'POST':
+            try:    
+                data = request.form.to_dict()
+                data['aprobado'] = True
+
+                validations.validar_actualizar_usuario(user_id, data)
+                services.actualizar_usuario(user_id, data)
+                flash("Usuario aprobado exitosamente.", "success")
+                
+                """Redirección al listado de usuarios."""
+                return redirect(url_for('usuarios.listar_usuarios_pendientes', **query_params))
+
+            except Exception as error:
+                """Mensaje de error."""
+                flash(f'{error}', 'danger')
+                """Redirección al formulario en caso de error."""
+
+                return redirect(url_for('usuarios.actualizar_usuario', usuario=user, **query_params, action='usuarios.aprobar_usuario'))
+        else:
+            return render_template('usuarios/actualizar_usuario.html', usuario=user, action='usuarios.aprobar_usuario')
+    else:
+        flash("El usuario no pertenece al listado de usuarios actual", "danger")
+        return redirect(url_for('usuarios.listar_usuarios_pendientes', **query_params))
+    
+
+@bp_usuarios.route('/rechazar/<int:user_id>', methods=['POST'])
+@tiene_permiso('user_accept')
+def rechazar_usuario(user_id):
+    """
+    Ruta para rechazar un usuario.
+    Recibe los parámetros:
+    1. user_id: integer.
+    """
+    try:
+        services.eliminar_usuario(user_id)
+        flash("Usuario rechazado exitosamente.", "success")
+    except Exception as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+        
+    """Redirección al listado de usuarios."""
+    query_params = request.args.to_dict()
+    return redirect(url_for('usuarios.listar_usuarios_pendientes', **query_params))

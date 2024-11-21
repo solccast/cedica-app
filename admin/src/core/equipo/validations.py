@@ -1,6 +1,7 @@
 from re import match
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
+from src.core.users.services import services
 
 
 def validar_profesion(nombre_profesion):
@@ -118,19 +119,18 @@ def validar_crear_miembro(data):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
 
 
-def validar_editar_miembro(id, request):
+def validar_editar_miembro(miembro, request):
     """
     Validaciones para la edición de un miembro.
     """
-    miembro_actual = equipo.find_miembro_by_id(id)
 
-    if request.form['dni'] != miembro_actual.dni and not verificar_dni(request.form['dni']):
+    if request.form['dni'] != miembro.dni and not verificar_dni(request.form['dni']):
         raise ValueError("El DNI ya está registrado.")
     
     if not validar_formato_email(request.form['email']):
         raise ValueError("El email no tiene un formato válido.")
 
-    if request.form['email'] != miembro_actual.email and not validar_email(request.form['email']):
+    if request.form['email'] != miembro.email and not validar_email(request.form['email']):
         raise ValueError("El email ya está registrado.")
 
     if not validar_numero_telefono(request.form['telefono']) and not validar_numero_telefono(request.form['telefono_contacto_emergencia']):
@@ -147,3 +147,35 @@ def validar_editar_miembro(id, request):
     
     if not validar_fechas_inicio_cese(request.form['fecha_inicio'], corregir_fecha(request.form['fecha_cese'])):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
+
+
+def validar_des_asociar_miembro_a_usuario(miembro):
+    """
+    Valida que el miembro esté asociado a un usuario para poder des-asociarlo.
+    """
+    if not miembro:
+        raise ValueError(f"Miembro no encontrado.")
+    
+    if not miembro.usuario_id:
+        raise ValueError(f"El miembro con email {miembro.email} no está asociado a un usuario.")
+
+
+
+def validar_asociar_miembro_a_usuario(miembro, usuario):
+    """
+    Valida que el miembro no esté asociado a un usuario para poder asociarlo
+    y que el usuario no tenga un miembro asociado.
+    """
+    if not miembro:
+        raise ValueError(f"Miembro no encontrado.")
+    
+    if miembro.usuario_id:
+        raise ValueError(f"El miembro solicitado ya se encuentra asociado a un usuario.")
+    
+    if not usuario: 
+        raise ValueError(f"Usuario no encontrado")
+    
+    miembro_asociado = equipo.obtener_miembro_asociado_usuario(usuario)
+
+    if miembro_asociado:
+        raise ValueError(f"El usuario {usuario.email} ya tiene un miembro asociado.")
