@@ -4,10 +4,10 @@ from src.core.database import db
 class Pago(db.Model):
     __tablename__ = "pago"
     id = db.Column(db.Integer, primary_key=True)
-    beneficiario = db.Column(db.String(120), nullable=False)
+    beneficiario = db.Column(db.String(120), nullable=False) #miembros
     monto = db.Column(db.Float, nullable=False)
     fecha_pago = db.Column(db.Date, nullable=False)
-    tipo_pago = db.Column(db.String(50), nullable=False)  
+    tipo_pago = db.Column(db.String(50), nullable=False) #honorarios 
     descripcion = db.Column(db.String(255), nullable=True)  
     
     """Timestamps para llevar registro de cuándo se creó y se actualizó el registro."""

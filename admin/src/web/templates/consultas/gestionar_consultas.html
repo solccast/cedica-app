@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Gestión de Consultas</h2>
+
+<form method="get" action="{{ url_for('consultas.index') }}" class="mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <label for="estado" class="form-label">Filtrar por estado:</label>
+            <select name="estado" id="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En Proceso">En Proceso</option>
+                <option value="Resuelto">Resuelto</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="orden" class="form-label">Ordenar por fecha:</label>
+            <select name="orden" id="orden" class="form-select">
+                <option value="asc">Ascendente</option>
+                <option value="desc">Descendente</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Aplicar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Mensaje</th>
+            <th>Estado</th>
+            <th>Comentario</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for consulta in consultas %}
+        <tr>
+            <td>{{ consulta.id }}</td>
+            <td>{{ consulta.nombre_completo }}</td>
+            <td>{{ consulta.email }}</td>
+            <td>{{ consulta.mensaje }}</td>
+            <td>{{ consulta.estado }}</td>
+            <td>{{ consulta.comentario }}</td>
+            <td>{{ consulta.creado_en }}</td>
+            <td>
+                <a href="{{ url_for('consultas.show', id=consulta.id) }}" class="btn btn-info btn-sm">Ver</a>
+                <a href="{{ url_for('consultas.edit', id=consulta.id) }}" class="btn btn-warning btn-sm">Editar</a>
+                <form method="post" action="{{ url_for('consultas.destroy', id=consulta.id) }}" style="display:inline;">
+                    <input type="hidden" name="_method" value="delete">
+                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
