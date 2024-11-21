@@ -24,11 +24,11 @@ class Amazona(db.Model):
     apellido = db.Column(db.String(100), nullable=False)
     dni = db.Column(db.String(200), unique=True, nullable=False)
     edad = db.Column(db.Integer(), nullable=False)
-    provincia_nacimiento = db.Column(db.String(200))  # localidad y provincia
-    localidad_nacimiento = db.Column(db.String(200))  # localidad y provincia
-    numero_personal = db.Column(db.String(200))  # localidad y provincia
-    numero_de_emergencia = db.Column(db.String(200))  # localidad y provincia
-    calle_dir = db.Column(db.String(200))  # localidad y provincia
+    provincia_nacimiento = db.Column(db.String(200))
+    localidad_nacimiento = db.Column(db.String(200))
+    numero_personal = db.Column(db.String(200))
+    numero_de_emergencia = db.Column(db.String(200))
+    calle_dir = db.Column(db.String(200))
     codigo_postal = db.Column(db.String(10), nullable=True)
     nro_casa_dir = db.Column(db.String(10), nullable=True)
     nro_dpto = db.Column(db.String(10), nullable=True)

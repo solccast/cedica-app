@@ -106,8 +106,7 @@ Incorporando J/A
                     <label for="erPhone" class="form-label">Tel. de emergencia<span
                             class="text-body-secondary">(Opcional)</span>:</label>
                     <input type="number" class="form-control" name="emergency-phone" pattern="[0-9]{12}" id="erPhone"
-                        placeholder="Ingrese n° de tel." value="{{ amazona.numero_de_emergencia if amazona else '' }}"
-                        required="">
+                        placeholder="Ingrese n° de tel." value="{{ amazona.numero_de_emergencia if amazona else '' }}">
                     <div class="invalid-feedback">
                         Se requiere un tel&eacute;fono de emergencia v&aacute;lido.
                     </div>
@@ -117,14 +116,6 @@ Incorporando J/A
                     <input type="text" class="form-control" name="address-street" id="address-street"
                         placeholder="Ej. Alsina" required="" value={{ amazona.calle_dir if amazona else '' }}>
                     <div class="invalid-feedback">Por favor ingrese su calle actual.</div>
-                </div>
-                <div class="col-md-3">
-                    <label for="zip" class="form-label">Código Postal</label>
-                    <input type="text" class="form-control" name="zip" id="zip" placeholder="" required="" value={{
-                        amazona.codigo_postal if amazona else '' }}>
-                    <div class="invalid-feedback">
-                        Se requiere código postal.
-                    </div>
                 </div>
                 <div class="col-md-3">
                     <label for="address-number" class="form-label">Número</label>
@@ -138,6 +129,15 @@ Incorporando J/A
                     <input type="text" class="form-control" name="flat-number" id="address-flat" placeholder="Ej. 4F"
                         value={{ amazona.nro_dpto if amazona else '' }}>
                 </div>
+                <div class="col-md-3">
+                    <label for="zip" class="form-label">Código Postal</label>
+                    <input type="text" class="form-control" name="zip" id="zip" placeholder="" required="" value={{
+                        amazona.codigo_postal if amazona else '' }}>
+                    <div class="invalid-feedback">
+                        Se requiere código postal.
+                    </div>
+                </div>
+                
 
                 <div class="col-md-6">
                     <label for="province2" class="form-label">Provincia actual</label>

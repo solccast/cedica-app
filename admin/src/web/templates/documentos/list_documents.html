@@ -31,7 +31,6 @@
     <table class="table table-striped mt-4">
         <thead>
             <tr>
-                <th>#</th>
                 <th>Titulo</th>
                 <th>Tipo</th>
                 <th>Fecha Subida</th>
@@ -44,7 +43,6 @@
         <tbody>
             {% for document in docs %}
             <tr>
-                <td>{{ document.id }}</td>
                 <td>{{ document.titulo }}</td>
                 <td>{{ document.tipo }}</td>
                 <td>{{ document.fecha_subida.strftime('%Y-%m-%d') }}</td>
