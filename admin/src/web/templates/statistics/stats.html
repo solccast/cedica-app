@@ -13,12 +13,16 @@
         <h2 class="box-title">
             J/A activos en el sistema
         </h2>
-        <span class="stat-percentage red">
-            Sin actividad: {{ datos.total_usuarios }}
-        </span>
         <h1 class="number-fs">
-            Deudores: {{ data.deudoras.cantidad }}
+            Total: {{ data.deudoras.cantidad + data.no_deudoras }}
         </h1>
+        <span class="stat-percentage red">
+            Porcentaje deudores: {{ data.deudoras.porcentaje }} %
+        </span>
+
+        <span class="stat-percentage green">
+            Acreditan pensi&oacute;n: {{ data.pensionadas.cantidad }} - ({{ data.pensionadas.porcentaje }}%)
+        </span>
         <div class="box-footer">
             <a style="margin-bottom: 10px;">&#169 Cedica</a>
         </div>
@@ -48,7 +52,7 @@
             Equinos registrados
             <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
-        
+
         <h1 class="number-fs" style="font-display: center;">
             Actuales: {{ datos.total_equinos }}
         </h1>
@@ -111,6 +115,7 @@
 <script>
     // Parseamos los datos JSON enviados desde el servidor
     const datos = {{ datos| tojson }};
+    let totalDiscapacidades = Object.values(datos.discapacidades).reduce((sum, val) => sum + val, 0);
     // Gráfico de barras: J&A por discapacidad
     const ctxDiscapacidad = document.getElementById('discapacidadChart').getContext('2d');
     new Chart(ctxDiscapacidad, {
@@ -129,7 +134,7 @@
             responsive: true,
             plugins: {
                 legend: { display: false },
-                title: { display: true, text: 'J&A por Tipo de Discapacidad' }
+                title: { display: true, text: `Discapacidades más frecuentes en J&A (Total de ${totalDiscapacidades})` }
             }
         }
     });
@@ -194,7 +199,7 @@
 
 <script>
     var porcentajeObraSocial = {{ data.porcentaje_obra_social | tojson }};
-    var labels = ['Obras Sociales']; 
+    var labels = ['Obras Sociales'];
     var datasets = Object.keys(porcentajeObraSocial).map((obra, index) => ({
         label: obra, // Nombre de cada obra social como etiqueta en la leyenda
         data: [porcentajeObraSocial[obra]], // Porcentaje para la obra social
@@ -239,7 +244,7 @@
                     },
                     ticks: {
                         callback: function (value) {
-                            return value + '%'; 
+                            return value + '%';
                         },
                     },
                 },

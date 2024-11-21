@@ -83,7 +83,6 @@ Incorporando J/A
                     </select>
                     <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
                 </div>
-
                 <div class="col-md-6">
                     <label for="locality1" class="form-label">Localidad de nacimiento</label>
                     <select class="form-select" name="locality-born" id="locality1" required="">
@@ -92,7 +91,6 @@ Incorporando J/A
                     </select>
                     <div class="invalid-feedback">Debe proveer una localidad</div>
                 </div>
-
                 <hr class="my-4">
                 <h4>Contacto y Domicilio</h4>
                 <div class="col-sm-6">
@@ -114,7 +112,6 @@ Incorporando J/A
                         Se requiere un tel&eacute;fono de emergencia v&aacute;lido.
                     </div>
                 </div>
-
                 <div class="col-md-3">
                     <label for="address-street" class="form-label">Calle</label>
                     <input type="text" class="form-control" name="address-street" id="address-street"
@@ -156,7 +153,6 @@ Incorporando J/A
                     </select>
                     <div class="invalid-feedback">Por favor ingrese una provincia válida</div>
                 </div>
-
                 <div class="col-md-6">
                     <label for="locality2" class="form-label">Localidad actual</label>
                     <select class="form-select" name="locality-now" id="locality2" required="">
@@ -207,7 +203,6 @@ Incorporando J/A
                         <label class="form-check-label" for="flexRadioDefault2">No</label>
                     </div>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
                     <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or
@@ -258,7 +253,7 @@ Incorporando J/A
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radio_no_asignation" name="posee-asignacion"
                             value="no" onclick="toggleCheckboxes()" {% if amazona and not amazona.asignacion_familiar %}
-                            checked {% endif %} <!-- Valor por defecto al crear -->
+                            checked {% endif %}>
                         <label class="form-check-label" for="radio_no_asignation">No</label>
                     </div>
                 </div>
@@ -293,7 +288,7 @@ Incorporando J/A
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioPensionNo" name="selectOption" value="no"
                             onclick="toggleRadiosForPension()" {% if amazona and not amazona.pension %} checked {% endif
-                            %} <!-- Valor por defecto al crear -->
+                            %}>
                         <label class="form-check-label" for="radioPensionNo">No</label>
                     </div>
                 </div>
@@ -308,7 +303,6 @@ Incorporando J/A
                             %}>Nacional</option>
                     </select>
                 </div>
-                <!-- SITUACIÓN PREVISIONAL -->
                 <div class="col-sm-6">
                     <label for="socialSecurity" class="form-label">Obra Social del Alumno</label>
                     <input type="text" class="form-control" id="socialSecurity" name="socialSecurity"
@@ -320,7 +314,6 @@ Incorporando J/A
                     <input type="text" class="form-control" id="affiliateNumber" name="affiliateNumber"
                         value="{% if amazona and amazona.nro_afiliado %}{{ amazona.nro_afiliado }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="curatela" class="form-label">¿Posee curatela?</label>
                     <select class="form-select" id="curatela" name="curatela">
@@ -328,15 +321,11 @@ Incorporando J/A
                         <option value="si" {% if amazona and amazona.curatela=='si' %}selected{% endif %}>Sí</option>
                     </select>
                 </div>
-
-                <div class="col-sm-12">
+                <div class="col-sm-6">
                     <label for="observations" class="form-label">Observaciones</label>
                     <textarea class="form-control" id="observations"
                         name="observations">{% if amazona and amazona.curatela_observaciones %}{{ amazona.curatela_observaciones }}{% endif %}</textarea>
                 </div>
-
-                <!-- INSTITUCIÓN ESCOLAR -->
-
                 <hr class="my-4">
                 <div>
                     <h4>Información Escolar</h4>
@@ -346,31 +335,26 @@ Incorporando J/A
                     <input type="text" class="form-control" id="schoolName" name="schoolName"
                         value="{% if amazona and amazona.nombre_escuela %}{{ amazona.nombre_escuela }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="schoolAddress" class="form-label">Dirección</label>
                     <input type="text" class="form-control" id="schoolAddress" name="schoolAddress"
                         value="{% if amazona and amazona.direccion_escuela %}{{ amazona.direccion_escuela }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="schoolPhone" class="form-label">Teléfono</label>
                     <input type="tel" class="form-control" id="schoolPhone" name="schoolPhone"
                         value="{% if amazona and amazona.telefono_escuela %}{{ amazona.telefono_escuela }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="schoolGrade" class="form-label">Grado / año actual</label>
                     <input type="text" class="form-control" id="schoolGrade" name="schoolGrade"
                         value="{% if amazona and amazona.grado_actual %}{{ amazona.grado_actual }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="schoolObservations" class="form-label">Observaciones</label>
                     <textarea class="form-control" id="schoolObservations"
                         name="schoolObservations">{% if amazona and amazona.observaciones_escolares %}{{ amazona.observaciones_escolares }}{% endif %}</textarea>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="professionals" class="form-label">Profesionales que lo Atienden</label>
                     <textarea class="form-control" id="professionals"
@@ -385,44 +369,37 @@ Incorporando J/A
                     <input type="text" class="form-control" id="relationship" name="relationship"
                         value="{% if amazona and amazona.parentesco %}{{ amazona.parentesco }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="firstName" class="form-label">Nombre</label>
                     <input type="text" class="form-control" id="firstName-parent" name="firstName-parent"
                         value="{% if amazona and amazona.nombre_padre %}{{ amazona.nombre_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="lastName" class="form-label">Apellido</label>
                     <input type="text" class="form-control" id="lastName-parent" name="lastName-parent"
                         value="{% if amazona and amazona.apellido_pariente %}{{ amazona.apellido_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="dni" class="form-label">DNI</label>
                     <input type="text" class="form-control" id="dni-parent" name="dni-parent"
                         value="{% if amazona and amazona.dni_pariente %}{{ amazona.dni_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-12">
                     <label for="address" class="form-label">Domicilio actual</label>
                     <input type="text" class="form-control" id="address" name="address-parent"
                         placeholder="Calle, nº, piso, depto., localidad, provincia"
                         value="{% if amazona and amazona.domicilio_pariente %}{{ amazona.domicilio_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="phone" class="form-label">Celular actual</label>
                     <input type="tel" class="form-control" id="phone" name="phone-actual"
                         value="{% if amazona and amazona.numero_celular_pariente %}{{ amazona.numero_celular_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="email" class="form-label">e-mail</label>
                     <input type="email" class="form-control" id="email" name="email"
                         value="{% if amazona and amazona.mail_pariente %}{{ amazona.mail_pariente }}{% endif %}">
                 </div>
-
                 <div class="col-sm-6">
                     <label for="educationLevel" class="form-label">Nivel de escolaridad</label>
                     <select class="form-select" id="educationLevel" name="educationLevel">
@@ -436,7 +413,6 @@ Incorporando J/A
                             %}selected{% endif %}>Universitario</option>
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="occupation" class="form-label">Actividad u ocupación</label>
                     <input type="text" class="form-control" id="occupation" name="occupation"
@@ -446,7 +422,6 @@ Incorporando J/A
                 <div>
                     <h4>Rol en institución</h4>
                 </div>
-                <!-- TRABAJO EN NUESTRA INSTITUCIÓN -->
                 <div class="col-sm-6">
                     <label for="institutionWork" class="form-label">Propuesta de trabajo institucional</label>
                     <select class="form-select" id="institutionWork" name="institutionWork">
@@ -459,7 +434,6 @@ Incorporando J/A
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="condition" class="form-label">Condición</label>
                     <select class="form-select" id="condition" name="condition">
@@ -469,7 +443,6 @@ Incorporando J/A
                             BAJA</option>
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="location" class="form-label">SEDE</label>
                     <select class="form-select" id="location" name="location">
@@ -497,7 +470,6 @@ Incorporando J/A
                             endif %}>Domingo</option>
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="teacher" class="form-label">Profesor/a o Terapeuta</label>
                     <select class="form-control" id="teacher" name="teacher">
@@ -510,7 +482,6 @@ Incorporando J/A
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="horseConductor" class="form-label">Conductor/a del Caballo</label>
                     <select class="form-control" id="horseConductor" name="horseConductor">
@@ -523,7 +494,6 @@ Incorporando J/A
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="horse" class="form-label">Caballo</label>
                     <select class="form-control" id="horse" name="horse">
@@ -535,7 +505,6 @@ Incorporando J/A
                         {% endfor %}
                     </select>
                 </div>
-
                 <div class="col-sm-6">
                     <label for="trackAssistant" class="form-label">Auxiliar de Pista</label>
                     <select class="form-control" id="trackAssistant" name="trackAssistant">

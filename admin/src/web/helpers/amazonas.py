@@ -150,4 +150,5 @@ def gestionar_permisos():
     return {
     "permisos": permisos,
     "valid_role": rol_valido,
+    "system_admin":rol_valido   
     }

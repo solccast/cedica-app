@@ -42,5 +42,5 @@ def delete_article(id):
 
 def buscar_por_estado(estado, num_page=1, per_page=5):
     """Filtra amazonas por nombre con paginación y ordenación."""
-    query = article.query.filter(Article.state.ilike(f"%{estado}%"))
+    query = Article.query.filter(Article.state.ilike(f"%{estado}%"))
     return query.paginate(page=num_page, per_page=per_page)
