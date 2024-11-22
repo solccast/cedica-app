@@ -27,7 +27,7 @@ def index():
         return jsonify({'error': str(e)}), 400
 
     """Serializar datos con marshmallow."""
-    data = articles_schema.dump(articles.items, many=True)
+    data = article_schema.dump(articles.items, many=True)
     response = {
         'data': data,
         'page': articles.page,
