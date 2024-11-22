@@ -1,4 +1,6 @@
-{% extends 'usuarios/navegacion.html' %}
+{% extends 'layout.html' %}
+
+{% block title %}Listado de artículos{% endblock %}
 
 {% block listado %}
 
@@ -10,7 +12,7 @@
 {% endif %}
 
 <!-- Tabla con los artículos, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'contenido_index' in permisos%}
+{% if system_admin or 'contenido_index' in permisos %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -136,3 +138,5 @@
         {% endif %}
     </ul>
 </nav>
+
+{% endblock %}
