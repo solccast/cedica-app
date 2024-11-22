@@ -1,0 +1,66 @@
+from flask import Blueprint, request, jsonify, render_template, session, flash, redirect, url_for
+from src.core.consulta.services import consulta_service
+from src.core.users.decorators.decorators import tiene_permiso
+
+bp_consultas = Blueprint('gestion_consultas', __name__, url_prefix='/gestion-consultas') 
+
+@bp_consultas.route('/', methods=['GET'])
+@tiene_permiso('consulta_index')
+def index():
+    """
+    Ruta para obtener consultas.
+    """
+    
+    consultas = consulta_service.obtener_consultas()
+
+    return render_template('consultas/gestionar_consultas.html', consultas=consultas)
+ 
+
+@bp_consultas.route('/<int:id>', methods=['GET'])
+@tiene_permiso('consulta_show')
+def show(id):
+    """
+    Ruta para obtener una consulta específica.
+    """
+    consulta = consulta_service.obtener_consulta_por_id(id)
+    if consulta:
+        return render_template('consultas/ver_consulta.html', consulta=consulta)
+    else:   
+        flash('Consulta no encontrada', 'danger')
+        return redirect(url_for('gestion_consultas.index'))
+
+
+@bp_consultas.route('/update/<int:id>', methods=['GET', 'POST'])
+@tiene_permiso('consulta_update')
+def update(id):
+    """
+    Ruta para actualizar una consulta.
+    """
+    consulta = consulta_service.obtener_consulta_por_id(id)
+    if not consulta:
+        flash('Consulta no encontrada', 'danger')
+        return redirect(url_for('gestion_consultas.index'))
+         
+    
+    return url_for('home')
+
+
+@bp_consultas.route('/destroy/<int:id>', methods=['POST'])
+@tiene_permiso('consulta_destroy')
+def destroy(id):
+    """
+    Ruta para eliminar una consulta
+    """
+    consulta = consulta_service.obtener_consulta_por_id(id)
+    if consulta:
+        try:
+            consulta_service.eliminar_consulta(consulta)
+            flash('Consulta eliminada correctamente', 'success')
+        except Exception as e:
+            flash('Error al eliminar la consulta', 'danger')
+    else:    
+        flash('Consulta no encontrada', 'danger')
+        
+    return redirect(url_for('gestion_consultas.index'))
+
+
