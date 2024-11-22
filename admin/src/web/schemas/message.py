@@ -12,4 +12,4 @@ class MessageSchema(Schema):
     closed_at = fields.DateTime(dump_only=True, default=lambda: datetime.now())
     
 message_schema = MessageSchema()
-create_message_schema = MessageSchema(only=("title", "email", "description", "status"))
+create_message_schema = MessageSchema(only=("title", "email", "description", "status", "created_at", "closed_at"))

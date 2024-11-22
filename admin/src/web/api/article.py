@@ -1,7 +1,7 @@
 from src.web.helpers.messages import get_schema_400
 from flask import Blueprint, request, jsonify
 from src.core.board import list_articles, create_article
-from src.web.schemas.article import article_schema, articles_schema, create_article_schema
+from src.web.schemas.article import article_schema, create_article_schema
 
 bp_articles = Blueprint("articles", __name__, url_prefix="/articles")
 
@@ -17,9 +17,8 @@ def index():
     required_params = [page, per_page, author]  # Define los obligatorios
     if not all(required_params):
         return jsonify({"error":"Parámetros inválidos o faltantes en la solicitud."}), 400
-    return list_articles(author=author, start_date=start_date, end_date=end_date, num_page=page, page=per_page), 200
-
-
+    articles = list_articles(author=author, start_date=start_date, end_date=end_date, num_page=page, page=per_page), 200
+    return articles, 200
 
 @bp_articles.post('/')
 def create():
