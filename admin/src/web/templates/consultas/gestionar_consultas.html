@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<h2>Gestión de Consultas</h2>
+<h2>Gestión de consultas</h2>
 
 <!-- Filtros y Ordenamiento -->
 <form method="get" action="{{ url_for('gestion_consultas.index') }}" class="mb-4">
@@ -54,15 +54,44 @@
                     {{ consulta.description[:50] }}{% if consulta.description|length > 50 %}...{% endif %}
                 </td>
                 <td>{{ consulta.status.value }}</td>
-                <td>{{ consulta.created_at }}</td>
+                <td>{{ consulta.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
                 <td>
-                    <a href="{{ url_for('gestion_consultas.show', id=consulta.id) }}" class="btn btn-info btn-sm">Ver</a>
+                    <a href="{{ url_for('gestion_consultas.show', id=consulta.id) }}" class="btn btn-info">Ver</a>
+                    <button type="button" class="btn btn-outline-danger justify-content-md-end" data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal{{consulta.id}}">Eliminar
+                    </button>
+                
+                    <div class="modal fade" id="confirmDeleteModal{{consulta.id}}" tabindex="-1" aria-labelledby="confirmDeleteModalLabel{{consulta.id}}"
+                    aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="confirmDeleteModalLabel{{consulta.id}}">
+                                        ¿Está seguro que desea eliminar la consulta de título: "{{consulta.title}}" , {{consulta.email}}?
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Esta acción es irreversible</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" 
+                                    data-bs-dismiss="modal">Cancelar</button>
+                                    <form method="post" action="{{ url_for('gestion_consultas.destroy', id=consulta.id) }}"
+                                    class="d-inline">
+                                        <input type="hidden" name="_method" value="delete">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
         {% else %}
         <tr>
-            <td colspan="7" class="text-center">No se encontraron consultas.</td>
+            <td colspan="7" class="text-center">No hay registros de consultas.</td>
         </tr>
         {% endif %}
     </tbody>
