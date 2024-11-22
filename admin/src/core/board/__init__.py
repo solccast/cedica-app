@@ -1,21 +1,6 @@
 from src.core.board.article import Article
-from src.core.board.message import Message
 from src.core.database import db
-from sqlalchemy import and_
 from datetime import datetime
-from flask import jsonify
-
-def create_message(**kwargs):
-    """Lista todos los articulos"""
-    mssg = Message(**kwargs)
-    db.session.add(mssg)
-    db.session.commit()
-    return mssg
-
-
-def list_messages(num_page=1, per_page=10):
-    """Lista todos los mensajes"""
-    return Message.query.paginate(page=num_page, per_page=per_page)
 
 
 def create_article(**kwargs):

@@ -30,6 +30,7 @@ class Consulta(db.Model):
         return f"<Consulta {self.nombre_completo} - {self.estado}>"
 
     def to_dict(self):
+        """Retorna diccionario con los atributos de dicho objeto"""
         return {
             "id": self.id,
             "nombre_completo": self.nombre_completo,

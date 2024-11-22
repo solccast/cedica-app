@@ -7,7 +7,7 @@ bp_articles = Blueprint("articles", __name__, url_prefix="/articles")
 
 @bp_articles.get('/')
 def index():
-    """Obtener parámetros de consulta."""
+    """Retorna una lista con los articulos creados o filtrados."""
     author = request.args.get('author', type=str)
     published_from = request.args.get('published_from', type=str)
     published_to = request.args.get('published_to', type=str)
@@ -39,6 +39,7 @@ def index():
 
 @bp_articles.post('/')
 def create():
+    """Procesa la solicitud de un posible articulo y retorna la respuesta si lo crea o hay un error"""
     attrs = request.get_json()
     errors = create_article_schema.validate(attrs)
 

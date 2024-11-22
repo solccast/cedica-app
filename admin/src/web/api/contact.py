@@ -1,4 +1,3 @@
-from src.core.board import list_messages
 from flask import Blueprint, request, jsonify
 from src.web.helpers.captcha import verificar_recaptcha
 from src.web.helpers.messages import get_schema_400
@@ -8,14 +7,6 @@ from src.core.equipo.validations import validar_formato_email
 
 bp_messages = Blueprint("messages", __name__, url_prefix="/messages")
 
-
-@bp_messages.get('/')
-def index():
-    """Obtiene un listado con los mensajes que se generan en el portal público y los sirve en la app privada"""
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    messages = list_messages(num_page=page, per_page=per_page)
-    return #render_template(template_modulo_3_public.html, messages=messages)
 
 
 @bp_messages.post('/')

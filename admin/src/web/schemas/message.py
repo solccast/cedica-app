@@ -3,6 +3,7 @@ from marshmallow.validate import Length, OneOf
 from datetime import datetime
 
 class MessageSchema(Schema):
+    """Esquema que representa mensajes dejados en el portal para procesar con marshmellow""" 
     id = fields.Int(dump_only=True)
     title = fields.Str(required=True, validate=Length(max=100))
     email = fields.Str(required=True,validate=Length(max=50))
