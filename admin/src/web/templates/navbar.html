@@ -72,6 +72,12 @@
                     <a class="nav-link" href="{{ url_for('cobros.listar_cobros') }}">Cobros</a>
                 </li>
                 {% endif %}
+                <!-- Acceso para el módulo 3 (consultas). -->
+                {% if 'consulta_index' in permisos or system_admin %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('gestion_consultas.index') }}">Consultas</a>
+                </li>
+                {% endif %}
                 <!-- Acceso para el módulo 8 (ecuestre). -->
                 {% if 'ecuestre_index' in permisos or system_admin %}
                 <li class="nav-item">

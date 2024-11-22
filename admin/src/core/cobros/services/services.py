@@ -5,6 +5,7 @@ from sqlalchemy import asc, desc, extract
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
 from src.core.amazonas import Amazona
+from src.core.constants import PAGINACION
 
 def crear_cobro(data):
     """Creación de un cobro."""
@@ -74,21 +75,19 @@ def obtener_cobros(query_params):
     pagina = int(query_params.get('page', 1))
 
     """
-    Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
+    Paginación de la respuesta, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    cobros_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
+    cobros_paginados = query.paginate(page=pagina, per_page=PAGINACION, error_out=False)
 
     """Retorno de los cobros paginados."""
     return cobros_paginados
 
 
-def actualizar_cobro(cobro_id, data):
+def actualizar_cobro(cobro, data):
     """Actualizar un cobro."""
-    try:
-        """Se obtiene el cobro."""
-        cobro = obtener_cobro(cobro_id)
 
+    try:
         """Actualización del cobro con los datos provistos."""
         if cobro:
             if 'fecha_pago' in data:
@@ -148,8 +147,8 @@ def obtener_cobro(cobro_id):
 
 
 def obtener_miembros():
-    """Obtener todos los miembros."""
-    return Miembro.query.all()
+    """Obtener todos los miembros con fecha de cese null."""
+    return Miembro.query.filter(Miembro.fecha_cese.is_(None)).all()
 
 
 def obtener_amazonas():
