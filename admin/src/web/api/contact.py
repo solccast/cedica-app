@@ -23,7 +23,7 @@ def create():
 
     data = request.get_json()
 
-    Verificación del captcha
+    #git aVerificación del captcha
     recaptcha_token = data.get('recaptcha')
     if not recaptcha_token:
         return jsonify({'message': 'Es necesario el token Recaptcha'}), 400
