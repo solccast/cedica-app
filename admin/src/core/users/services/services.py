@@ -5,7 +5,7 @@ from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
 from flask import session
 from sqlalchemy import asc, desc
-
+from src.core.constants import PAGINACION
 
 def crear_usuario(data):
     """Creación de un usuario."""
@@ -89,20 +89,17 @@ def obtener_usuarios(query_params):
     pagina = int(query_params.get('page', 1))
 
     """
-    Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
+    Paginación de la respuesta, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    usuarios_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
+    usuarios_paginados = query.paginate(page=pagina, per_page=PAGINACION, error_out=False)
 
     """Retorno de los usuarios paginados."""
     return usuarios_paginados
 
 
-def actualizar_usuario(user_id, data):
+def actualizar_usuario(usuario, data):
     """Actualización de un usuario."""
-
-    """Se obtiene el usuario."""
-    usuario = Usuario.query.get(user_id)
     
     """Actualización del usuario con los datos provistos."""
     if usuario:

@@ -29,13 +29,11 @@
             <label for="rol_id" class="form-label">Rol</label>
             <select class="form-select" id="rol_id" name="rol_id" required>
                 <option value="">Seleccionar Rol</option>
-                <option value="1">Técnica</option>
-                <option value="2">Ecuestre</option>
-                <option value="3">Voluntariado</option>
-                <option value="4">Administración</option>
+                {% for rol in roles %}
+                <option value="{{ rol.id }}">{{ rol.nombre }}</option>
+                {% endfor %}
             </select>
         </div>
-
         <!-- Botón para crear usuario. -->
         <button type="submit" class="btn btn-primary">Crear Usuario</button>
     </form>
