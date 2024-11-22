@@ -107,14 +107,27 @@ def cargar_datos_iniciales():
     permiso_contenido_index = Permiso(nombre='contenido_index')
     permiso_contenido_show = Permiso(nombre='contenido_show')
     permiso_contenido_update = Permiso(nombre='contenido_update')
+    permiso_contenido_create = Permiso(nombre='contenido_create')
     permiso_contenido_destroy = Permiso(nombre='contenido_destroy')
+    # Agregar permisos a la sesión
+    db.session.add(permiso_contenido_index)
+    db.session.add(permiso_contenido_show)
+    db.session.add(permiso_contenido_update)
+    db.session.add(permiso_contenido_create)
+    db.session.add(permiso_contenido_destroy)
     
     # Permisos módulo 3 (TP - II) - Contacto
     permiso_consulta_index = Permiso(nombre="consulta_index") #Permiso para acceder al listado de consultas
     permiso_consulta_show = Permiso(nombre="consulta_show") #Permiso para ver el detalle de una consulta
     permiso_consulta_update = Permiso(nombre="consulta_update") #Permiso para actualizar una consulta
-    permiso_consulta_destroy = Permiso(nombre="consulta_destroy") #Permiso para eliminar una consulta
     permiso_consulta_create = Permiso(nombre="consulta_create") #Permiso para crear una consulta
+    permiso_consulta_destroy = Permiso(nombre="consulta_destroy") #Permiso para eliminar una consulta
+    # Agregar permisos a la sesión
+    db.session.add(permiso_consulta_index)
+    db.session.add(permiso_consulta_show)
+    db.session.add(permiso_consulta_update)
+    db.session.add(permiso_consulta_create)
+    db.session.add(permiso_consulta_destroy)
 
     # Asignación de permisos al rol Administración.
     rol_administracion.permisos.extend([
@@ -144,8 +157,13 @@ def cargar_datos_iniciales():
         permiso_consulta_index,
         permiso_consulta_show,
         permiso_consulta_update,
+        permiso_consulta_create,
         permiso_consulta_destroy,
-        permiso_consulta_create
+        permiso_contenido_index,
+        permiso_contenido_show,
+        permiso_contenido_update,
+        permiso_contenido_create,
+        permiso_contenido_destroy
     ])
 
 
