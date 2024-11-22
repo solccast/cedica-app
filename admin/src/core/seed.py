@@ -3,6 +3,8 @@ from src.core import equipo
 from src.core.equipo.miembro import Condicion, Profesion, PuestoLaboral
 from src.core.users.models.usuario import Usuario
 from src.core.cobros.models.cobro import Cobro
+from src.core.consulta.models.consulta import EstadoConsulta
+from src.core.consulta.services.consulta_service import crear_consulta
 from src.core.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
@@ -531,3 +533,40 @@ def run():
         }
         crear_cobro(cobro)
     print("Cobros creados correctamente.")
+
+    consulta1 = crear_consulta({
+        "title": "Consulta de prueba",
+        "email": "mailprueba@mail.com",
+        "description": "Un message de prueba, busco información sobre las clases de equitación",
+        "status": EstadoConsulta.PENDIENTE
+    })
+
+    consulta2 = crear_consulta({
+        "title": "Consulta sobre presupuesto",
+        "email": "pruebadesc@mail.com",
+        "description": "message requiero presupuesto para clases de equitación e información sobre los horarios disponibles",
+        "status": EstadoConsulta.PENDIENTE
+    })
+
+    consulta3 = crear_consulta({
+        "title": "Consulta sobre clases",
+        "email": "martarod@gmail.com",
+        "description": "Consulta sobre clases para la temporada de verano en la escuela de equitación",
+        "status": EstadoConsulta.PENDIENTE
+    })
+
+    consulta4 = crear_consulta({
+        "title": "Consulta edad mínima",
+        "email": "sebalo@yahoo.com",
+        "description": "Consulta edad mínima",
+        "status": EstadoConsulta.PENDIENTE
+    })
+
+    consulta5 = crear_consulta({
+        "title": "Consulta sobre clases",
+        "email": "lucifernandez@gmail.com",
+        "description": "Consulta sobre clases de equitación para niños de 5 años",
+        "status": EstadoConsulta.PENDIENTE
+    })
+
+    print("Consultas creadas correctamente.")
