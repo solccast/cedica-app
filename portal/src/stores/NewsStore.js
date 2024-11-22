@@ -19,7 +19,9 @@ export const useNewsStore = defineStore('newsStore', {
       total: 0
     },
     // Indicador de carga.
-    loading: false
+    loading: false,
+    // Error.
+    error: false
   }),
 
   actions: {
@@ -44,36 +46,47 @@ export const useNewsStore = defineStore('newsStore', {
     // Obtiene las noticias desde la API con los filtros y paginación.
     async fetchNews() {
       this.loading = true;
+      this.error = false;
       try {
-        // Guarda los datos de filtros y paginación en variables.
+        // Destructura los datos de filtros y paginación.
         const { author, publishedFrom, publishedTo } = this.filters;
         const { page, perPage } = this.pagination;
-  
-        // Crea los parámetros de consulta.
-        const queryParams = new URLSearchParams({
-          author: author || undefined,
-          published_from: publishedFrom || undefined,
-          published_to: publishedTo || undefined,
+
+        // Crea un objeto con los parámetros de consulta.
+        const queryParamsObj = {
+          author: author || null,
+          published_from: publishedFrom || null,
+          published_to: publishedTo || null,
           page,
           per_page: perPage
-        }).toString();
-  
+        };
+
+        // Filtra los parámetros para eliminar valores null o undefined.
+        const filteredParams = Object.fromEntries(
+          Object.entries(queryParamsObj).filter(([_, value]) => value != null)
+        );
+
+        // Genera la cadena de consulta.
+        const queryParams = new URLSearchParams(filteredParams).toString();
+
         // Realiza la solicitud a la API.
-        const response = await axios.get(`${import.meta.env.VITE_URL_API}/api/articles?${queryParams}`);
-        const { data, total } = response.data;
-  
-        // Actualiza el estado con los datos de la API.
-        this.news = data;
-        this.pagination.total = total;
+        const response = await axios.get(`http://127.0.0.1:5000/api/articles?${queryParams}`);
+
+        // Actualiza el estado con los datos obtenidos.
+        this.news = response.data.data;
+        this.pagination.total = response.data.total;
+        this.pagination.page = response.data.page;
+        this.pagination.perPage = response.data.per_page;
       } catch (error) {
-        console.error("Error al obtener las noticias: ", error);
+        this.error = true;
       } finally {
         this.loading = false;
       }
     }
   },
+
   getters: {
-    // Calcula el total de páginas para mostrarlo en el frontend, lo que hace es redondear el número al próximo entero si el resultado es con coma.
+    // Calcula el total de páginas para mostrarlo en el frontend.
     totalPages(state) {
       return Math.ceil(state.pagination.total / state.pagination.perPage);
     }

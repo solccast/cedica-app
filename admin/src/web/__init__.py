@@ -24,12 +24,12 @@ from src.core.users.services.services import obtener_permisos_usuario, es_system
 
 session = Session()
 
-def create_app(env="production", static_folder="../../static"):
+def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
     #Configuracion CORS 
-    CORS(app, resources={r"/api/*": {"origins": ["https://grupo12.proyecto2024.linti.unlp.edu.ar"], 
+    CORS(app, resources={r"/api/*": {"origins": "*", 
                                      "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"], 
                                      "allow_headers": ["Content-Type", "Authorization"] }})
 
