@@ -124,7 +124,9 @@ def create_article_post():
     data = request.form.to_dict()
     try:
         validations.validar_crear_article(data)
-        board.create_article(data)
+        author = obtener_usuario_email(session.get('user'))
+        data['author'] = author.alias
+        board.create_article(**data)
         flash('Artículo creado correctamente', 'success')
     except Exception as e:
         flash(f'Error al crear el artículo: {e}', 'danger')

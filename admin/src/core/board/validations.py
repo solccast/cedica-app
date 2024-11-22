@@ -34,7 +34,7 @@ def validar_status(status):
     """
     if not status:
         raise ValueError('El estado no puede estar vacío')
-    if status not in ['Publicado', 'Borrador', 'Archivado']:
+    if status not in ['publicado', 'borrador', 'archivado']:
         raise ValueError('El estado no es válido')
 
 

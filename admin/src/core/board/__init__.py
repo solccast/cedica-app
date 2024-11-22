@@ -1,9 +1,10 @@
+from flask import session
 from src.core.board.article import Article
 from src.core.board.message import Message
 from src.core.database import db
 from sqlalchemy import and_
 from datetime import datetime
-from flask import jsonify
+
 
 def create_message(**kwargs):
     """Lista todos los articulos"""
@@ -21,7 +22,6 @@ def list_messages(num_page=1, per_page=10):
 def create_article(**kwargs):
     """Crear Articulo"""
     art = Article(**kwargs)
-    
     if art.status == 'publicado':
         art.published_at = datetime.now()
 
@@ -78,12 +78,11 @@ def update_article(article, **kwargs):
     return article
 
 
-def delete_article(id):
+def delete_article(article):
     """Metodo que elimina un articulo"""
-    article = find_article_by_id(id)
-    if article:
-        article.eliminar()
-    return article
+
+    db.session.delete(article)
+    db.session.commit()
 
 
 def buscar_por_estado(estado, num_page=1, per_page=5):
