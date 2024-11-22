@@ -534,38 +534,38 @@ def run():
     print("Cobros creados correctamente.")
 
     consulta1 = crear_consulta({
-        "nombre_completo": "Juan Pérez",
+        "title": "Consulta de prueba",
         "email": "mailprueba@mail.com",
-        "mensaje": "Un mensaje de prueba",
-        "estado": EstadoConsulta.PENDIENTE
+        "description": "Un message de prueba, busco información sobre las clases de equitación",
+        "status": EstadoConsulta.PENDIENTE
     })
 
     consulta2 = crear_consulta({
-        "nombre_completo": "Perez ComPanc",
+        "title": "Consulta sobre presupuesto",
         "email": "pruebadesc@mail.com",
-        "mensaje": "Mensaje requiero presupuesto",
-        "estado": EstadoConsulta.PENDIENTE
+        "description": "message requiero presupuesto para clases de equitación e información sobre los horarios disponibles",
+        "status": EstadoConsulta.PENDIENTE
     })
 
     consulta3 = crear_consulta({
-        "nombre_completo": "Marta rodriguez",
+        "title": "Consulta sobre clases",
         "email": "martarod@gmail.com",
-        "mensaje": "Consulta sobre clases",
-        "estado": EstadoConsulta.PENDIENTE
+        "description": "Consulta sobre clases para la temporada de verano en la escuela de equitación",
+        "status": EstadoConsulta.PENDIENTE
     })
 
     consulta4 = crear_consulta({
-        "nombre_completo": "Sebastian Lopez",
+        "title": "Consulta edad mínima",
         "email": "sebalo@yahoo.com",
-        "mensaje": "Consulta edad mínima",
-        "estado": EstadoConsulta.PENDIENTE
+        "description": "Consulta edad mínima",
+        "status": EstadoConsulta.PENDIENTE
     })
 
     consulta5 = crear_consulta({
-        "nombre_completo": "Lucia Fernandez",
+        "title": "Consulta sobre clases",
         "email": "lucifernandez@gmail.com",
-        "mensaje": "Consulta sobre clases",
-        "estado": EstadoConsulta.PENDIENTE
+        "description": "Consulta sobre clases de equitación para niños de 5 años",
+        "status": EstadoConsulta.PENDIENTE
     })
 
     print("Consultas creadas correctamente.")
