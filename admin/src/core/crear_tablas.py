@@ -103,6 +103,12 @@ def cargar_datos_iniciales():
     db.session.add(permiso_ecuestre_create)
     db.session.add(permiso_ecuestre_destroy)
 
+    # Permisos módulo 1 (TP - II) - Articulo
+    permiso_contenido_index = Permiso(nombre='contenido_index')
+    permiso_contenido_show = Permiso(nombre='contenido_show')
+    permiso_contenido_update = Permiso(nombre='contenido_update')
+    permiso_contenido_destroy = Permiso(nombre='contenido_destroy')
+    
     # Permisos módulo 3 (TP - II) - Contacto
     permiso_consulta_index = Permiso(nombre="consulta_index") #Permiso para acceder al listado de consultas
     permiso_consulta_show = Permiso(nombre="consulta_show") #Permiso para ver el detalle de una consulta
