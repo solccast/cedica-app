@@ -21,6 +21,10 @@ def list_messages(num_page=1, per_page=10):
 def create_article(**kwargs):
     """Crear Articulo"""
     art = Article(**kwargs)
+    
+    if art.status == 'publicado':
+        art.published_at = datetime.now()
+
     db.session.add(art)
     db.session.commit()
     return art

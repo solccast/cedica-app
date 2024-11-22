@@ -108,7 +108,7 @@
 
                     <!-- Verifica si el usuario tiene permiso para actualizar un artículo. -->
                     {% if system_admin or 'contenido_update' in permisos %}
-                    <a href="{{ url_for('gestion_articles.update', id=article.id) }}"
+                    <a href="{{ url_for('gestion_articles.update_get', id=article.id) }}"
                         class="btn btn-outline-primary btn-sm">Actualizar artículo</a>
                     {% endif %}
                 {% endif %}

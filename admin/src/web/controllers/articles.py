@@ -51,11 +51,11 @@ def show(id):
     return render_template('articulos/')
 
 
-@bp_gestion_articles.post('/update/<int:id>')
+@bp_gestion_articles.get('/update/<int:id>')
 @tiene_permiso('contenido_update')
-def update(id):
+def update_get(id):
     """
-    Ruta para actualizar un articulo
+    Ruta para obtener la vista de actualizar un articulo
     """
     try:
         article = board.find_article_by_id(id)
@@ -63,10 +63,25 @@ def update(id):
         flash('Articulo no encontrado', 'danger')
         return redirect(url_for('gestion_articles.index')) 
 
+    return render_template('articulos/actualizar_articulo.html', article=article)
+
+
+@bp_gestion_articles.post('/update/<int:id>')
+@tiene_permiso('contenido_update')
+def update(id):
+    """
+    Ruta para actualizar un articulo
+    """
+
+    article = board.find_article_by_id(id)
+    if not article:
+        flash('Articulo no encontrado', 'danger')
+        return redirect(url_for('gestion_articles.index'))
+
     data = request.form.to_dict()
     try:
         validations.validar_actualizar_article(data)
-        board.update_article(article, data)
+        board.update_article(article=article, data=data)
         flash('Articulo actualizado correctamente', 'success')
     except Exception as e:
         flash(f'Error al acatualizar el artículo: {e}', 'danger')

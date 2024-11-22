@@ -12,3 +12,19 @@ class Article(db.Model):
     content = db.Column(db.String(500), nullable=False)
     author = db.Column(db.String(100), nullable=False)
     status = db.Column(db.String(20), nullable=False)
+
+    def __repr__(self): 
+        return f'<Article {self.id}>'
+    
+
+    def update(self, **kwargs):
+        """
+        Actualización de los atributos del artículo.
+        """
+        for key, value in kwargs.items():
+            setattr(self, key, value)  
+        
+        if self.status == 'publicado':
+            self.published_at = datetime.now()
+        
+        self.updated_at = datetime.now()    
