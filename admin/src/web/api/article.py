@@ -1,15 +1,40 @@
-from flask import Blueprint, request, jsonify, Response
+from src.web.helpers.messages import get_schema_400
+from flask import Blueprint, request, jsonify
 from src.core.board import list_articles, create_article
-from src.web.schemas.article import article_schema, articles_schema, create_article_schema
+from src.web.schemas.article import article_schema, create_article_schema
 
-bp_articles = Blueprint("api", __name__, url_prefix="/consultas")
-
+bp_articles = Blueprint("articles", __name__, url_prefix="/articles")
 
 @bp_articles.get('/')
 def index():
-    articles = list_articles()
-    data = articles_schema.dumps(articles)
-    return jsonify(data), 200
+    """Obtener parámetros de consulta."""
+    author = request.args.get('author', type=str)
+    published_from = request.args.get('published_from', type=str)
+    published_to = request.args.get('published_to', type=str)
+    page = request.args.get('page', default=1, type=int)
+    per_page = request.args.get('per_page', default=10, type=int)
+
+    """Aplicar filtros y obtener los artículos."""
+    try:
+        articles = list_articles(
+            author=author,
+            published_from=published_from,
+            published_to=published_to,
+            page=page,
+            per_page=per_page
+        )
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+    """Serializar datos con marshmallow."""
+    data = article_schema.dump(articles.items, many=True)
+    response = {
+        'data': data,
+        'page': articles.page,
+        'per_page': articles.per_page,
+        'total': articles.total
+    }
+    return jsonify(response), 200
 
 
 @bp_articles.post('/')
@@ -18,7 +43,7 @@ def create():
     errors = create_article_schema.validate(attrs)
 
     if errors:
-        return jsonify(errors), 400
+        return get_schema_400(), 400
     else:
         kwargs = create_article_schema.load(attrs)
         new_article = create_article(**kwargs)

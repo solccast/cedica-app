@@ -13,13 +13,8 @@
             Hubo un error al cargar las noticias. Intenta nuevamente más tarde.
         </div>
 
-        <!-- Mostrar mensaje si no hay noticias. -->
-        <div v-if="!loading && !error && news.length === 0" class="alert alert-warning text-center" role="alert">
-            No hay noticias disponibles en este momento.
-        </div>
-
-        <!-- Mostrar noticias si ya cargaron. -->
-        <div v-else>
+        <!-- Mostrar noticias si no hay error y ya cargaron. -->
+        <div v-if="!loading && !error && news.length > 0">
             <div v-for="(newsItem, index) in news" :key="index"
                 class="news-item mb-4 p-4 rounded shadow-sm bg-white position-relative">
                 <h5 class="news-title text-primary">{{ newsItem.title }}</h5>
@@ -47,6 +42,11 @@
             <NewsPagination v-if="news.length > 0" :total-items="pagination.total" :items-per-page="pagination.perPage"
                 :current-page="pagination.page" @page-changed="handlePageChanged" />
         </div>
+
+        <!-- Mostrar mensaje si no hay noticias. -->
+        <div v-if="!loading && !error && news.length === 0" class="alert alert-warning text-center" role="alert">
+            No hay noticias disponibles en este momento.
+        </div>
     </div>
 </template>
 
@@ -63,13 +63,11 @@ export default {
         // Obtiene el store de noticias.
         const store = useNewsStore();
 
-        // Variables reactivas
-        const error = ref(null);
-
         // Solicita las noticias y la paginación desde el store.
         const news = computed(() => store.news);
         const pagination = computed(() => store.pagination);
         const loading = computed(() => store.loading);
+        const error = computed(() => store.error);
 
         // Cambia de página cuando el usuario hace click en una nueva página.
         const handlePageChanged = (page) => {
@@ -81,18 +79,13 @@ export default {
             newsItem.showDetails = !newsItem.showDetails;
         };
 
-        // Manejo de errores
-        const fetchNewsWithErrorHandling = async () => {
-            try {
-                await store.fetchNews();
-            } catch (err) {
-                console.error("Error al cargar las noticias", err);
-                error.value = true;
-            }
+        // Manejo de errores.
+        const fetchNews = async () => {
+            await store.fetchNews();
         };
 
         // Llama a la función que obtiene las noticias.
-        fetchNewsWithErrorHandling();
+        fetchNews();
 
         // Retorna los datos para poder usarlos en el template.
         return {
