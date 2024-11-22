@@ -1,7 +1,14 @@
 from src.web.helpers.messages import get_schema_400
 from flask import Blueprint, request, jsonify
 from src.core.board import list_articles, create_article
-from src.web.schemas.article import article_schema, create_article_schema
+from src.web.schemas.article import article_schema, create_article_schema, update_article_schema
+from src.core.board import (
+    list_articles,
+    create_article,
+    find_article_by_id,
+    update_article,
+    delete_article
+)
 
 bp_articles = Blueprint("articles", __name__, url_prefix="/articles")
 
@@ -50,3 +57,42 @@ def create():
         new_article = create_article(**kwargs)
         data = article_schema.dump(new_article)
         return jsonify(data), 201
+    
+@bp_articles.get('/<int:id>')
+def show(id):
+    """Muestra un artículo específico por ID."""
+    try:
+        article = find_article_by_id(id)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+    return jsonify(article_schema.dump(article)), 200
+
+
+@bp_articles.put('/<int:id>')
+def update(id):
+    """Actualiza un artículo específico por ID."""
+    attrs = request.get_json()
+    errors = update_article_schema.validate(attrs)
+
+    if errors:
+        return get_schema_400(), 400
+
+    kwargs = update_article_schema.load(attrs)
+    try:
+        updated_article = update_article(id, kwargs)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+    return jsonify(article_schema.dump(updated_article)), 200
+
+
+@bp_articles.delete('/<int:id>')
+def destroy(id):
+    """Elimina un artículo específico por ID."""
+    try:
+        delete_article(id)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+    return '', 204    
