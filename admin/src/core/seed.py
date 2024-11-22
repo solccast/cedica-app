@@ -7,6 +7,9 @@ from src.core.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
 from src.core.horses.services.services import crear_caballo
+from src.core.board import create_article
+from datetime import datetime
+
 def run():
     """
         La idea de este metodo es crear datos prefijados en la base de datos de modo que no haya que 
@@ -531,3 +534,34 @@ def run():
         }
         crear_cobro(cobro)
     print("Cobros creados correctamente.")
+
+    """Artículos de prueba."""
+    test_articles = [
+        {
+            'title': 'Cómo aprender Python',
+            'summary': 'En este artículo, exploraremos cómo aprender Python desde cero.',
+            'content': 'Contenido completo sobre cómo aprender Python, incluyendo recursos, consejos y ejercicios.',
+            'author': 'Juan Pérez',
+            'status': 'publicado',
+            'published_at': datetime(2024, 11, 15)
+        },
+        {
+            'title': 'Introducción a las bases de datos',
+            'summary': 'Este artículo ofrece una visión general de las bases de datos y su importancia.',
+            'content': 'Contenido sobre bases de datos, tipos, normalización, etc.',
+            'author': 'María García',
+            'status': 'publicado',
+            'published_at': datetime(2024, 11, 16)
+        },
+        {
+            'title': 'Desarrollando aplicaciones con Flask',
+            'summary': 'Aprende a desarrollar aplicaciones web utilizando Flask y Python.',
+            'content': 'Contenido sobre Flask, desde la instalación hasta la creación de aplicaciones web completas.',
+            'author': 'Carlos López',
+            'status': 'borrador',
+            'published_at': datetime(2024, 11, 17)
+        }
+    ]
+    for article_data in test_articles:
+        article = create_article(**article_data)
+        print(f"Artículo creado: {article.title}")
