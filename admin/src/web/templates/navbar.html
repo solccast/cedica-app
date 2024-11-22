@@ -78,7 +78,7 @@
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 1 (artículos). -->
-                {% if 'article_index' in permisos or system_admin %}
+                {% if 'contenido_index' in permisos or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('gestion_articles.index') }}">Artículos</a>
                 </li>

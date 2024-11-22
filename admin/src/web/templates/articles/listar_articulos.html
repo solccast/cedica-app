@@ -3,14 +3,14 @@
 {% block listado %}
 
 <!-- Botón para crear un nuevo artículo. -->
-{% if system_admin or 'article_create' in permisos %}
+{% if system_admin or 'contenido_create' in permisos %}
 <div class="mb-3">
     <a href="{{ url_for('gestion_articles.create') }}" class="btn btn-success">Crear artículo</a>
 </div>
 {% endif %}
 
 <!-- Tabla con los artículos, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'article_index' in permisos%}
+{% if system_admin or 'contenido_index' in permisos%}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -28,7 +28,7 @@
             <td>{{ article.summary }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if system_admin or 'article_show' in permisos %}
+                {% if system_admin or 'contenido_show' in permisos %}
                 <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#detallesModal{{ article.id }}">
                     Ver Detalles
@@ -68,7 +68,7 @@
                     </div>
                     
                     <!-- Verifica si el usuario tiene permiso para eliminar un artículo. -->
-                    {% if system_admin or 'article_destroy' in permisos %}
+                    {% if system_admin or 'contenido_destroy' in permisos %}
                     <!-- Botón para abrir el modal de confirmación -->
                     <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                         data-bs-target="#confirmDeleteModal{{ article.id }}">
@@ -105,7 +105,7 @@
                     {% endif %}
 
                     <!-- Verifica si el usuario tiene permiso para actualizar un artículo. -->
-                    {% if system_admin or 'article_update' in permisos %}
+                    {% if system_admin or 'contenido_update' in permisos %}
                     <a href="{{ url_for('gestion_articles.update', id=article.id) }}"
                         class="btn btn-outline-primary btn-sm">Actualizar artículo</a>
                     {% endif %}
