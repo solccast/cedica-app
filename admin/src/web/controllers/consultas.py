@@ -1,5 +1,7 @@
-from flask import Blueprint, request, jsonify, render_template, session, flash, redirect, url_for
+from flask import Blueprint, request, render_template, flash, redirect, url_for
+from src.core.consulta.models.consulta import EstadoConsulta
 from src.core.consulta.services import consulta_service
+from src.core.consulta import validations
 from src.core.users.decorators.decorators import tiene_permiso
 
 bp_consultas = Blueprint('gestion_consultas', __name__, url_prefix='/gestion-consultas') 
@@ -10,10 +12,10 @@ def index():
     """
     Ruta para obtener consultas.
     """
-    
-    consultas = consulta_service.obtener_consultas()
-
-    return render_template('consultas/gestionar_consultas.html', consultas=consultas)
+    query = request.args.to_dict()
+    consultas = consulta_service.obtener_consultas(estado=request.args.get('status'), orden=request.args.get('orden'))
+    estados = EstadoConsulta
+    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query)
  
 
 @bp_consultas.route('/<int:id>', methods=['GET'])
@@ -24,13 +26,14 @@ def show(id):
     """
     consulta = consulta_service.obtener_consulta_por_id(id)
     if consulta:
-        return render_template('consultas/ver_consulta.html', consulta=consulta)
+        estados = EstadoConsulta 
+        return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
     else:   
         flash('Consulta no encontrada', 'danger')
         return redirect(url_for('gestion_consultas.index'))
 
 
-@bp_consultas.route('/update/<int:id>', methods=['GET', 'POST'])
+@bp_consultas.post('/update/<int:id>')
 @tiene_permiso('consulta_update')
 def update(id):
     """
@@ -40,9 +43,17 @@ def update(id):
     if not consulta:
         flash('Consulta no encontrada', 'danger')
         return redirect(url_for('gestion_consultas.index'))
-         
-    
-    return url_for('home')
+  
+    data = request.form.to_dict()
+ 
+    try :
+        validations.validar_actualizar_consulta(data)
+        consulta_service.actualizar_consulta(consulta, data)
+        flash('Consulta actualizada correctamente', 'success')
+    except Exception as e:
+        flash(f'Error al actualizar la consulta: {e}', 'danger')
+
+    return redirect(url_for('gestion_consultas.index'))
 
 
 @bp_consultas.route('/destroy/<int:id>', methods=['POST'])
