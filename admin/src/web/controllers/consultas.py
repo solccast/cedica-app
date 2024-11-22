@@ -1,8 +1,9 @@
-from flask import Blueprint, request, render_template, flash, redirect, url_for
+from flask import Blueprint, request, render_template, flash, redirect, url_for, session
 from src.core.consulta.models.consulta import EstadoConsulta
 from src.core.consulta.services import consulta_service
 from src.core.consulta import validations
 from src.core.users.decorators.decorators import tiene_permiso
+from src.core.users.services.services import obtener_permisos_usuario
 
 bp_consultas = Blueprint('gestion_consultas', __name__, url_prefix='/gestion-consultas') 
 
@@ -18,7 +19,7 @@ def index():
     return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query)
  
 
-@bp_consultas.route('/<int:id>', methods=['GET'])
+@bp_consultas.route('/ver/<int:id>', methods=['GET'])
 @tiene_permiso('consulta_show')
 def show(id):
     """
@@ -28,7 +29,7 @@ def show(id):
     if consulta:
         estados = EstadoConsulta 
         return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
-    else:   
+    else:
         flash('Consulta no encontrada', 'danger')
         return redirect(url_for('gestion_consultas.index'))
 
