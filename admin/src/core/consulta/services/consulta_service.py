@@ -1,3 +1,4 @@
+from datetime import datetime
 from src.core.consulta.models.consulta import Consulta, EstadoConsulta
 from src.core.database import db
 
@@ -15,18 +16,21 @@ def eliminar_consulta(consulta):
     db.session.delete(consulta)
     db.session.commit()
 
+
 def crear_consulta(datos):
     """
     Crea una nueva consulta con los datos proporcionados.
     """
     nueva_consulta = Consulta(
-        nombre_completo=datos.get("nombre_completo"),
+        title=datos.get("title"),
         email=datos.get("email"),
-        mensaje=datos.get("mensaje"),
-        estado=EstadoConsulta.PENDIENTE  # Estado inicial predeterminado
+        description=datos.get("description"),
+        status=EstadoConsulta.PENDIENTE  # Estado inicial predeterminado
     )
+
     guardar_consulta(nueva_consulta)
     return nueva_consulta
+
 
 def obtener_consulta_por_id(consulta_id):
     """
@@ -35,17 +39,17 @@ def obtener_consulta_por_id(consulta_id):
     """
     return Consulta.query.get_or_404(consulta_id)
 
-def actualizar_consulta(consulta_id, datos):
+def actualizar_consulta(consulta, datos):
     """
     Actualiza una consulta existente con los datos proporcionados.
     """
-    consulta = obtener_consulta_por_id(consulta_id)
-    if "estado" in datos:
-        consulta.estado = datos["estado"]
-    if "comentario" in datos:
-        consulta.comentario = datos["comentario"]
+    datos['status'] = EstadoConsulta[datos['status']]
+
+    consulta.update(**datos) 
     guardar_consulta(consulta)
+
     return consulta
+
 
 def eliminar_consulta_por_id(consulta_id):
     """
@@ -54,17 +58,18 @@ def eliminar_consulta_por_id(consulta_id):
     consulta = obtener_consulta_por_id(consulta_id)
     eliminar_consulta(consulta)
 
+
 def obtener_consultas(estado=None, orden="asc"):
     """
     Obtiene todas las consultas aplicando filtros opcionales y ordenamiento.
     """
     query = Consulta.query
     if estado:
-        query = query.filter_by(estado=estado)
+        query = query.filter(Consulta.status == EstadoConsulta[estado])
 
     if orden == "desc":
-        query = query.order_by(Consulta.creado_en.desc())
+        query = query.order_by(Consulta.created_at.desc())
     else:
-        query = query.order_by(Consulta.creado_en.asc())
+        query = query.order_by(Consulta.created_at.asc())
 
     return query.all()

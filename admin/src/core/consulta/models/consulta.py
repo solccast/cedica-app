@@ -17,13 +17,14 @@ class EstadoConsulta(enum.Enum):
 class Consulta(db.Model):
     __tablename__ = "consultas"
     id = db.Column(db.Integer, primary_key=True)
-    nombre_completo = db.Column(db.String(255), nullable=False)
+    title = db.Column(db.String(255), nullable=True)
     email = db.Column(db.String(255), nullable=False)
-    mensaje = db.Column(db.Text, nullable=False)
-    estado = db.Column(db.Enum(EstadoConsulta), nullable=False, default=EstadoConsulta.PENDIENTE)
-    comentario = db.Column(db.Text, nullable=True)
-    creado_en = db.Column(db.DateTime, default=datetime.now)
-    actualizado_en = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+    description = db.Column(db.Text, nullable=False)
+    status = db.Column(db.Enum(EstadoConsulta), nullable=False, default=EstadoConsulta.PENDIENTE)
+    comment = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+    closed_at = db.Column(db.DateTime, nullable=True)
 
     def __repr__(self):
         return f"<Consulta {self.nombre_completo} - {self.estado}>"
@@ -39,3 +40,17 @@ class Consulta(db.Model):
             "creado_en": self.creado_en.isoformat(),
             "actualizado_en": self.actualizado_en.isoformat() if self.actualizado_en else None
         }
+    
+    def update(self, **kwargs):
+        """
+        Actualización de los atributos del miembro.
+        """
+        for key, value in kwargs.items():
+            setattr(self, key, value)  
+        
+        if self.status == EstadoConsulta.FINALIZADA:
+            self.closed_at = datetime.now()
+        else: 
+            self.closed_at = None
+          
+        self.updated_at = datetime.now()
