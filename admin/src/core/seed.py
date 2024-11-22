@@ -2,6 +2,8 @@ from src.core import equipo
 from src.core.equipo.miembro import Condicion, Profesion, PuestoLaboral
 from src.core.users.models.usuario import Usuario
 from src.core.cobros.models.cobro import Cobro
+from src.core.consulta.models.consulta import EstadoConsulta
+from src.core.consulta.services.consulta_service import crear_consulta
 from src.core.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
@@ -530,3 +532,40 @@ def run():
         }
         crear_cobro(cobro)
     print("Cobros creados correctamente.")
+
+    consulta1 = crear_consulta({
+        "nombre_completo": "Juan Pérez",
+        "email": "mailprueba@mail.com",
+        "mensaje": "Un mensaje de prueba",
+        "estado": EstadoConsulta.PENDIENTE
+    })
+
+    consulta2 = crear_consulta({
+        "nombre_completo": "Perez ComPanc",
+        "email": "pruebadesc@mail.com",
+        "mensaje": "Mensaje requiero presupuesto",
+        "estado": EstadoConsulta.PENDIENTE
+    })
+
+    consulta3 = crear_consulta({
+        "nombre_completo": "Marta rodriguez",
+        "email": "martarod@gmail.com",
+        "mensaje": "Consulta sobre clases",
+        "estado": EstadoConsulta.PENDIENTE
+    })
+
+    consulta4 = crear_consulta({
+        "nombre_completo": "Sebastian Lopez",
+        "email": "sebalo@yahoo.com",
+        "mensaje": "Consulta edad mínima",
+        "estado": EstadoConsulta.PENDIENTE
+    })
+
+    consulta5 = crear_consulta({
+        "nombre_completo": "Lucia Fernandez",
+        "email": "lucifernandez@gmail.com",
+        "mensaje": "Consulta sobre clases",
+        "estado": EstadoConsulta.PENDIENTE
+    })
+
+    print("Consultas creadas correctamente.")

@@ -1,4 +1,4 @@
-from src.core.consulta.models.consulta import Consulta
+from src.core.consulta.models.consulta import Consulta, EstadoConsulta
 from src.core.database import db
 
 def guardar_consulta(consulta):
@@ -23,7 +23,7 @@ def crear_consulta(datos):
         nombre_completo=datos.get("nombre_completo"),
         email=datos.get("email"),
         mensaje=datos.get("mensaje"),
-        estado="Pendiente"  # Estado inicial predeterminado
+        estado=EstadoConsulta.PENDIENTE  # Estado inicial predeterminado
     )
     guardar_consulta(nueva_consulta)
     return nueva_consulta
