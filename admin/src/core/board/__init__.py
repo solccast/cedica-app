@@ -65,11 +65,8 @@ def find_article_by_id(id):
     return Article.query.get_or_404(id)
 
 
-def update_article(**kwargs):
+def update_article(article, **kwargs):
     """Metodo que actualiza un articulo"""
-    article = find_article_by_id(kwargs.get("id"))
-    if article is None:
-        return None
 
     article.update(**kwargs)
     db.session.commit()

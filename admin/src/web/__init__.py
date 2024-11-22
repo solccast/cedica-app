@@ -15,6 +15,7 @@ from src.web.controllers.payments import bp_payments
 from src.web.controllers.cobros import bp_cobros
 from src.web.controllers.statistics import bp_stats
 from src.web.controllers.consultas import bp_consultas
+from src.web.controllers.articles import bp_gestion_articles
 from src.web.api import bp_api
 from src.core.bcrypt import bcrypt
 from src.core import oauth
@@ -45,6 +46,7 @@ def create_app(env="production", static_folder="../../static"):
     app.register_blueprint(bp_cobros)
     app.register_blueprint(bp_stats)
     app.register_blueprint(bp_consultas)
+    app.register_blueprint(bp_gestion_articles)
     #API
     app.register_blueprint(bp_api)
    

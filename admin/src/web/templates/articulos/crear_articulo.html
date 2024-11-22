@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+
+{% block title %}Crear Artículo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="my-4">Crear Nuevo Artículo</h1>
+    <form method="POST" action="{{ url_for('gestion_articles.create') }}">
+        <!-- Título del artículo. -->
+        <div class="mb-3">
+            <label for="title" class="form-label">Título</label>
+            <input type="text" class="form-control" id="title" name="title" maxlength="100" placeholder="Título del artículo" required>
+        </div>
+        
+        <!-- Copete del artículo. -->
+        <div class="mb-3">
+            <label for="summary" class="form-label">Copete</label>
+            <textarea class="form-control" id="summary" name="summary" maxlength="300" rows="3" placeholder="Breve resumen del artículo" required></textarea>
+        </div>
+
+        <!-- Contenido del artículo. -->
+        <div class="mb-3">
+            <label for="content" class="form-label">Contenido</label>
+            <textarea class="form-control" id="content" name="content" rows="6" placeholder="Contenido completo del artículo" required></textarea>
+        </div>
+
+        <!-- Estado del artículo. -->
+        <div class="mb-3">
+            <label for="status" class="form-label">Estado</label>
+            <select class="form-select" id="status" name="status" required>
+                <option value="">Seleccionar Estado</option>
+                <option value="Borrador">Borrador</option>
+                <option value="Publicado">Publicado</option>
+            </select>
+        </div>
+
+        <!-- Botón para crear artículo. -->
+        <button type="submit" class="btn btn-primary">Crear Artículo</button>
+    </form>
+
+    <!-- Botón para volver al listado de artículos. -->
+    <a href="{{ url_for('gestion_articles.index') }}" class="btn btn-secondary mt-3">Volver al listado de artículos</a>
+</div>
+{% endblock %}

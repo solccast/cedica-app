@@ -1,0 +1,142 @@
+{% extends 'layout.html' %}
+
+{% block title %}Listado de artículos{% endblock %}
+
+{% block content %}
+
+<!-- Botón para crear un nuevo artículo. -->
+{% if system_admin or 'contenido_create' in permisos %}
+<div class="mb-3">
+    <a href="{{ url_for('gestion_articles.create') }}" class="btn btn-success">Crear artículo</a>
+</div>
+{% endif %}
+
+<!-- Tabla con los artículos, junto a los botones con el resto de operaciones. -->
+{% if system_admin or 'contenido_index' in permisos %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Fecha de creación</th>
+            <th>Título</th>
+            <th>Copete</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for article in articles %}
+        <tr>
+            <td>{{ article.created.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ article.title }}</td>
+            <td>{{ article.summary }}</td>
+            <td>
+                <!-- Verifica si el usuario tiene permiso para ver detalles. -->
+                {% if system_admin or 'contenido_show' in permisos %}
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#detallesModal{{ article.id }}">
+                    Ver Detalles
+                </button>
+
+                    <!-- Modal para el manejo de información del artículo. -->
+                    <div class="modal fade" id="detallesModal{{ article.id }}" tabindex="-1"
+                        aria-labelledby="detallesModalLabel{{ article.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="detallesModalLabel{{ article.id }}">Detalles del artículo</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p><strong>Fecha de publicación:</strong> 
+                                        {% if article.published_at %}
+                                            {{ article.published_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% else %}
+                                            No publicada
+                                        {% endif %}
+                                    </p>                                    
+                                    <p><strong>Fecha de creación:</strong> {{ article.created.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                    <p><strong>Fecha de actualización:</strong> {{ article.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                    <p><strong>Título:</strong> {{ article.title }}</p>
+                                    <p><strong>Copete:</strong> {{ article.summary }}</p>
+                                    <p><strong>Contenido:</strong> {{ article.content }}</p>
+                                    <p><strong>Autor:</strong> {{ article.author }}</p>
+                                    <p><strong>Estado:</strong> {{ article.status }}</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Verifica si el usuario tiene permiso para eliminar un artículo. -->
+                    {% if system_admin or 'contenido_destroy' in permisos %}
+                    <!-- Botón para abrir el modal de confirmación -->
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal{{ article.id }}">
+                        Eliminar
+                    </button>
+
+                    <!-- Modal de confirmación -->
+                    <div class="modal fade" id="confirmDeleteModal{{ article.id }}" tabindex="-1"
+                        aria-labelledby="modalLabel{{ article.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLabel{{ article.id }}">Confirmar Eliminación</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    ¿Estás seguro de que deseas eliminar el artículo?
+                                    Esta acción no se puede deshacer.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <form
+                                        action="{{ url_for('gestion_articles.delete', id=article.id) }}"
+                                        method="POST" class="d-inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Verifica si el usuario tiene permiso para actualizar un artículo. -->
+                    {% if system_admin or 'contenido_update' in permisos %}
+                    <a href="{{ url_for('gestion_articles.update', id=article.id) }}"
+                        class="btn btn-outline-primary btn-sm">Actualizar artículo</a>
+                    {% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-danger" role="alert">
+    No tienes permisos para ver la lista de artículos.
+</div>
+{% endif %}
+
+<!-- Paginación de los artículos. -->
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if articles.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('gestion_articles.index', page=articles.prev_num) }}">Anterior</a>
+        </li>
+        {% endif %}
+        {% if articles.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('gestion_articles.index', page=articles.next_num) }}">Siguiente</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% endblock %}
