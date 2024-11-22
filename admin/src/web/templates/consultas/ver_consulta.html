@@ -4,8 +4,8 @@
 <h2>Detalles de la Consulta</h2>
 
 <div class="mb-3">
-    <label class="form-label"><strong>Nombre:</strong></label>
-    <p>{{ consulta.nombre_completo }}</p>
+    <label class="form-label"><strong>Título:</strong></label>
+    <p>{{ consulta.title }}</p>
 </div>
 
 <div class="mb-3">
@@ -15,35 +15,60 @@
 
 <div class="mb-3">
     <label class="form-label"><strong>Mensaje:</strong></label>
-    <p>{{ consulta.mensaje }}</p>
+    <p>{{ consulta.description }}</p>
 </div>
 
 <div class="mb-3">
     <label class="form-label"><strong>Estado:</strong></label>
-    <p>{{ consulta.estado }}</p>
+    <p>{{ consulta.status.value }}</p>
+    {%if consulta.status.value == 'Finalizada'%}
+    <p>Cerrado el: {{consulta.closed_at}}</p>
+    {%endif%}
 </div>
 
 <div class="mb-3">
     <label class="form-label"><strong>Comentario:</strong></label>
-    <p>{{ consulta.comentario if consulta.comentario else "Sin comentarios" }}</p>
+    <p>{{ consulta.comment if consulta.comment else "Sin comentarios" }}</p>
 </div>
 
 <div class="mb-3">
     <label class="form-label"><strong>Fecha de Creación:</strong></label>
-    <p>{{ consulta.creado_en }}</p>
+    <p>{{ consulta.created_at }}</p>
 </div>
 
 <div class="mb-3">
     <label class="form-label"><strong>Última Actualización:</strong></label>
-    <p>{{ consulta.actualizado_en }}</p>
+    <p>{{ consulta.updated_at }}</p>
+</div>
+
+<div class="mb-3">
+    <form action="{{url_for('gestion_consultas.update', id=consulta.id)}}" method="post">
+        <div>
+            <label for="status" class="form-label">Cambiar Estado</label>
+            <select name="status" id="status" class="form-select form-select-sm">
+                {%for estado in estados %}
+                {%if estado.name == consulta.status.name %}
+                <option value="{{estado.name}}" selected>{{estado.value}}</option>
+                {%else%}
+                <option value="{{estado.name}}">{{estado.value}}</option>
+                {%endif%}
+                {%endfor%}
+            </select>
+        </div>
+        <div>
+            <label for="comment" class="form-label">Comentario</label>
+            <textarea name="comment" id="comment" class="form-control" rows="3" maxlength="500">{% if consulta.comment %} {{consulta.comment}}{%endif%}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2">Guardar</button>
+    </form>
 </div>
 
 <div class="d-flex">
-    <a href="{{ url_for('consultas.update', id=consulta.id) }}" class="btn btn-warning me-2">Editar</a>
-    <form method="post" action="{{ url_for('consultas.destroy', id=consulta.id) }}">
+    <a href="{{ url_for('gestion_consultas.update', id=consulta.id) }}" class="btn btn-warning me-2">Editar</a>
+    <form method="post" action="{{ url_for('gestion_consultas.destroy', id=consulta.id) }}">
         <input type="hidden" name="_method" value="delete">
         <button type="submit" class="btn btn-danger">Eliminar</button>
     </form>
-    <a href="{{ url_for('consultas.index') }}" class="btn btn-secondary ms-2">Volver al Listado</a>
+    <a href="{{ url_for('gestion_consultas.index') }}" class="btn btn-secondary ms-2">Cancelar</a>
 </div>
 {% endblock %}

@@ -4,22 +4,26 @@
 <h2>Gestión de Consultas</h2>
 
 <!-- Filtros y Ordenamiento -->
-<form method="get" action="{{ url_for('consultas.index') }}" class="mb-4">
+<form method="get" action="{{ url_for('gestion_consultas.index') }}" class="mb-4">
     <div class="row">
         <div class="col-md-4">
-            <label for="estado" class="form-label">Filtrar por estado:</label>
-            <select name="estado" id="estado" class="form-select">
+            <label for="status" class="form-label">Filtrar por estado:</label>
+            <select name="status" id="estado" class="form-select">
                 <option value="">Todos</option>
-                <option value="Pendiente" {% if estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
-                <option value="En Proceso" {% if estado == 'En Proceso' %}selected{% endif %}>En Proceso</option>
-                <option value="Resuelto" {% if estado == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+                {% for estado in estados %}
+                {%if query.status == estado.name %}
+                <option value="{{estado.name}}" selected>{{estado.value}}</option>
+                {%else%}
+                <option value="{{estado.name}}">{{estado.value}}</option>
+                {%endif%}
+                {%endfor%}
             </select>
         </div>
         <div class="col-md-4">
             <label for="orden" class="form-label">Ordenar por fecha:</label>
             <select name="orden" id="orden" class="form-select">
-                <option value="asc" {% if orden == 'asc' %}selected{% endif %}>Ascendente</option>
-                <option value="desc" {% if orden == 'desc' %}selected{% endif %}>Descendente</option>
+                <option value="asc" {% if query.orden == 'asc' %}selected{% endif %}>Ascendente</option>
+                <option value="desc" {% if query.orden == 'desc' %}selected{% endif %}>Descendente</option>
             </select>
         </div>
         <div class="col-md-4 d-flex align-items-end">
@@ -32,8 +36,7 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Nombre</th>
+            <th>Titulo</th>
             <th>Email</th>
             <th>Mensaje</th>
             <th>Estado</th>
@@ -45,16 +48,15 @@
         {% if consultas %}
             {% for consulta in consultas %}
             <tr>
-                <td>{{ consulta.id }}</td>
-                <td>{{ consulta.nombre_completo }}</td>
+                <td>{{ consulta.title }}</td>
                 <td>{{ consulta.email }}</td>
                 <td>
-                    {{ consulta.mensaje[:50] }}{% if consulta.mensaje|length > 50 %}...{% endif %}
+                    {{ consulta.description[:50] }}{% if consulta.description|length > 50 %}...{% endif %}
                 </td>
-                <td>{{ consulta.estado }}</td>
-                <td>{{ consulta.creado_en }}</td>
+                <td>{{ consulta.status.value }}</td>
+                <td>{{ consulta.created_at }}</td>
                 <td>
-                    <a href="{{ url_for('consultas.show', id=consulta.id) }}" class="btn btn-info btn-sm">Ver</a>
+                    <a href="{{ url_for('gestion_consultas.show', id=consulta.id) }}" class="btn btn-info btn-sm">Ver</a>
                 </td>
             </tr>
             {% endfor %}
@@ -75,11 +77,11 @@
             {% endif %}
             {% for page in pagination.iter_pages() %}
                 <li class="page-item {% if page == pagination.page %}active{% endif %}">
-                    <a class="page-link" href="{{ url_for('consultas.index', page=page) }}">{{ page }}</a>
+                    <a class="page-link" href="{{ url_for('gestion_consultas.index', page=page) }}">{{ page }}</a>
                 </li>
             {% endfor %}
             {% if pagination.next_num %}
-                <li class="page-item"><a class="page-link" href="{{ url_for('consultas.index', page=pagination.next_num) }}">Siguiente</a></li>
+                <li class="page-item"><a class="page-link" href="{{ url_for('gestion_consultas.index', page=pagination.next_num) }}">Siguiente</a></li>
             {% endif %}
         </ul>
     {% endif %}
