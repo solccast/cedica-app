@@ -386,3 +386,26 @@ body {
       'main main aside';
   }
 }
+
+.card {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+.card-header {
+  font-weight: bold;
+  background-color: #f8f9fa;
+}
+
+.card-body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px; /* Ajusta según lo necesario */
+}
+
+canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: 250px; /* Ajusta el ancho */
+  height: 250px; /* Ajusta el alto */
+}
