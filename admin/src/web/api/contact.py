@@ -1,7 +1,7 @@
 from src.core.board import list_messages
 from flask import Blueprint, request, jsonify
 from src.web.helpers.captcha import verificar_recaptcha
-from src.web.helpers.messages import get_schema_400, validate_message
+from src.web.helpers.messages import get_schema_400
 from src.web.schemas.message import message_schema, create_message_schema
 from src.core.consulta.services.consulta_service import crear_consulta
 from src.core.equipo.validations import validar_formato_email
@@ -34,9 +34,9 @@ def create():
     
     email = data.get('email')
     errors = create_message_schema.validate(data)
-
-    if errors and email and validar_formato_email(email=email):
-        return get_schema_400(), 400
+    ok = email and validar_formato_email(email=email)
+    if errors or not ok:    #Hubo errores o el correo no es valido
+        return jsonify(get_schema_400()), 400
     else:
         kwargs = create_message_schema.load(data)
         new_mssg = crear_consulta(**kwargs)
