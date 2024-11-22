@@ -3,6 +3,8 @@ from marshmallow.validate import Length, OneOf
 from datetime import datetime
 
 class ArticleSchema(Schema):
+    """Esquema que representa artículos para procesar con marshmellow.""" 
+
     id = fields.Int(dump_only=True)
     published_at = fields.DateTime(dump_only=True, default=lambda: datetime.now())
     created = fields.DateTime(dump_only=True, default=lambda: datetime.now())
