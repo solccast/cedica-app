@@ -30,6 +30,9 @@ def list_articles(author=None, published_from=None, published_to=None, page=1, p
     """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
 
+    """Filtrar por estado 'publicado'."""
+    query = query.filter(Article.status.ilike("publicado"))
+
     """Filtro por autor."""
     if author:
         query = query.filter(Article.author.ilike(f"%{author}%"))
@@ -49,6 +52,9 @@ def list_articles(author=None, published_from=None, published_to=None, page=1, p
             query = query.filter(Article.published_at <= published_to_obj)
         except ValueError:
             raise ValueError("Formato de fecha inválido para published_to.")
+
+    """Ordenar por fecha de creación (las más recientes primero)."""
+    query = query.order_by(Article.created.desc())
 
     """Paginación."""
     return query.paginate(page=page, per_page=per_page, error_out=False)

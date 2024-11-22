@@ -243,3 +243,13 @@ def registrar_usuario_google(user):
     
     db.session.add(usuario)
     db.session.commit()
+
+
+def obtener_rol(rol_id):
+    """Retorna el rol dado su ID."""
+    return Rol.query.filter_by(id=rol_id).one()
+
+
+def obtener_usuario_email_repetido(email, user_id):
+    """Retorna el usuario con el email solicitado pero que no sea el usuario actual."""
+    return Usuario.query.filter(Usuario.email == email, Usuario.id != user_id).first()
