@@ -103,6 +103,11 @@ def cargar_datos_iniciales():
     db.session.add(permiso_ecuestre_create)
     db.session.add(permiso_ecuestre_destroy)
 
+    # Permisos módulo 3 (TP - II) - Contacto
+    permiso_contacto_index = Permiso(nombre="contacto_index") #Permiso para acceder al listado de consultas
+    permiso_contacto_show = Permiso(nombre="contacto_show") #Permiso para
+    permiso_contacto_update = Permiso(nombre="contacto_update") #Permiso para
+    permiso_contacto_destroy = Permiso(nombre="contacto_destroy") #Permiso para
 
     # Asignación de permisos al rol Administración.
     rol_administracion.permisos.extend([
@@ -128,7 +133,11 @@ def cargar_datos_iniciales():
         permiso_cobros_destroy,
         permiso_cobros_update,
         permiso_ecuestre_index,
-        permiso_ecuestre_show
+        permiso_ecuestre_show,
+        permiso_contacto_index,
+        permiso_contacto_show,
+        permiso_contacto_update,
+        permiso_contacto_destroy
     ])
 
 

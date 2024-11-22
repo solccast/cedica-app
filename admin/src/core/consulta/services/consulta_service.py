@@ -1,4 +1,4 @@
-from src.core.consulta.models import Consulta
+from src.core.consulta.models.consulta import Consulta
 from src.core.database import db
 
 def guardar_consulta(consulta):
