@@ -5,20 +5,37 @@ from src.web.schemas.article import article_schema, create_article_schema
 
 bp_articles = Blueprint("articles", __name__, url_prefix="/articles")
 
-
 @bp_articles.get('/')
 def index():
-    # Obtener parámetros de búsqueda
-    author = request.args.get('author', None)
-    start_date = request.args.get('start_date', None)
-    end_date = request.args.get('end_date', None)
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    required_params = [page, per_page, author]  # Define los obligatorios
-    if not all(required_params):
-        return jsonify({"error":"Parámetros inválidos o faltantes en la solicitud."}), 400
-    articles = list_articles(author=author, start_date=start_date, end_date=end_date, num_page=page, page=per_page), 200
-    return articles, 200
+    """Obtener parámetros de consulta."""
+    author = request.args.get('author', type=str)
+    published_from = request.args.get('published_from', type=str)
+    published_to = request.args.get('published_to', type=str)
+    page = request.args.get('page', default=1, type=int)
+    per_page = request.args.get('per_page', default=10, type=int)
+
+    """Aplicar filtros y obtener los artículos."""
+    try:
+        articles = list_articles(
+            author=author,
+            published_from=published_from,
+            published_to=published_to,
+            page=page,
+            per_page=per_page
+        )
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+    """Serializar datos con marshmallow."""
+    data = articles_schema.dump(articles.items, many=True)
+    response = {
+        'data': data,
+        'page': articles.page,
+        'per_page': articles.per_page,
+        'total': articles.total
+    }
+    return jsonify(response), 200
+
 
 @bp_articles.post('/')
 def create():

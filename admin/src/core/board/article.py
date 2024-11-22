@@ -11,4 +11,4 @@ class Article(db.Model):
     summary = db.Column(db.String(300), nullable=False)
     content = db.Column(db.String(500), nullable=False)
     author = db.Column(db.String(100), nullable=False)
-    status = db.Column(db.String(20), nullable=False, default="Borrador")
+    status = db.Column(db.String(20), nullable=False)

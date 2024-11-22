@@ -1,22 +1,8 @@
 from src.core.board.article import Article
 from src.core.board.message import Message
 from src.core.database import db
+from sqlalchemy import and_
 from datetime import datetime
-from flask import jsonify
-
-
-def create_message(**kwargs):
-    """Lista todos los articulos"""
-    mssg = Message(**kwargs)
-    db.session.add(mssg)
-    db.session.commit()
-    return mssg
-
-
-def list_messages(num_page=1, per_page=10):
-    """Lista todos los mensajes"""
-    return Message.query.paginate(page=num_page, per_page=per_page)
-
 
 def create_article(**kwargs):
     """Crear Articulo"""
@@ -26,63 +12,32 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(author, start_date, end_date, num_page, page):
-    """Lista todos los artículos"""
-
-    # Si faltan parámetros, devolver todos los artículos paginados
-    if not all([start_date, end_date]):
-        paginated_articles = Article.query.paginate(page=num_page, per_page=page, error_out=False)
-        
-        results = [{
-            'id': article.id,
-            'author': article.author,
-            'created': article.created.strftime('%Y-%m-%d %H:%M:%S')
-        } for article in paginated_articles.items]
-
-        return jsonify({
-            'total': paginated_articles.total,
-            'pages': paginated_articles.pages,
-            'current_page': paginated_articles.page,
-            'per_page': paginated_articles.per_page,
-            'data': results
-        })
-
-    # Filtra si se envían todos los parámetros requeridos
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=10):
+    """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
+
+    """Filtro por autor."""
     if author:
         query = query.filter(Article.author.ilike(f"%{author}%"))
-    if start_date:
+
+    """Filtro por fecha de publicación (desde)."""
+    if published_from:
         try:
-            start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
-            query = query.filter(Article.created >= start_date_obj)
+            published_from_obj = datetime.fromisoformat(published_from)
+            query = query.filter(Article.published_at >= published_from_obj)
         except ValueError:
-            return jsonify({'error': 'Formato de fecha inválido para start_date. Use YYYY-MM-DD.'}), 400
+            raise ValueError("Formato de fecha inválido para published_from. Use el formato ISO 8601.")
 
-    if end_date:
+    """Filtro por fecha de publicación (hasta)."""
+    if published_to:
         try:
-            end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
-            query = query.filter(Article.created <= end_date_obj)
+            published_to_obj = datetime.fromisoformat(published_to)
+            query = query.filter(Article.published_at <= published_to_obj)
         except ValueError:
-            return jsonify({'error': 'Formato de fecha inválido para end_date. Use YYYY-MM-DD.'}), 400
+            raise ValueError("Formato de fecha inválido para published_to. Use el formato ISO 8601.")
 
-    # Paginación
-    paginated_articles = query.paginate(page=num_page, per_page=page, error_out=False)
-    
-    # Formatear respuesta
-    results = [{
-        'id': article.id,
-        'author': article.author,
-        'created': article.created.strftime('%Y-%m-%d %H:%M:%S')
-    } for article in paginated_articles.items]
-
-    return jsonify({
-        'total': paginated_articles.total,
-        'pages': paginated_articles.pages,
-        'current_page': paginated_articles.page,
-        'per_page': paginated_articles.per_page,
-        'data': results
-    })
-
+    """Paginación."""
+    return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
 def find_article_by_id(id):
