@@ -18,7 +18,6 @@ const sendMessage = async (data) => {
         const response = await axios.post(`${import.meta.env.VITE_URL_API}/api/messages/`, dataToSend);
         return response.data;
     } catch (error) {
-        console.error(error);
         throw error;
     }
 }
