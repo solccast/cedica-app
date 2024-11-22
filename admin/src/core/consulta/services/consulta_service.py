@@ -17,7 +17,7 @@ def eliminar_consulta(consulta):
     db.session.commit()
 
 
-def crear_consulta(datos):
+def crear_consulta(**datos):
     """
     Crea una nueva consulta con los datos proporcionados.
     """
@@ -25,7 +25,9 @@ def crear_consulta(datos):
         title=datos.get("title"),
         email=datos.get("email"),
         description=datos.get("description"),
-        status=EstadoConsulta.PENDIENTE  # Estado inicial predeterminado
+        comment=datos.get("comment"),
+        created_at=datos.get("created_at"),
+        closed_at=datos.get("closed_at"),
     )
 
     guardar_consulta(nueva_consulta)

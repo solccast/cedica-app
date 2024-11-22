@@ -70,7 +70,7 @@ export const useNewsStore = defineStore('newsStore', {
         const queryParams = new URLSearchParams(filteredParams).toString();
 
         // Realiza la solicitud a la API.
-        const response = await axios.get(`http://127.0.0.1:5000/api/articles?${queryParams}`);
+        const response = await axios.get(`${import.meta.env.VITE_URL_API}/api/articles?${queryParams}`);
 
         // Actualiza el estado con los datos obtenidos.
         this.news = response.data.data;
