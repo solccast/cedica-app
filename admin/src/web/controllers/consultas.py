@@ -3,7 +3,7 @@ from src.core.consulta.models.consulta import EstadoConsulta
 from src.core.consulta.services import consulta_service
 from src.core.consulta import validations
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_permisos_usuario
+from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email
 
 bp_consultas = Blueprint('gestion_consultas', __name__, url_prefix='/gestion-consultas') 
 
@@ -16,7 +16,15 @@ def index():
     query = request.args.to_dict()
     consultas = consulta_service.obtener_consultas(estado=request.args.get('status'), orden=request.args.get('orden'))
     estados = EstadoConsulta
-    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query)
+
+    email = session.get('user')
+    usuario_actual = obtener_usuario_email(email)
+    system_admin = usuario_actual.rol.nombre == "System Admin"
+
+    """Obtención de permisos del usuario actual."""
+    permisos = obtener_permisos_usuario(email)
+
+    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query, permisos=permisos, system_admin=system_admin)
  
 
 @bp_consultas.route('/ver/<int:id>', methods=['GET'])
@@ -27,8 +35,16 @@ def show(id):
     """
     consulta = consulta_service.obtener_consulta_por_id(id)
     if consulta:
-        estados = EstadoConsulta 
-        return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
+        estados = EstadoConsulta
+
+        email = session.get('user')
+        usuario_actual = obtener_usuario_email(email)
+        system_admin = usuario_actual.rol.nombre == "System Admin"
+
+        """Obtención de permisos del usuario actual."""
+        permisos = obtener_permisos_usuario(email)
+
+        return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados, permisos=permisos, system_admin=system_admin)
     else:
         flash('Consulta no encontrada', 'danger')
         return redirect(url_for('gestion_consultas.index'))

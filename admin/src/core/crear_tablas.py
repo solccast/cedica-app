@@ -105,9 +105,10 @@ def cargar_datos_iniciales():
 
     # Permisos módulo 3 (TP - II) - Contacto
     permiso_consulta_index = Permiso(nombre="consulta_index") #Permiso para acceder al listado de consultas
-    permiso_consulta_show = Permiso(nombre="consulta_show") #Permiso para
-    permiso_consulta_update = Permiso(nombre="consulta_update") #Permiso para
-    permiso_consulta_destroy = Permiso(nombre="consulta_destroy") #Permiso para
+    permiso_consulta_show = Permiso(nombre="consulta_show") #Permiso para ver el detalle de una consulta
+    permiso_consulta_update = Permiso(nombre="consulta_update") #Permiso para actualizar una consulta
+    permiso_consulta_destroy = Permiso(nombre="consulta_destroy") #Permiso para eliminar una consulta
+    permiso_consulta_create = Permiso(nombre="consulta_create") #Permiso para crear una consulta
 
     # Asignación de permisos al rol Administración.
     rol_administracion.permisos.extend([
@@ -137,7 +138,8 @@ def cargar_datos_iniciales():
         permiso_consulta_index,
         permiso_consulta_show,
         permiso_consulta_update,
-        permiso_consulta_destroy
+        permiso_consulta_destroy,
+        permiso_consulta_create
     ])
 
 
