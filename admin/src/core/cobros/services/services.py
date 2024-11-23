@@ -78,11 +78,7 @@ def obtener_cobros(query_params):
     Paginación de la respuesta, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-<<<<<<< HEAD
     cobros_paginados = query.paginate(page=pagina, per_page=constants.PER_PAGE, error_out=False)
-=======
-    cobros_paginados = query.paginate(page=pagina, per_page=PAGINACION, error_out=False)
->>>>>>> 183a93f21a970c444ef5fc1af78e06f2e22b0e5f
 
     """Retorno de los cobros paginados."""
     return cobros_paginados
