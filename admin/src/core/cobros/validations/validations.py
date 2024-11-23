@@ -1,10 +1,10 @@
-from src.core.users.models.usuario import Usuario
-from src.core.equipo.miembro import Miembro
-from src.core.amazonas import Amazona
 from src.core.cobros.models.cobro import MedioDePagoEnum
 from datetime import datetime
 from sqlalchemy.orm.exc import NoResultFound
-from src.core.database import db
+from werkzeug.exceptions import NotFound
+from src.core.equipo import find_miembro_by_id
+from src.core.amazonas import find_amazona_by_id
+from src.core.cobros.services.services import obtener_cobro
 
 def validar_medio_pago(medio_pago):
     """Verificación de que el campo medio_pago no esté vacío y sea válido."""
@@ -17,25 +17,29 @@ def validar_medio_pago(medio_pago):
 
 
 def validar_monto(monto):
-    """Verificación de que el monto no esté vacío y sea un número positivo."""
+    """Verificación de que el monto no esté vacío, sea un número positivo y no supere los 100 caracteres."""
 
     if not monto:
         raise ValueError("El campo 'monto' no puede estar vacío.")
     try:
         monto = float(monto)
-        if monto < 0:
-            raise ValueError("El monto debe ser un número positivo.")
     except (ValueError, TypeError):
+        raise ValueError("El monto debe ser un número.")
+    if monto < 0:
         raise ValueError("El monto debe ser un número positivo.")
+    if len(str(monto)) > 100:
+        raise ValueError(f"El monto no debe superar los 100 caracteres.")
 
 
 def validar_observaciones(observaciones):
-    """Verificación de que el campo observaciones no esté vacío y sea una cadena de texto."""
+    """Verificación de que el campo observaciones no esté vacío, sea una cadena de texto y no supere los 256 caracteres."""
 
     if not observaciones:
         raise ValueError("El campo 'observaciones' no puede estar vacío.")
     if not isinstance(observaciones, str):
         raise ValueError("Observaciones debe ser una cadena de texto.")
+    if len(observaciones) > 256:
+        raise ValueError("Observaciones no debe superar los 256 caracteres.")
 
 
 def validar_recibido_por_id(recibido_por_id):
@@ -45,7 +49,7 @@ def validar_recibido_por_id(recibido_por_id):
         raise ValueError("Debe seleccionar un miembro.")
     try:
         recibido_por_id = int(recibido_por_id)
-        db.session.query(Miembro).filter_by(id=recibido_por_id).one()
+        find_miembro_by_id(recibido_por_id)
     except (ValueError, TypeError, NoResultFound):
         raise ValueError("Debe seleccionar un miembro válido.")
 
@@ -57,8 +61,8 @@ def validar_amazona_id(amazona_id):
         raise ValueError("Debe seleccionar un jinete o amazona.")
     try:
         amazona_id = int(amazona_id)
-        db.session.query(Amazona).filter_by(id=amazona_id).one()
-    except (ValueError, TypeError, NoResultFound):
+        find_amazona_by_id(amazona_id)
+    except (ValueError, TypeError, NotFound):
         raise ValueError("Debe seleccionar un jinete o amazona válido.")
 
 
@@ -94,3 +98,19 @@ def validar_actualizar_cobro(data):
     validar_recibido_por_id(data['recibido_por_id'])
     validar_amazona_id(data['amazona_id'])
     validar_fecha_pago(data['fecha_pago'])
+
+
+def validar_eliminar_cobro(cobro_id):
+    """Validación de que el ID del cobro sea válido y exista en la base de datos."""
+       
+    try:
+        obtener_cobro(cobro_id)
+    except NoResultFound:
+        raise ValueError(f"No existe el cobro solicitado.")
+    
+
+def validar_filtro_fecha(fecha_inicio, fecha_fin):
+    """Validación de que ambas fechas existan y sean válidas."""
+
+    if (fecha_inicio and not fecha_fin) or (not fecha_inicio and fecha_fin):
+        raise ValueError("Ambas fechas deben ser proporcionadas.")

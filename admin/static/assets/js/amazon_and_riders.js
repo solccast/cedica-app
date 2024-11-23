@@ -114,28 +114,3 @@ function filterLocalities(provinceSelectId, localitySelectId, localities) {
       localitySelect.value = localidadSeleccionada; // Seleccionar la localidad por defecto
   }
 }
-
- // Función para mostrar la sección y llamar al controlador correspondiente
- async function showSection(sectionId, button, url, amazonId = null) {
-  // Ocultar todas las secciones
-  document.getElementById('general-info').classList.remove('active');
-  document.getElementById('documents-info').classList.remove('active');
-
-  // Quitar clase activa de todos los botones
-  document.querySelectorAll('.btn-custom').forEach(btn => {
-      btn.classList.remove('active-btn');
-  });
-
-  // Activar el botón seleccionado
-  button.classList.add('active-btn');
-
-  // Hacer la petición al controlador
-  try {
-      const response = await fetch(url + (amazonId ? `?amazon_id=${amazonId}` : ''));
-      const content = await response.text();
-      document.getElementById(sectionId).innerHTML = content;
-      document.getElementById(sectionId).classList.add('active');
-  } catch (error) {
-      console.error('Error al cargar la sección:', error);
-  }
-}

@@ -5,32 +5,31 @@
 {% block head %}
 {{ super() }}
 <link rel="stylesheet" href="{{ url_for('static', filename='stats.css')}}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {% endblock %}
-
-
 {% block content %}
 <div class="row-1">
-    <div class="box active-users">
+    <div class="box active-users mt-4">
         <h2 class="box-title">
-            Usuarios activos en el sistema
+            J/A activos en el sistema
         </h2>
+        <h1 class="number-fs">
+            Total: {{ data.deudoras.cantidad + data.no_deudoras }}
+        </h1>
         <span class="stat-percentage red">
-            Sin actividad:
+            Porcentaje deudores: {{ data.deudoras.cantidad }} - ({{ data.deudoras.porcentaje }}%)
         </span>
-        <h1 class="number-fs">{{ sucursales_stats|length }}</h1>
+
+        <span class="stat-percentage green">
+            Acreditan pensi&oacute;n: {{ data.pensionadas.cantidad }} - ({{ data.pensionadas.porcentaje }}%)
+        </span>
         <div class="box-footer">
             <a style="margin-bottom: 10px;">&#169 Cedica</a>
         </div>
     </div>
-    <div class="box page-views">
-        <h2 class="box-title">Incapacidades Predominantes</h2>
-        <div class="graph">
-            <!-- {% for sucu in sucursales_stats %}
-            <div {{ sucu.label|safe }} {{ sucu.height_style|safe }}></div>
-            {% endfor %} -->
-        </div>
-        <div class="box-footer">
-            <a> &#8733 Mayor cantidad de incapacidades registradas</a>
+    <div class="box chart-container">
+        <div class="chart-content">
+            <canvas id="obraSocialChart"></canvas>
         </div>
     </div>
 </div>
@@ -40,46 +39,239 @@
     <div class="stat-box">
         <div class="stat-title">
             <span>Usuarios</span>
-            <span class="stat-percentage green"> ->
-            </span>
+            <span class="stat-percentage green"><em style="font-weight: bold;">(Con Acceso a Sistema)</em></span>
         </div>
         <h1 class="number-fs">
-            33
+            Actuales: {{ datos.total_usuarios }}
         </h1>
+        <span class="stat-percentage green"> Validados: {{ datos.usuarios_activos }} (Sin bloquear)</span>
+
     </div>
     <div class="stat-box">
         <div class="stat-title">
             Equinos registrados
+            <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
+
         <h1 class="number-fs" style="font-display: center;">
-            11
+            Actuales: {{ datos.total_equinos }}
         </h1>
     </div>
     <div class="stat-box">
         <div class="stat-title">
             Miembros registrados
-            <span class="stat-percentage red">
-                ->
-            </span>
+            <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
         <h2>
-            Suc. N°7
+            Reg.: {{ datos.total_miembros }}
         </h2>
-        <p style="font-size: small;"> 7 </p>
+        <span class="stat-percentage green"> Personal Rentado: {{ datos.miembros_condicion }} </span>
     </div>
     <div class="stat-box">
         <div class="stat-title">
-            Miembros becados
-            <span class="stat-percentage green">
-                ->
-            </span>
+            J/A becados
+            <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
         <h2>
-            Suc. N°7
+            Becados: {{ datos.miembros_becados.Becados }}
         </h2>
-        <p style="font-size: small;"> 7 </p>
+        <span class="stat-percentage red">Sin becar: {{ datos["miembros_becados"]["No Becados"] }}</span>
     </div>
 </div>
 
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <!-- Gráfico 1 -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header text-center">J&A Becados</div>
+                <div class="card-body">
+                    <canvas id="becadosChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico 2 -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header text-center">J&A con Discapacidad</div>
+                <div class="card-body">
+                    <canvas id="discapacidadChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico 3 -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header text-center">Ranking de Propuestas (J&times;A)</div>
+                <div class="card-body">
+                    <canvas id="trabajosChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+<script>
+    // Parseamos los datos JSON enviados desde el servidor
+    const datos = {{ datos| tojson }};
+    let totalDiscapacidades = Object.values(datos.discapacidades).reduce((sum, val) => sum + val, 0);
+    // Gráfico de barras: J&A por discapacidad
+    const ctxDiscapacidad = document.getElementById('discapacidadChart').getContext('2d');
+    new Chart(ctxDiscapacidad, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(datos.discapacidades),
+            datasets: [{
+                label: 'Cantidad',
+                data: Object.values(datos.discapacidades),
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: `Discapacidades más frecuentes en J&A (Total de ${totalDiscapacidades})` }
+                ,tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const label = context.label || '';
+                            const value = context.raw; // Valor numérico actual
+                            const total = context.dataset.data.reduce((acc, val) => acc + val, 0); // Suma total de valores
+                            const percentage = ((value / total) * 100).toFixed(2); // Calcula porcentaje
+                            return `${label}: ${value} (${percentage}%)`; // Formato del texto
+                        }
+                    }
+                }}
+        }
+    });
+    // Gráfico de torta: Becados vs. No Becados
+    const ctxBecados = document.getElementById('becadosChart').getContext('2d');
+    new Chart(ctxBecados, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(datos.miembros_becados),
+            datasets: [{
+                data: Object.values(datos.miembros_becados),
+                backgroundColor: ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)'],
+                borderColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Distribución de Becas'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const label = context.label || '';
+                            const value = context.raw; // Valor numérico actual
+                            const total = context.dataset.data.reduce((acc, val) => acc + val, 0); // Suma total de valores
+                            const percentage = ((value / total) * 100).toFixed(2); // Calcula porcentaje
+                            return `${label}: ${value} (${percentage}%)`; // Formato del texto
+                        }
+                    }
+                }
+            }
+        }
+    });
+    // Gráfico de barras horizontales: Ranking de Propuestas
+    const ctxTrabajos = document.getElementById('trabajosChart').getContext('2d');
+    new Chart(ctxTrabajos, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(datos.trabajos),
+            datasets: [{
+                label: 'Cantidad11111',
+                data: Object.values(datos.trabajos),
+                backgroundColor: 'rgba(153, 102, 255, 0.2)',
+                borderColor: 'rgba(153, 102, 255, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y', // Para barras horizontales
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Ranking de Propuestas de Trabajo (J/A)' }
+                ,
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const label = context.label || '';
+                            const value = context.raw; // Valor numérico actual
+                            const total = context.dataset.data.reduce((acc, val) => acc + val, 0); // Suma total de valores
+                            const percentage = ((value / total) * 100).toFixed(2); // Calcula porcentaje
+                            return `${label}: ${value} (${percentage}%)`; // Formato del texto
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<script>
+    var porcentajeObraSocial = {{ data.porcentaje_obra_social | tojson }};
+    var labels = ['Obras Sociales'];
+    var datasets = Object.keys(porcentajeObraSocial).map((obra, index) => ({
+        label: obra, // Nombre de cada obra social como etiqueta en la leyenda
+        data: [porcentajeObraSocial[obra]], // Porcentaje para la obra social
+        backgroundColor: `hsl(${index * 50}, 70%, 60%)`, // Color único para cada obra social
+        borderWidth: 1,
+    }));
+
+    // Configuración del gráfico
+    var ctx = document.getElementById('obraSocialChart').getContext('2d');
+    var obraSocialChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels, // Etiquetas comunes del eje X
+            datasets: datasets,
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (tooltipItem) {
+                            return `${tooltipItem.dataset.label}: ${tooltipItem.raw.toFixed(2)}%`;
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                    },
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Porcentaje (%)',
+                    },
+                    ticks: {
+                        callback: function (value) {
+                            return value + '%';
+                        },
+                    },
+                },
+            },
+        },
+    });
+</script>
 {% endblock %}

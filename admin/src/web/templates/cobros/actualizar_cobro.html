@@ -15,11 +15,9 @@
         <div class="mb-3">
             <label for="medio_pago" class="form-label">Medio de Pago</label>
             <select name="medio_pago" class="form-select" id="medio_pago" required>
-                <option value="EFECTIVO" {% if cobro.medio_pago.value=='Efectivo' %}selected{% endif %}>Efectivo</option>
-                <option value="TARJETA_CREDITO" {% if cobro.medio_pago.value=='Tarjeta de Crédito' %}selected{% endif %}>Tarjeta de Crédito</option>
-                <option value="TARJETA_DEBITO" {% if cobro.medio_pago.value=='Tarjeta de Débito' %}selected{% endif %}>Tarjeta de Débito</option>
-                <option value="TRANSFERENCIA" {% if cobro.medio_pago.value=='Transferencia' %}selected{% endif %}>Transferencia</option>
-                <option value="OTRO" {% if cobro.medio_pago.value=='Otro' %}selected{% endif %}>Otro</option>
+                {% for medio in medios %}
+                <option value="{{ medio.name }}" {% if cobro.medio_pago.name==medio.name %}selected{% endif %}>{{ medio.value }}</option>
+                {% endfor %}
             </select>
         </div>
         <div class="mb-3">

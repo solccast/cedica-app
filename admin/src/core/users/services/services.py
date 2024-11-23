@@ -90,7 +90,7 @@ def obtener_usuarios(query_params):
     pagina = int(query_params.get('page', 1))
 
     """
-    Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
+    Paginación de la respuesta, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
     usuarios_paginados = query.paginate(page=pagina, per_page=constants.PER_PAGE, error_out=False)
@@ -99,11 +99,8 @@ def obtener_usuarios(query_params):
     return usuarios_paginados
 
 
-def actualizar_usuario(user_id, data):
+def actualizar_usuario(usuario, data):
     """Actualización de un usuario."""
-
-    """Se obtiene el usuario."""
-    usuario = Usuario.query.get(user_id)
     
     """Actualización del usuario con los datos provistos."""
     if usuario:
@@ -247,3 +244,13 @@ def registrar_usuario_google(user):
     
     db.session.add(usuario)
     db.session.commit()
+
+
+def obtener_rol(rol_id):
+    """Retorna el rol dado su ID."""
+    return Rol.query.filter_by(id=rol_id).one()
+
+
+def obtener_usuario_email_repetido(email, user_id):
+    """Retorna el usuario con el email solicitado pero que no sea el usuario actual."""
+    return Usuario.query.filter(Usuario.email == email, Usuario.id != user_id).first()

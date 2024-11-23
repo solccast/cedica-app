@@ -1,19 +1,53 @@
+from flask import session
 from src.core.board.article import Article
 from src.core.database import db
 from src.core import constants
+from datetime import datetime
 
 
 def create_article(**kwargs):
     """Crear Articulo"""
     art = Article(**kwargs)
+    if art.status == 'publicado':
+        art.published_at = datetime.now()
+
     db.session.add(art)
     db.session.commit()
     return art
 
 
-def list_articles(num_page=1, per_page=constants.PER_PAGE):
-    """Lista todos los articulos"""
-    return Article.query.paginate(page=num_page, per_page=per_page)
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=10):
+    """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
+    query = Article.query
+
+    """Filtrar por estado 'publicado'."""
+    query = query.filter(Article.status.ilike("publicado"))
+
+    """Filtro por autor."""
+    if author:
+        query = query.filter(Article.author.ilike(f"%{author}%"))
+
+    """Filtro por fecha de publicación (desde)."""
+    if published_from:
+        try:
+            published_from_obj = datetime.fromisoformat(published_from)
+            query = query.filter(Article.published_at >= published_from_obj)
+        except ValueError:
+            raise ValueError("Formato de fecha inválido para published_from.")
+
+    """Filtro por fecha de publicación (hasta)."""
+    if published_to:
+        try:
+            published_to_obj = datetime.fromisoformat(published_to)
+            query = query.filter(Article.published_at <= published_to_obj)
+        except ValueError:
+            raise ValueError("Formato de fecha inválido para published_to.")
+
+    """Ordenar por fecha de creación (las más recientes primero)."""
+    query = query.order_by(Article.created.desc())
+
+    """Paginación."""
+    return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
 def find_article_by_id(id):
@@ -21,11 +55,8 @@ def find_article_by_id(id):
     return Article.query.get_or_404(id)
 
 
-def update_article(**kwargs):
+def update_article(article, **kwargs):
     """Metodo que actualiza un articulo"""
-    article = find_article_by_id(kwargs.get("id"))
-    if article is None:
-        return None
 
     article.update(**kwargs)
     db.session.commit()
@@ -33,15 +64,14 @@ def update_article(**kwargs):
     return article
 
 
-def delete_article(id):
+def delete_article(article):
     """Metodo que elimina un articulo"""
-    article = find_article_by_id(id)
-    if article:
-        article.eliminar()
-    return article
+
+    db.session.delete(article)
+    db.session.commit()
 
 
 def buscar_por_estado(estado, num_page=1, per_page=constants.PER_PAGE):
     """Filtra amazonas por nombre con paginación y ordenación."""
-    query = article.query.filter(Article.state.ilike(f"%{estado}%"))
+    query = Article.query.filter(Article.state.ilike(f"%{estado}%"))
     return query.paginate(page=num_page, per_page=per_page)

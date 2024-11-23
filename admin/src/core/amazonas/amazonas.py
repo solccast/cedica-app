@@ -24,11 +24,11 @@ class Amazona(db.Model):
     apellido = db.Column(db.String(100), nullable=False)
     dni = db.Column(db.String(200), unique=True, nullable=False)
     edad = db.Column(db.Integer(), nullable=False)
-    provincia_nacimiento = db.Column(db.String(200))  # localidad y provincia
-    localidad_nacimiento = db.Column(db.String(200))  # localidad y provincia
-    numero_personal = db.Column(db.String(200))  # localidad y provincia
-    numero_de_emergencia = db.Column(db.String(200))  # localidad y provincia
-    calle_dir = db.Column(db.String(200))  # localidad y provincia
+    provincia_nacimiento = db.Column(db.String(200))
+    localidad_nacimiento = db.Column(db.String(200))
+    numero_personal = db.Column(db.String(200))
+    numero_de_emergencia = db.Column(db.String(200))
+    calle_dir = db.Column(db.String(200))
     codigo_postal = db.Column(db.String(10), nullable=True)
     nro_casa_dir = db.Column(db.String(10), nullable=True)
     nro_dpto = db.Column(db.String(10), nullable=True)
@@ -37,7 +37,7 @@ class Amazona(db.Model):
     posee_beca = db.Column(db.Boolean, nullable=False)
     beca_observaciones = db.Column(db.String(200), nullable=True)
     porcentaje_beca = db.Column(db.String(3), nullable=True)
-    certificado_discapacidad = db.Column(db.Boolean, nullable=True)
+    certificado_discapacidad = db.Column(db.Boolean, nullable=False)
     tipo_disc = db.Column(db.String(200), nullable=True)
     diagnostico_disc = db.Column(db.String(200), nullable=True)
     descripcion_diagnostico = db.Column(db.String(200), nullable=True)
@@ -66,7 +66,7 @@ class Amazona(db.Model):
     mail_pariente = db.Column(db.String(30), nullable=True)
     nivel_escolar_alcanzado = db.Column(db.String(200), nullable=True)
     ocupacion_pariente = db.Column(db.String(50), nullable=True)
-    trabajo_profesion = db.Column(db.String(50), nullable=True)
+    trabajo_profesion = db.Column(db.String(50), nullable=False)
     condicion = db.Column(db.String(200), nullable=True)
     sede = db.Column(db.String(40), nullable=True)
     profesor_terapeuta = db.Column(db.String(100), nullable=True)

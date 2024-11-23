@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Gestión de consultas</h2>
+
+<!-- Filtros y ordenamiento. -->
+<form method="get" action="{{ url_for('gestion_consultas.index') }}" class="mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <label for="status" class="form-label">Filtrar por estado:</label>
+            <select name="status" id="estado" class="form-select">
+                <option value="">Todos</option>
+                {% for estado in estados %}
+                {%if query.status == estado.name %}
+                <option value="{{estado.name}}" selected>{{estado.value}}</option>
+                {%else%}
+                <option value="{{estado.name}}">{{estado.value}}</option>
+                {%endif%}
+                {%endfor%}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="orden" class="form-label">Ordenar por fecha:</label>
+            <select name="orden" id="orden" class="form-select">
+                <option value="asc" {% if query.orden == 'asc' %}selected{% endif %}>Ascendente</option>
+                <option value="desc" {% if query.orden == 'desc' %}selected{% endif %}>Descendente</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Aplicar</button>
+        </div>
+    </div>
+</form>
+
+<!-- Tabla de consultas. -->
+{% if "consulta_index" in permisos or system_admin %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Titulo</th>
+            <th>Email</th>
+            <th>Mensaje</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if consultas %}
+            {% for consulta in consultas %}
+            <tr>
+                <td>{{ consulta.title }}</td>
+                <td>{{ consulta.email }}</td>
+                <td>
+                    {{ consulta.description[:50] }}{% if consulta.description|length > 50 %}...{% endif %}
+                </td>
+                <td>{{ consulta.status.value }}</td>
+                <td>{{ consulta.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    <!-- Ver consulta. -->
+                    {% if "consulta_show" in permisos or system_admin %}
+                    <a href="{{ url_for('gestion_consultas.show', id=consulta.id) }}" class="btn btn-info">Ver</a>
+                    {% endif %}
+
+                    <!-- Eliminar consulta. -->
+                    {% if "consulta_destroy" in permisos or system_admin %}
+                    <button type="button" class="btn btn-outline-danger justify-content-md-end" data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal{{consulta.id}}">Eliminar
+                    </button>
+                
+                    <div class="modal fade" id="confirmDeleteModal{{consulta.id}}" tabindex="-1" aria-labelledby="confirmDeleteModalLabel{{consulta.id}}"
+                    aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="confirmDeleteModalLabel{{consulta.id}}">
+                                        ¿Está seguro que desea eliminar la consulta de título: "{{consulta.title}}" , {{consulta.email}}?
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Esta acción es irreversible</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" 
+                                    data-bs-dismiss="modal">Cancelar</button>
+                                    <form method="post" action="{{ url_for('gestion_consultas.destroy', id=consulta.id) }}"
+                                    class="d-inline">
+                                        <input type="hidden" name="_method" value="delete">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No hay registros de consultas.</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<!-- Paginación -->
+<div class="pagination">
+    {% if pagination %}
+        <ul class="pagination">
+            {% if pagination.prev_num %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('consultas.index', page=pagination.prev_num) }}">Anterior</a></li>
+            {% endif %}
+            {% for page in pagination.iter_pages() %}
+                <li class="page-item {% if page == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('gestion_consultas.index', page=page) }}">{{ page }}</a>
+                </li>
+            {% endfor %}
+            {% if pagination.next_num %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('gestion_consultas.index', page=pagination.next_num) }}">Siguiente</a></li>
+            {% endif %}
+        </ul>
+    {% endif %}
+</div>
+{% else %}
+<!-- Mensaje si no tiene permisos para ver el listado. -->
+<div class="alert alert-danger" role="alert">
+    No tienes permisos para ver el listado de consultas.
+</div>
+{% endif %}
+{% endblock %}
