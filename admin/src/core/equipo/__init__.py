@@ -1,6 +1,7 @@
 from src.core.equipo.miembro import Miembro, Profesion, PuestoLaboral, Condicion
 from src.core.database import db
 from src.core.users.services import services
+from src.core import constants
 
 def create_miembro(**kwargs):
     """
@@ -17,7 +18,7 @@ def list_miembros(page_num):
     """
         Metodo que lista los miembros
     """
-    return Miembro.query.paginate(page=page_num,per_page=15,error_out=True)
+    return Miembro.query.paginate(page=page_num,per_page=constants.PER_PAGE,error_out=True)
 
 
 
@@ -191,7 +192,7 @@ def busqueda_miembros(queryparams, page_num=1):
     query = query.order_by(orden)
 
     # Devolver los resultados paginados
-    return query.paginate(page=page_num, per_page=10, error_out=True)
+    return query.paginate(page=page_num, per_page=constants.PER_PAGE, error_out=True)
 
 
 def obtener_miembros_puesto_laboral(puesto_laboral):

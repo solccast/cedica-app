@@ -5,6 +5,7 @@ from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
 from flask import session
 from sqlalchemy import asc, desc
+from src.core import constants
 
 
 def crear_usuario(data):
@@ -92,7 +93,7 @@ def obtener_usuarios(query_params):
     Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    usuarios_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
+    usuarios_paginados = query.paginate(page=pagina, per_page=constants.PER_PAGE, error_out=False)
 
     """Retorno de los usuarios paginados."""
     return usuarios_paginados

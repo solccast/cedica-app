@@ -1,6 +1,7 @@
 from src.core.amazonas.amazonas import Amazona
 from src.core.database import db
 from .amazonas import Propuesta_Institucional
+from src.core import constants
 
 def create_amazona(**kwargs):
     """Crear Amazona"""
@@ -41,7 +42,7 @@ def delete_amazona(id):
     return amazona
 
 
-def buscar_por_nombre(nombre, num_page=1, per_page=5, orden=None):
+def buscar_por_nombre(nombre, num_page=1, per_page=constants.PER_PAGE, orden=None):
     """Filtra amazonas por nombre con paginación y ordenación."""
     query = Amazona.query.filter(Amazona.nombre.ilike(f"%{nombre}%"))
     if orden:
@@ -49,7 +50,7 @@ def buscar_por_nombre(nombre, num_page=1, per_page=5, orden=None):
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_apellido(apellido, num_page=1, per_page=5, orden='asc'):
+def buscar_por_apellido(apellido, num_page=1, per_page=constants.PER_PAGE, orden='asc'):
     """Filtra amazonas por apellido con paginación y ordenación."""
     query = Amazona.query.filter(Amazona.apellido.ilike(f"%{apellido}%"))
     if orden:
@@ -57,7 +58,7 @@ def buscar_por_apellido(apellido, num_page=1, per_page=5, orden='asc'):
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_profesionales(profesionales, num_page=1, per_page=5, orden=None):
+def buscar_por_profesionales(profesionales, num_page=1, per_page=constants.PER_PAGE, orden=None):
     """Filtra amazonas por profesionales asociados con paginación y ordenación."""
     query = Amazona.query.filter(Amazona.profesionales_asociados.ilike(f"%{profesionales}%"))
     if orden:
@@ -65,7 +66,7 @@ def buscar_por_profesionales(profesionales, num_page=1, per_page=5, orden=None):
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_dni(dni, num_page=1, per_page=5, orden=None):
+def buscar_por_dni(dni, num_page=1, per_page=constants.PER_PAGE, orden=None):
     """Filtra amazonas por DNI con paginación y ordenación."""
     query = Amazona.query.filter(Amazona.dni.ilike(f"%{dni}%"))
     if orden:

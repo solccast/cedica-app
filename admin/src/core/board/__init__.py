@@ -1,5 +1,6 @@
 from src.core.board.article import Article
 from src.core.database import db
+from src.core import constants
 
 
 def create_article(**kwargs):
@@ -10,7 +11,7 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(num_page=1, per_page=10):
+def list_articles(num_page=1, per_page=constants.PER_PAGE):
     """Lista todos los articulos"""
     return Article.query.paginate(page=num_page, per_page=per_page)
 
@@ -40,7 +41,7 @@ def delete_article(id):
     return article
 
 
-def buscar_por_estado(estado, num_page=1, per_page=5):
+def buscar_por_estado(estado, num_page=1, per_page=constants.PER_PAGE):
     """Filtra amazonas por nombre con paginación y ordenación."""
     query = article.query.filter(Article.state.ilike(f"%{estado}%"))
     return query.paginate(page=num_page, per_page=per_page)

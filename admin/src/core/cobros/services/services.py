@@ -5,6 +5,7 @@ from sqlalchemy import asc, desc, extract
 from src.core.cobros.models.cobro import Cobro, MedioDePagoEnum
 from src.core.equipo.miembro import Miembro
 from src.core.amazonas import Amazona
+from src.core import constants
 
 def crear_cobro(data):
     """Creación de un cobro."""
@@ -77,7 +78,7 @@ def obtener_cobros(query_params):
     Paginación de la respuesta usando 25 registros por página, error_out=false indica que si no existe
     la página mencionada no se debe generar un error sino retornar una lista vacía.
     """
-    cobros_paginados = query.paginate(page=pagina, per_page=4, error_out=False)
+    cobros_paginados = query.paginate(page=pagina, per_page=constants.PER_PAGE, error_out=False)
 
     """Retorno de los cobros paginados."""
     return cobros_paginados

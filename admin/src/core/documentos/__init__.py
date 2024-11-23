@@ -1,7 +1,7 @@
 from datetime import datetime
 from src.core.documentos.documentos import Document, Tipos_Documentos
 from src.core.database import db
-
+from src.core import constants
 
 def create_document(**kwargs):
     """Crear Document"""
@@ -16,7 +16,7 @@ def get_tipos_de_documentos():
     return Tipos_Documentos.valores()
 
 
-def list_documents(num_page, per_page):
+def list_documents(num_page, per_page=constants.PER_PAGE):
     """Lista Documents"""
     return Document.query.paginate(page=num_page, per_page=per_page)
 
@@ -28,7 +28,7 @@ def find_document_by_id(id):
 
 def find_documents_by_amazon(amazon_id, num_page):
     """Metodo que obtiene un J/A Document por su id"""
-    return Document.query.filter_by(amazona_id=amazon_id).paginate(page=num_page, per_page=5)
+    return Document.query.filter_by(amazona_id=amazon_id).paginate(page=num_page, per_page=constants.PER_PAGE)
 
 
 def update_document(**kwargs):
@@ -50,7 +50,7 @@ def delete_document(id):
     return document
 
 
-def buscar_por_titulo(titulo, num_page=1, per_page=5, orden='asc'):
+def buscar_por_titulo(titulo, num_page=1, per_page=constants.PER_PAGE, orden='asc'):
     """Filtra Documents por nombre con paginación y ordenación."""
     query = Document.query.filter(Document.titulo.ilike(f"%{titulo}%"))
     if orden:
@@ -58,7 +58,7 @@ def buscar_por_titulo(titulo, num_page=1, per_page=5, orden='asc'):
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_tipo(tipo, num_page=1, per_page=5, orden='asc'):
+def buscar_por_tipo(tipo, num_page=1, per_page=constants.PER_PAGE, orden='asc'):
     """Filtra Documents por apellido con paginación y ordenación."""
     query = Document.query.filter(Document.tipo.ilike(f"%{tipo}%"))
     if orden:
@@ -105,7 +105,7 @@ def validar_formato_fecha(fecha_str):
     return None
 
 
-def buscar_por_fecha(fecha, num_page=1, per_page=5, orden=None):
+def buscar_por_fecha(fecha, num_page=1, per_page=constants.PER_PAGE, orden=None):
     """Filtra Document por una fecha específica con validación y permite ordenación y paginación."""
     fecha_valida = validar_formato_fecha(fecha)
     if not fecha_valida:
