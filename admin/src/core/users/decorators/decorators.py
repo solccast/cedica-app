@@ -1,5 +1,5 @@
 from functools import wraps
-from flask import redirect, url_for, session
+from flask import redirect, url_for, session, flash
 from src.core.users.models.usuario import Usuario
 from src.web.controllers.auth import bp_auth
 
@@ -28,6 +28,10 @@ def tiene_permiso(permiso):
 
             """Verifico si tiene el permiso solicitado."""
             if permiso not in permisos:
+                del session["user"]
+                """Limpieza de la sesión."""
+                session.clear()
+                flash("No tienes permisos para acceder a esta página", "danger")
                 return redirect(url_for('auth.login'))
 
             return f(*args, **kwargs)
