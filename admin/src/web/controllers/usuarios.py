@@ -186,7 +186,7 @@ def actualizar_usuario(user_id):
             return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params), action='usuarios.actualizar_usuario')
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params, action='usuarios.actualizar_usuario')
+    return render_template('usuarios/actualizar_usuario.html', roles= roles, usuario=usuario, **query_params, action='usuarios.actualizar_usuario')
 
 
 @bp_usuarios.route('/pendientes', methods=['GET'])
@@ -227,13 +227,14 @@ def aprobar_usuario(user_id):
     user = services.obtener_usuario_id(user_id)
     query_params = request.args.to_dict()
     if user and not user.aprobado: 
+        roles = services.obtener_roles()
         if request.method == 'POST':
             try:    
                 data = request.form.to_dict()
                 data['aprobado'] = True
 
                 validations.validar_actualizar_usuario(user_id, data)
-                services.actualizar_usuario(user_id, data)
+                services.actualizar_usuario(user, data)
                 flash("Usuario aprobado exitosamente.", "success")
                 
                 """Redirección al listado de usuarios."""
@@ -244,9 +245,10 @@ def aprobar_usuario(user_id):
                 flash(f'{error}', 'danger')
                 """Redirección al formulario en caso de error."""
 
-                return redirect(url_for('usuarios.actualizar_usuario', usuario=user, **query_params, action='usuarios.aprobar_usuario'))
+                return redirect(url_for('usuarios.actualizar_usuario', roles = roles, usuario=user, **query_params, action='usuarios.aprobar_usuario'))
         else:
-            return render_template('usuarios/actualizar_usuario.html', usuario=user, action='usuarios.aprobar_usuario')
+            
+            return render_template('usuarios/actualizar_usuario.html', roles=roles, usuario=user, action='usuarios.aprobar_usuario')
     else:
         flash("El usuario no pertenece al listado de usuarios actual", "danger")
         return redirect(url_for('usuarios.listar_usuarios_pendientes', **query_params))

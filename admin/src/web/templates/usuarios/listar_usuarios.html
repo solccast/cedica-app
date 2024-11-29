@@ -7,16 +7,58 @@
     <thead>
         <tr>
             <th>Email</th>
+            {%if action == 'usuarios.listar_usuarios_pendientes'%}
+            <th>Acciones</th>
+            {%else%}
             <th>Estado</th>
             <th>Rol</th>
             <th>Fecha de Creación</th>
             <th>Acciones</th>
+            {%endif%}
         </tr>
     </thead>
     <tbody>
         {% for usuario in usuarios %}
         <tr>
             <td>{{ usuario.email }}</td>
+            <td>
+                <!--Caso en que se busque el listado de usuarios pendientes-->
+                {%if action == 'usuarios.listar_usuarios_pendientes'%}
+                <a class="btn btn-outline-primary btn-sm" href="{{url_for('usuarios.aprobar_usuario', user_id=usuario.id, **request.args)}}">Aceptar</a>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal{{ usuario.id }}">
+                        Eliminar
+                </button>
+
+                    <!-- Modal de confirmación -->
+                    <div class="modal fade" id="confirmDeleteModal{{ usuario.id }}" tabindex="-1"
+                        aria-labelledby="modalLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLabel{{ usuario.id }}">Confirmar Eliminación</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    ¿Estás seguro de que deseas rechazar al usuario <strong>{{ usuario.email }}</strong>?
+                                    Esta acción no se puede deshacer.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <form action="{{ url_for('usuarios.rechazar_usuario', user_id=usuario.id, **request.args) }}"
+                                        method="POST" class="d-inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {%endif%}
+                       
+            </td>
+
+            {%if action != 'usuarios.listar_usuarios_pendientes'%}
             <td>{{ 'Bloqueado' if usuario.bloqueado else 'No Bloqueado' }}</td>
             <td>{{ usuario.rol.nombre if usuario.rol else 'Sin Rol' }}</td>
             <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
@@ -155,6 +197,7 @@
                 </div>
                 {% endif %}
             </td>
+            {%endif%}
         </tr>
         {% endfor %}
     </tbody>
