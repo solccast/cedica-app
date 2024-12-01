@@ -178,7 +178,7 @@ def actualizar_usuario(user_id):
             flash(f'{error}', 'danger')
 
             """Redirección al formulario en caso de error."""
-            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params), action='usuarios.actualizar_usuario')
+            return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params))
 
     """Renderización del formulario en caso de ser una petición GET."""
     return render_template('usuarios/actualizar_usuario.html', roles= roles, usuario=usuario, **query_params, action='usuarios.actualizar_usuario')
