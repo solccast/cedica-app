@@ -46,9 +46,9 @@ def requiere_system_admin(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         """Busco al usuario a partir de su sesión."""
-        email = session.get('user')
-        if email:
-            usuario = obtener_usuario_email(email)
+        id = session.get('user')
+        if id:
+            usuario = obtener_usuario_id(id)
         else:
             usuario = None
 

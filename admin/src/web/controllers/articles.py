@@ -1,6 +1,6 @@
 from flask import Blueprint, request, redirect, url_for, flash, render_template, session
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_usuario_email
+from src.core.users.services.services import obtener_usuario_id
 from src.core.board import validations
 from src.core import board
 
@@ -79,7 +79,7 @@ def create_article_post():
     data = request.form.to_dict()
     try:
         validations.validar_crear_article(data)
-        author = obtener_usuario_email(session.get('user'))
+        author = obtener_usuario_id(session.get('user'))
         data['author'] = author.alias
         board.create_article(**data)
         flash('Artículo creado correctamente', 'success')

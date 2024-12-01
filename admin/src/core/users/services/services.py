@@ -33,9 +33,9 @@ def obtener_usuarios(query_params):
 
     """Obtención de todos los usuarios exceptuando el que tiene la sesión actual."""
     query = Usuario.query
-    email = session.get('user')
-    if email:
-        query = query.filter(Usuario.email != email)
+    id = session.get('user')
+    if id:
+        query = query.filter(Usuario.id != id)
 
     """ Se restringe la búsqueda a los usuarios aprobados. """
     if not 'aprobado' in query_params:
@@ -188,17 +188,17 @@ def obtener_usuarios_sin_miembro():
     return usuarios_sin_miembro
 
 
-def obtener_permisos_usuario(email):
+def obtener_permisos_usuario(id):
     """Obtener los permisos de un usuario."""
-    usuario = obtener_usuario_email(email)
+    usuario = obtener_usuario_id(id)
     if usuario:
         return [permiso.nombre for permiso in usuario.rol.permisos]
     return []
 
 
-def es_system_admin(email):
+def es_system_admin(id):
     """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
-    usuario = obtener_usuario_email(email)
+    usuario = obtener_usuario_id(id)
     if usuario:
         return usuario.rol.nombre == "System Admin"
     else:
