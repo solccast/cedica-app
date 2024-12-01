@@ -1,10 +1,8 @@
-from flask import Blueprint, request, jsonify, render_template, session, flash, redirect, url_for
+from flask import Blueprint, request, render_template, session, flash, redirect, url_for
 from src.core.cobros.services import services
 from src.core.cobros.validations import validations
-from src.core.users.models.permiso import Permiso
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.services.services import obtener_usuario_email, obtener_permisos_usuario
-from datetime import datetime
 from src.core.cobros.models.cobro import MedioDePagoEnum
 
 """Definición del blueprint."""
