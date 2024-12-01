@@ -19,7 +19,7 @@
                 class="news-item mb-4 p-4 rounded shadow-sm bg-white position-relative">
                 <h5 class="news-title text-primary">{{ newsItem.title }}</h5>
                 <p class="news-summary">{{ newsItem.summary }}</p>
-                <p><small><strong>Publicado:</strong> {{ newsItem.published_at }}</small></p>
+                <p><small>Publicado: {{ newsItem.published_at }}</small></p>
 
                 <button v-if="!newsItem.showDetails" @click="showDetails(newsItem)"
                     class="btn btn-outline-primary mt-2">
@@ -28,10 +28,9 @@
 
                 <!-- Mostrar detalles si está seleccionado. -->
                 <div v-if="newsItem.showDetails" class="news-details mt-3 p-3">
-                    <p><strong>Contenido:</strong> {{ newsItem.content }}</p>
-                    <p><strong>Actualizado:</strong> {{ newsItem.updated_at }}</p>
-                    <p><strong>Autor:</strong> {{ newsItem.author }}</p>
-                    <p><strong>Estado:</strong> {{ newsItem.status }}</p>
+                    <p>Contenido: {{ newsItem.content }}</p>
+                    <p>Actualizado: {{ newsItem.updated_at }}</p>
+                    <p>Autor: {{ newsItem.author }}</p>
                     <button @click="showDetails(newsItem)" class="btn btn-outline-danger mt-3">
                         Cerrar noticia
                     </button>
