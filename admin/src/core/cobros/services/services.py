@@ -121,16 +121,13 @@ def actualizar_cobro(cobro, data):
         raise Exception(f"Error al actualizar el cobro.")
 
 
-def eliminar_cobro(cobro_id):
+def eliminar_cobro(cobro):
     """Eliminación de un cobro."""
+    
     try:
-        """Se obtiene el cobro."""
-        cobro = Cobro.query.get(cobro_id)
-        
         """Eliminación del cobro en la BD."""
-        if cobro:
-            db.session.delete(cobro)
-            db.session.commit()
+        db.session.delete(cobro)
+        db.session.commit()
 
         return {"mensaje": "Cobro eliminado exitosamente."}
 

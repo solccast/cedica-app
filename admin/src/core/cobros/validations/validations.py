@@ -47,10 +47,9 @@ def validar_recibido_por_id(recibido_por_id):
 
     if not recibido_por_id:
         raise ValueError("Debe seleccionar un miembro.")
-    try:
-        recibido_por_id = int(recibido_por_id)
-        find_miembro_by_id(recibido_por_id)
-    except (ValueError, TypeError, NoResultFound):
+    
+    recibido_por_id = int(recibido_por_id)
+    if not find_miembro_by_id(recibido_por_id):
         raise ValueError("Debe seleccionar un miembro válido.")
 
 
@@ -103,10 +102,10 @@ def validar_actualizar_cobro(data):
 def validar_eliminar_cobro(cobro_id):
     """Validación de que el ID del cobro sea válido y exista en la base de datos."""
        
-    try:
-        obtener_cobro(cobro_id)
-    except NoResultFound:
-        raise ValueError(f"No existe el cobro solicitado.")
+    cobro = obtener_cobro(cobro_id)
+    if not cobro:
+        raise ValueError("No existe el cobro solicitado.")
+    return cobro
     
 
 def validar_filtro_fecha(fecha_inicio, fecha_fin):

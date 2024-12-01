@@ -186,7 +186,7 @@ def actualizar_usuario(user_id):
             return redirect(url_for('usuarios.actualizar_usuario', user_id=user_id, **query_params), action='usuarios.actualizar_usuario')
 
     """Renderización del formulario en caso de ser una petición GET."""
-    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params, action='usuarios.actualizar_usuario')
+    return render_template('usuarios/actualizar_usuario.html', usuario=usuario, **query_params, action='usuarios.actualizar_usuario', roles=roles)
 
 
 @bp_usuarios.route('/pendientes', methods=['GET'])
