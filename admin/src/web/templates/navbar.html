@@ -1,4 +1,4 @@
-{% set system_admin = es_system_admin(session['user']) %}
+{% set system_admin = es_system_admin(session['user'] if 'user' in session else None) %}
 {% set user_index = validar_permiso('user_index') %}
 {% set user_accept = validar_permiso('user_accept') %}
 {% set miembro_index = validar_permiso('miembro_index') %}
