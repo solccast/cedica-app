@@ -6,11 +6,11 @@
 <form action="{{ url_for('auth.authenticate') }}" method="post">
     <div class="mb-3">
       <label for="exampleInputEmail1" class="form-label">Email</label>
-      <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Ingrese su email">
+      <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp" maxlength="120" required placeholder="Ingrese su email">
     </div>
     <div class="mb-3">
       <label for="exampleInputPassword1" class="form-label">Password</label>
-      <input type="password" name="password" class="form-control" id="exampleInputPassword1" required minlength="5" placeholder="Ingrese su contraseña">
+      <input type="password" name="password" class="form-control" id="exampleInputPassword1" required minlength="5" maxlength="64" placeholder="Ingrese su contraseña">
     </div>
     <div id="emailHelp" class="form-text">
       <p>En caso de no poder acceder a su cuenta, contáctese con su administrador</p>
