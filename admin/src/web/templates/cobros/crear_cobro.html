@@ -18,12 +18,12 @@
         <div class="mb-3">
             <label for="monto" class="form-label">Monto</label>
             <input type="number" class="form-control" id="monto" name="monto" placeholder="Monto" min="0" step="0.01"
-                required>
+                maxlength="100" required>
         </div>
         <div class="mb-3">
             <label for="observaciones" class="form-label">Observaciones</label>
             <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
-                placeholder="Observaciones" required></textarea>
+                placeholder="Observaciones" maxlength="256" required></textarea>
         </div>
         <div class="mb-3">
             <label for="recibido_por_id" class="form-label">Recibido por</label>

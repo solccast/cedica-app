@@ -23,11 +23,11 @@
         <div class="mb-3">
             <label for="monto" class="form-label">Monto</label>
             <input type="number" step="0.01" name="monto" class="form-control" id="monto" value="{{ cobro.monto }}"
-                required>
+                maxlength="100" required>
         </div>
         <div class="mb-3">
             <label for="observaciones" class="form-label">Observaciones</label>
-            <textarea name="observaciones" class="form-control" id="observaciones" required>{{ cobro.observaciones }}</textarea>
+            <textarea name="observaciones" class="form-control" id="observaciones" maxlength="256" required>{{ cobro.observaciones }}</textarea>
         </div>
         <div class="mb-3">
             <label for="recibido_por_id" class="form-label">Recibido Por</label>
