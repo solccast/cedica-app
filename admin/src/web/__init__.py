@@ -1,4 +1,4 @@
-from flask import Flask, render_template, session as sesion, jsonify
+from flask import Flask, render_template, jsonify
 from flask_session import Session
 from flask_cors import CORS
 from src.web.config import config
@@ -22,7 +22,7 @@ from src.core import oauth
 from src.core.crear_tablas import cargar_datos_iniciales
 from src.core import seed
 from src.web.helpers import documentos
-from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
+from src.core.users.services.services import es_system_admin, validar_permiso
 
 session = Session()
 
@@ -30,12 +30,12 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
-    #Configuracion CORS
+    #Configuración de CORS.
     CORS(app, resources={r"/api/*": {"origins": ["https://grupo12.proyecto2024.linti.unlp.edu.ar"],
                                      "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"], 
                                      "allow_headers": ["Content-Type", "Authorization"] }})
 
-    #Blueprints
+    #Blueprints.
     app.register_blueprint(bp_auth)
     app.register_blueprint(bp_miembros)
     app.register_blueprint(bp_amazonas)
@@ -47,32 +47,31 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(bp_stats)
     app.register_blueprint(bp_consultas)
     app.register_blueprint(bp_gestion_articles)
-    #API
+
+    #Api.
     app.register_blueprint(bp_api)
    
-    #Registrar object storage
+    #Registrar object storage.
     storage.init_app(app)
     
-    #Init database
+    #Init database.
     database.init_app(app)
 
-    #Init oauth
+    #Init oauth.
     oauth.init_app(app)
 
-    #Init bcrypt
+    #Init bcrypt.
     bcrypt.init_app(app)
 
-    #Init session
+    #Init session.
     session.init_app(app)
 
-    #Route principal
+    #Route principal.
     @app.route("/")
     def home():
-        email = sesion.get("user")
-        permisos = obtener_permisos_usuario(email)
-        system_admin = es_system_admin(email)
-        return render_template("home.html", permisos=permisos, system_admin=system_admin)
+        return render_template("home.html")
     
+    #Comandos.
     @app.cli.command(name="reset-db")
     def reset_db():
         database.reset()
@@ -85,8 +84,12 @@ def create_app(env="development", static_folder="../../static"):
     def seed_basic():
         seed.run()
 
-    #Error handler
+    #Error handler.
     app.register_error_handler(404, handler.not_found_error)
+
+    #App context processors.
     app.jinja_env.globals.update(doc_url=documentos.generar_url_firmada)
+    app.jinja_env.globals.update(validar_permiso=validar_permiso)
+    app.jinja_env.globals.update(es_system_admin=es_system_admin)
 
     return app

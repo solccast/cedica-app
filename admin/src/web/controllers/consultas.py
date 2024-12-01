@@ -1,9 +1,8 @@
-from flask import Blueprint, request, render_template, flash, redirect, url_for, session
+from flask import Blueprint, request, render_template, flash, redirect, url_for
 from src.core.consulta.models.consulta import EstadoConsulta
 from src.core.consulta.services import consulta_service
 from src.core.consulta import validations
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email
 
 bp_consultas = Blueprint('gestion_consultas', __name__, url_prefix='/gestion-consultas') 
 
@@ -17,14 +16,7 @@ def index():
     consultas = consulta_service.obtener_consultas(estado=request.args.get('status'), orden=request.args.get('orden'))
     estados = EstadoConsulta
 
-    email = session.get('user')
-    usuario_actual = obtener_usuario_email(email)
-    system_admin = usuario_actual.rol.nombre == "System Admin"
-
-    """Obtención de permisos del usuario actual."""
-    permisos = obtener_permisos_usuario(email)
-
-    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query, permisos=permisos, system_admin=system_admin)
+    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query)
  
 
 @bp_consultas.route('/ver/<int:id>', methods=['GET'])
@@ -37,14 +29,7 @@ def show(id):
     if consulta:
         estados = EstadoConsulta
 
-        email = session.get('user')
-        usuario_actual = obtener_usuario_email(email)
-        system_admin = usuario_actual.rol.nombre == "System Admin"
-
-        """Obtención de permisos del usuario actual."""
-        permisos = obtener_permisos_usuario(email)
-
-        return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados, permisos=permisos, system_admin=system_admin)
+        return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
     else:
         flash('Consulta no encontrada', 'danger')
         return redirect(url_for('gestion_consultas.index'))

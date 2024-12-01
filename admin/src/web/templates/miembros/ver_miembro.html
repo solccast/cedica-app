@@ -1,3 +1,6 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set miembro_show = validar_permiso('miembro_show') %}
+
 {%extends "layout.html"%}
 {%block title%}
 Información del miembro
@@ -11,7 +14,7 @@ Información del miembro
 
 
 {%block content %}
-{% if 'miembro_show' in permisos or system_admin%}
+{% if miembro_show or system_admin%}
 <div class="container-lg"> <!-- Contenedor de informacion -->
 
     <h2>Información detallada</h2>

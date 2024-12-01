@@ -1,3 +1,7 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set ecuestre_update = validar_permiso('ecuestre_update') %}
+{% set ecuestre_destroy = validar_permiso('ecuestre_destroy') %}
+
 {% extends "layout.html" %}
 
 {% block content %}
@@ -17,12 +21,12 @@
 <!-- Botón para ver lista completa de documentos -->
 <a href="{{ url_for('caballos.documentos_caballo', id=caballo.id) }}" class="btn btn-info">Ver todos los documentos del caballo</a>
 
-{% if 'ecuestre_update' in permisos or system_admin%}
+{% if ecuestre_update or system_admin%}
 <!-- Solo permitir editar a usuarios con el permiso de edición (Ecuestre) -->
 <a href="{{ url_for('caballos.editar_caballo', id=caballo.id) }}" class="btn btn-warning">Editar</a>
 {% endif %}
 
-{% if 'ecuestre_destroy' in permisos or system_admin %}
+{% if ecuestre_destroy or system_admin %}
 <!-- Solo permitir eliminar a usuarios con el permiso de eliminación (Ecuestre) -->
 <form method="POST" action="{{ url_for('caballos.eliminar_caballo_post', id=caballo.id) }}" class="d-inline" onsubmit="return confirmarEliminacion();">
     <button type="submit" class="btn btn-danger">Eliminar</button>

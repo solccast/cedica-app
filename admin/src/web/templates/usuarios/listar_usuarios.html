@@ -1,8 +1,15 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set user_index = validar_permiso('user_index') %}
+{% set user_accept = validar_permiso('user_accept') %}
+{% set user_show = validar_permiso('user_show') %}
+{% set user_destroy = validar_permiso('user_destroy') %}
+{% set user_update = validar_permiso('user_update') %}
+
 {% extends 'usuarios/navegacion.html' %}
 
 {% block listado %}
 <!-- Tabla con los usuarios, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'user_index' in permisos or 'user_accept' in permisos%}
+{% if system_admin or user_index or user_accept %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -22,7 +29,7 @@
             <td>{{ usuario.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if system_admin or 'user_show' in permisos %}
+                {% if system_admin or user_show %}
                 <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#detallesModal{{ usuario.id }}">
                     Ver Detalles
@@ -56,7 +63,7 @@
                     {% endif %}
 
                     <!-- Verifica si el usuario tiene permiso para eliminar un usuario. -->
-                    {% if system_admin or 'user_destroy' in permisos %}
+                    {% if system_admin or user_destroy %}
                     <!-- Botón para abrir el modal de confirmación -->
                     <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                         data-bs-target="#confirmDeleteModal{{ usuario.id }}">
@@ -105,7 +112,7 @@
                     {% endif %}
 
                     <!-- Verifica si el usuario tiene permiso para actualizar un usuario. -->
-                    {% if system_admin or 'user_update' in permisos %}
+                    {% if system_admin or user_update %}
                     <a href="{{ url_for('usuarios.actualizar_usuario', user_id=usuario.id, **request.args) }}"
                         class="btn btn-outline-primary btn-sm">Actualizar Usuario</a>
                     {% endif %}

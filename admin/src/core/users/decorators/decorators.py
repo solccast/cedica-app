@@ -1,6 +1,7 @@
 from functools import wraps
-from flask import redirect, url_for, session
+from flask import redirect, url_for, session, flash
 from src.core.users.models.usuario import Usuario
+from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email
 from src.web.controllers.auth import bp_auth
 
 def tiene_permiso(permiso):
@@ -11,12 +12,13 @@ def tiene_permiso(permiso):
             """Busco al usuario a partir de su sesión."""
             email = session.get('user')
             if email:
-                usuario = Usuario.query.filter_by(email=email).first()
+                usuario = obtener_usuario_email(email)
             else:
                 usuario = None
 
             """Si el usuario no existe, lo redirijo al login."""
             if not usuario:
+                flash(f'Debe iniciar sesión.', 'danger')
                 return redirect(url_for('auth.login'))
 
             """Verifico si el usuario es system_admin."""
@@ -28,6 +30,7 @@ def tiene_permiso(permiso):
 
             """Verifico si tiene el permiso solicitado."""
             if permiso not in permisos:
+                flash(f'No tiene los permisos necesarios para acceder.', 'danger')
                 return redirect(url_for('auth.login'))
 
             return f(*args, **kwargs)
@@ -42,16 +45,18 @@ def requiere_system_admin(func):
         """Busco al usuario a partir de su sesión."""
         email = session.get('user')
         if email:
-            usuario = Usuario.query.filter_by(email=email).first()
+            usuario = obtener_usuario_email(email)
         else:
             usuario = None
 
         """Si el usuario no existe lo redirigo al login."""
         if not usuario:
+            flash(f'Debe iniciar sesión.', 'danger')
             return redirect(url_for('auth.login'))
         
         """Si el usuario no es system admin lo redirigo al login."""        
         if usuario.rol.nombre != "System Admin":
+            flash(f'No tiene los permisos necesarios para acceder.', 'danger')
             return redirect(url_for('auth.login'))
         return func(*args, **kwargs)
     return wrapper

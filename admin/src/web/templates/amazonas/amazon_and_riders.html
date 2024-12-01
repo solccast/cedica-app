@@ -1,3 +1,6 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set ja_index = validar_permiso('ja_index') %}
+
 {% extends "layout.html" %}
 
 {% block title %}Módulo Jinetes y amazonas{% endblock %}
@@ -10,7 +13,7 @@
 {% endblock %}
 
 {% block content %}
-{% if 'ja_index' in permisos or system_admin %}
+{% if ja_index or system_admin %}
 <div class="container py-3">
   {% if system_admin %}
   <div class="p-5 mb-2 bg-body-tertiary border rounded-3">
@@ -25,7 +28,7 @@
   </div>
   {% endif %}
 
-  {% if 'ja_index' in permisos or system_admin %}
+  {% if ja_index or system_admin %}
   <div class="row align-items-md-stretch">
     <div class="col-md-6">
       <div class="h-100 p-5 bg-body-tertiary border rounded-3">

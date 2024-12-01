@@ -1,3 +1,15 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set user_index = validar_permiso('user_index') %}
+{% set user_accept = validar_permiso('user_accept') %}
+{% set miembro_index = validar_permiso('miembro_index') %}
+{% set pagos_index = validar_permiso('pagos_index') %}
+{% set ja_index = validar_permiso('ja_index') %}
+{% set cobros_index = validar_permiso('cobros_index') %}
+{% set ecuestre_index = validar_permiso('ecuestre_index') %}
+{% set contenido_index = validar_permiso('contenido_index') %}
+{% set consulta_index = validar_permiso('consulta_index') %}
+{% set ja_show = validar_permiso('ja_show') %}
+
 {% block head %}
 <!-- Archivo con estilos CSS. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='navbars.css') }}">
@@ -33,64 +45,64 @@
             <ul class="navbar-nav mx-auto fs-5">
                 {% if session.user %}
                 <!-- Acceso para el módulo 2 (usuarios). -->
-                {% if 'user_index' in permisos or system_admin or 'user_accept' in permisos%}
+                {% if user_index or system_admin or user_accept %}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" href="#" role="button"
                     aria-expanded="false">Usuarios</a>
                     <ul class="dropdown-menu">
-                        {%if system_admin or 'user_index' in permisos %}
+                        {%if system_admin or user_index %}
                         <li> <a href="{{url_for('usuarios.listar_usuarios')}}" class="dropdown-item"> Usuarios del sistema</a></li>
                         {% endif %}
-                        {%if system_admin or 'user_accept' in permisos %}
+                        {%if system_admin or user_accept %}
                         <li> <a href="{{url_for('usuarios.listar_usuarios_pendientes')}}" class="dropdown-item"> Usuarios a confirmar</a></li>
                         {% endif %}
                     </ul>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 4 (equipo). -->
-                {% if 'miembro_index' in permisos or system_admin %}
+                {% if miembro_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('miembros.buscar_miembros') }}">Equipo</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 5 (pagos). -->
-                {% if 'pagos_index' in permisos or system_admin %}
+                {% if pagos_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('payments.list_pagos') }}">Pagos</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 6 (jinetes/amazonas). -->
-                {% if 'ja_index' in permisos or system_admin %}
+                {% if ja_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('amazonas.modulo_amazonas') }}">Jinetes/Amazonas</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 7 (cobros). -->
-                {% if 'cobros_index' in permisos or system_admin %}
+                {% if cobros_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('cobros.listar_cobros') }}">Cobros</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 8 (ecuestre). -->
-                {% if 'ecuestre_index' in permisos or system_admin %}
+                {% if ecuestre_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('caballos.listar_caballos') }}">Ecuestre</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 1 (artículos). -->
-                {% if 'contenido_index' in permisos or system_admin %}
+                {% if contenido_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('gestion_articles.index') }}">Artículos</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 3 (consultas). -->
-                {% if 'consulta_index' in permisos or system_admin %}
+                {% if consulta_index or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('gestion_consultas.index') }}">Consultas</a>
                 </li>
                 {% endif %}
                 <!-- Acceso para el módulo 2 (reportes). -->
-                {% if 'ja_index' in permisos or 'ja_show' in permisos or system_admin %}
+                {% if ja_index or 'ja_show' or system_admin %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('stats.get_stats') }}">Estadísticas</a>
                 </li>

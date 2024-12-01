@@ -1,3 +1,8 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set consulta_index = validar_permiso('consulta_index') %}
+{% set consulta_show = validar_permiso('consulta_show') %}
+{% set consulta_destroy = validar_permiso('consulta_destroy') %}
+
 {% extends "layout.html" %}
 
 {% block content %}
@@ -33,7 +38,7 @@
 </form>
 
 <!-- Tabla de consultas. -->
-{% if "consulta_index" in permisos or system_admin %}
+{% if consulta_index or system_admin %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -58,12 +63,12 @@
                 <td>{{ consulta.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
                 <td>
                     <!-- Ver consulta. -->
-                    {% if "consulta_show" in permisos or system_admin %}
+                    {% if consulta_show or system_admin %}
                     <a href="{{ url_for('gestion_consultas.show', id=consulta.id) }}" class="btn btn-info">Ver</a>
                     {% endif %}
 
                     <!-- Eliminar consulta. -->
-                    {% if "consulta_destroy" in permisos or system_admin %}
+                    {% if consulta_destroy or system_admin %}
                     <button type="button" class="btn btn-outline-danger justify-content-md-end" data-bs-toggle="modal"
                     data-bs-target="#confirmDeleteModal{{consulta.id}}">Eliminar
                     </button>

@@ -1,3 +1,10 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set contenido_create = validar_permiso('contenido_create') %}
+{% set contenido_index = validar_permiso('contenido_index') %}
+{% set contenido_show = validar_permiso('contenido_show') %}
+{% set contenido_destroy = validar_permiso('contenido_destroy') %}
+{% set contenido_update = validar_permiso('contenido_update') %}
+
 {% extends 'layout.html' %}
 
 {% block title %}Listado de artículos{% endblock %}
@@ -5,14 +12,14 @@
 {% block content %}
 
 <!-- Botón para crear un nuevo artículo. -->
-{% if system_admin or 'contenido_create' in permisos %}
+{% if system_admin or contenido_create %}
 <div class="mb-3">
     <a href="{{ url_for('gestion_articles.create') }}" class="btn btn-success">Crear artículo</a>
 </div>
 {% endif %}
 
 <!-- Tabla con los artículos, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'contenido_index' in permisos %}
+{% if system_admin or contenido_index %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -30,7 +37,7 @@
             <td>{{ article.summary }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if system_admin or 'contenido_show' in permisos %}
+                {% if system_admin or contenido_show %}
                 <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#detallesModal{{ article.id }}">
                     Ver Detalles
@@ -70,7 +77,7 @@
                     </div>
                     
                     <!-- Verifica si el usuario tiene permiso para eliminar un artículo. -->
-                    {% if system_admin or 'contenido_destroy' in permisos %}
+                    {% if system_admin or contenido_destroy %}
                     <!-- Botón para abrir el modal de confirmación -->
                     <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                         data-bs-target="#confirmDeleteModal{{ article.id }}">
@@ -107,7 +114,7 @@
                     {% endif %}
 
                     <!-- Verifica si el usuario tiene permiso para actualizar un artículo. -->
-                    {% if system_admin or 'contenido_update' in permisos %}
+                    {% if system_admin or contenido_update %}
                     <a href="{{ url_for('gestion_articles.update_get', id=article.id) }}"
                         class="btn btn-outline-primary btn-sm">Actualizar artículo</a>
                     {% endif %}

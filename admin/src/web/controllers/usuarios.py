@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template, flash, redirect, url_for, session, jsonify
+from flask import Blueprint, request, render_template, flash, redirect, url_for, jsonify
 from src.core.users.services import services
 from src.core.users.validations import validations
 from src.core.users.models.rol import Rol
@@ -25,14 +25,9 @@ def listar_usuarios():
 
     usuarios = services.obtener_usuarios(query_params)
     roles = services.obtener_roles()
-    email = session.get('user')
-    system_admin = services.es_system_admin(email)
-
-    """Obtención de permisos del usuario actual."""
-    permisos = services.obtener_permisos_usuario(email)
 
     """Renderización de la plantilla."""
-    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin, action='usuarios.listar_usuarios')
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, action='usuarios.listar_usuarios')
 
 
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
@@ -206,14 +201,9 @@ def listar_usuarios_pendientes():
     usuarios = services.obtener_usuarios(query_params)
     
     roles = services.obtener_roles()
-    email = session.get('user')
-    system_admin = services.es_system_admin(email)
-
-    """Obtención de permisos del usuario actual."""
-    permisos = services.obtener_permisos_usuario(email)
 
     """Renderización de la plantilla."""
-    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, permisos=permisos, system_admin=system_admin, action='usuarios.listar_usuarios_pendientes')
+    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, action='usuarios.listar_usuarios_pendientes')
 
 
 @bp_usuarios.route('/aprobar/<int:user_id>', methods=['POST', 'GET'])

@@ -1,3 +1,7 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set miembro_create = validar_permiso('miembro_create') %}
+{% set miembro_update = validar_permiso('miembro_update') %}
+
 {% extends 'layout.html' %}
 
 {% block title %}
@@ -20,7 +24,7 @@
     <!-- Botón para volver al listado. -->
     <a href="{{ url_for('miembros.buscar_miembros') }}" class="btn btn-secondary mt-3">Volver atrás</a>
 </div>
-{% if 'miembro_create' or 'miembro_update' in permisos %}
+{% if miembro_create or miembro_update in permisos %}
 <form action="{{ url_for('miembros.crear_miembro_post', **request.args) if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="nombre" class="form-label">Nombre</label>
@@ -166,11 +170,11 @@
           </div>
     </div>
     {%if miembro %}
-        {% if 'miembro_update' in permisos and miembro or system_admin%}
+        {% if miembro_update and miembro or system_admin%}
         <button type="submit" class="btn btn-primary">Actualizar información del miembro</button>
         {% endif %}
     {% else %}
-        {% if 'miembro_create' in permisos and not miembro or system_admin%}
+        {% if miembro_create and not miembro or system_admin%}
             <button type="submit" class="btn btn-primary">Crear miembro</button>
         {% endif %}
     {% endif %}

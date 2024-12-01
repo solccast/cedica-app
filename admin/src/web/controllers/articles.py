@@ -1,6 +1,6 @@
 from flask import Blueprint, request, redirect, url_for, flash, render_template, session
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email
+from src.core.users.services.services import obtener_usuario_email
 from src.core.board import validations
 from src.core import board
 
@@ -14,15 +14,7 @@ def index():
     query = request.args.to_dict()
     articles = board.list_articles(author=request.args.get('author'), published_from=request.args.get('published_from'), published_to=request.args.get('published_to'), page=request.args.get('page'), per_page=request.args.get('per_page'))
 
-    """Obtener datos del usuario."""
-    email = session.get('user')
-    usuario_actual = obtener_usuario_email(email)
-    system_admin = usuario_actual.rol.nombre == "System Admin"
-
-    """Obtención de permisos del usuario actual."""
-    permisos = obtener_permisos_usuario(email)
-
-    return render_template('articulos/listar_articulos.html', articles=articles, query=query, permisos=permisos, system_admin=system_admin)
+    return render_template('articulos/listar_articulos.html', articles=articles, query=query)
 
 
 @bp_gestion_articles.get('/update/<int:id>')

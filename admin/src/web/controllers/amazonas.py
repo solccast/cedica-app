@@ -1,9 +1,8 @@
 from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas import gestionar_permisos, list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
 from src.web.helpers.amazonas import validate_fields, list_amazons as get_amazons, get_data_by_amazona
-from flask import Blueprint, render_template, request, redirect, flash, url_for, session
+from flask import Blueprint, render_template, request, redirect, flash, url_for
 from src.core.amazonas import amazonas, delete_amazona, find_amazona_by_id, update_amazona
-from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
@@ -13,10 +12,7 @@ def modulo_amazonas():
     """
     Retorna el template del modulo de amazonas
     """
-    email = session.get("user")
-    permisos = obtener_permisos_usuario(email)
-    system_admin = es_system_admin(email)
-    return render_template("amazonas/amazon_and_riders.html", permisos=permisos, system_admin=system_admin)
+    return render_template("amazonas/amazon_and_riders.html")
 
 
 

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash, session, jsonify
+from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
 from src.core import equipo
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo.miembro import Condicion   
@@ -24,10 +24,7 @@ def ver_miembro(id):
         return redirect(url_for("miembros.buscar_miembros"))
     
     detalle = ["Nombre", "Apellido", "DNI", "Email", "Domicilio", "Localidad", "Telefono", "Fecha de Inicio", "Fecha de Cese", "Contacto de Emergencia", "Profesion", "Puesto Laboral", "Obra Social", "Nro de Afiliado", "Condicion", "Activo"]
-    email = session.get("user")
-    permisos = services.obtener_permisos_usuario(email)
-    system_admin = services.obtener_usuario_email(email).rol.nombre == "System Admin"
-    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle, permisos=permisos, system_admin=system_admin)
+    return render_template("miembros/ver_miembro.html", miembro=miembro, headers=headers, detalle=detalle)
 
 
 @bp_miembros.get("/crear")
@@ -40,19 +37,13 @@ def crear_miembro():
     puestos = PuestoLaboral
     condicion = Condicion
 
-    usuario_actual = services.obtener_usuario_email(session.get("user"))
-    system_admin = usuario_actual.rol.nombre == "System Admin"
-
-    permisos = services.obtener_permisos_usuario(session.get("user"))
     queryparams = request.args.to_dict()
     return render_template("miembros/crear_usuario.html", 
                            profesiones=profesiones, 
                            condicion=condicion, 
                            puestos=puestos, 
                            miembro=None, 
-                           permisos=permisos, 
-                           **queryparams, 
-                           system_admin=system_admin)
+                           **queryparams)
 
 
 @bp_miembros.post("/crear")
@@ -136,17 +127,12 @@ def editar_miembro(id):
     puestos = PuestoLaboral
     condicion = Condicion
     miembro = equipo.find_miembro_by_id(id)
-    permisos = services.obtener_permisos_usuario(session.get("user"))
-    usuario_actual=services.obtener_usuario_email(session.get("user"))
-    system_admin = usuario_actual.rol.nombre == "System Admin"
 
     return render_template("miembros/crear_usuario.html", 
                             profesiones=profesiones, 
                             condicion=condicion, 
                             puestos=puestos, 
-                            miembro=miembro, 
-                            permisos=permisos, 
-                            system_admin=system_admin)
+                            miembro=miembro)
 
 
 @bp_miembros.post("/editar/<int:id>")
@@ -320,19 +306,13 @@ def buscar_miembros():
     headers = ["Nombre", "Apellido","Email","DNI" ,"Puesto laboral", "Activo" ,"Miembro creado",""]
     usuarios_disponibles = services.obtener_usuarios_sin_miembro()
 
-    usuario_actual = services.obtener_usuario_email(session.get("user"))
-    permisos = services.obtener_permisos_usuario(session.get("user"))
-    system_admin = usuario_actual.rol.nombre == "System Admin"
-
-    return render_template("miembros/lista.html", 
-        permisos=permisos,
+    return render_template("miembros/lista.html",
         controlador="miembros.buscar_miembros" ,
         miembros=resultado, 
         query=queryparams, 
         headers=headers, 
         puestos=puestos, 
-        usuarios_disponibles=usuarios_disponibles, 
-        system_admin=system_admin)
+        usuarios_disponibles=usuarios_disponibles)
 
 
 @bp_miembros.post("/bloquear_desbloquear/<int:miembro_id>")

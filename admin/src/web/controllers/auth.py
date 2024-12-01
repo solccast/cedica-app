@@ -44,10 +44,8 @@ def login_with_google_callback():
 
     session["user"] = user_info["email"]
     flash("Bienvenido, la sesión se inició correctamente", "success")
-    permisos = services.obtener_permisos_usuario(session.get("user"))
-    system_admin = services.es_system_admin(session.get("user"))
 
-    return render_template('home.html', permisos=permisos, system_admin=system_admin)
+    return render_template('home.html')
 
 
 @bp_auth.post("/")
@@ -75,9 +73,7 @@ def authenticate():
     flash("Bienvenido, la sesión se inició correctamente", "success")
 
     """Renderización del HTML."""
-    permisos = services.obtener_permisos_usuario(session.get("user"))
-    system_admin = services.es_system_admin(session.get("user"))
-    return render_template('home.html', permisos=permisos, system_admin=system_admin)
+    return render_template('home.html')
 
 
 @bp_auth.get("/salir")

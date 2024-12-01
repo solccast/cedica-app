@@ -1,8 +1,7 @@
-from flask import Blueprint, request, render_template, session, flash, redirect, url_for
+from flask import Blueprint, request, render_template, flash, redirect, url_for
 from src.core.cobros.services import services
 from src.core.cobros.validations import validations
 from src.core.users.decorators.decorators import tiene_permiso
-from src.core.users.services.services import obtener_usuario_email, obtener_permisos_usuario
 from src.core.cobros.models.cobro import MedioDePagoEnum
 
 """Definición del blueprint."""
@@ -29,18 +28,12 @@ def listar_cobros():
     try:
         validations.validar_filtro_fecha(query_params.get('fecha_inicio'), query_params.get('fecha_fin'))
         cobros = services.obtener_cobros(query_params)
-        email = session.get('user')
-        usuario_actual = obtener_usuario_email(email)
-        system_admin = usuario_actual.rol.nombre == "System Admin"
-
-        """Obtención de permisos del usuario actual."""
-        permisos = obtener_permisos_usuario(email)
 
         """Obtención de los medios de pago."""
         medios = MedioDePagoEnum
 
         """Renderización de la plantilla."""
-        return render_template('cobros/listar_cobros.html', cobros=cobros, permisos=permisos, system_admin=system_admin, medios=medios)
+        return render_template('cobros/listar_cobros.html', cobros=cobros, medios=medios)
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')

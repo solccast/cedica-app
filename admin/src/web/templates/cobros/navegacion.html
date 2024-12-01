@@ -1,3 +1,6 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set cobros_create = validar_permiso('cobros_create') %}
+
 {% extends 'layout.html' %}
 
 {% block title %}Listado de cobros{% endblock %}
@@ -56,7 +59,7 @@
 
         <div class="col-md-6 d-flex align-items-end">
             <button type="submit" class="btn btn-primary me-2">Buscar cobros</button>
-            {% if system_admin or 'cobros_create' in permisos %}
+            {% if system_admin or cobros_create %}
             <a class="btn btn-success" href="{{ url_for('cobros.crear_cobro', **request.args) }}">Crear cobros</a>
             {% endif %}
         </div>

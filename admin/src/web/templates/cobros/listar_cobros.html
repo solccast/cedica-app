@@ -1,8 +1,14 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set cobros_index = validar_permiso('cobros_index') %}
+{% set cobros_show = validar_permiso('cobros_show') %}
+{% set cobros_destroy = validar_permiso('cobros_destroy') %}
+{% set cobros_update = validar_permiso('cobros_update') %}
+
 {% extends 'cobros/navegacion.html' %}
 
 {% block listado %}
 <!-- Tabla de cobros, junto a los botones con el resto de operaciones. -->
-{% if system_admin or 'cobros_index' in permisos %}
+{% if system_admin or cobros_index %}
 <table class="table table-striped">
     <thead>
         <tr>
@@ -23,7 +29,7 @@
             <td>{{ cobro.miembro.apellido }}</td>
             <td>
                 <!-- Verifica si el usuario tiene permiso para ver detalles. -->
-                {% if system_admin or 'cobros_show' in permisos %}
+                {% if system_admin or cobros_show %}
                 <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#detallesModal{{ cobro.id }}">
                     Ver Detalles
@@ -59,7 +65,7 @@
                 {% endif %}
 
                 <!-- Verifica si el usuario tiene permiso para eliminar un cobro. -->
-                {% if system_admin or 'cobros_destroy' in permisos %}
+                {% if system_admin or cobros_destroy %}
                 <!-- Botón para abrir el modal de confirmación -->
                 <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                     data-bs-target="#confirmDeleteCobroModal{{ cobro.id }}">
@@ -94,7 +100,7 @@
                 {% endif %}
 
                 <!-- Verifica si el usuario tiene permiso para actualizar un cobro. -->
-                {% if system_admin or 'cobros_update' in permisos %}
+                {% if system_admin or cobros_update %}
                 <a href="{{ url_for('cobros.actualizar_cobro', cobro_id=cobro.id, **request.args) }}"
                     class="btn btn-outline-primary btn-sm">Actualizar cobro</a>
                 {% endif %}

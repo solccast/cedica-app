@@ -1,10 +1,9 @@
-from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify, session, send_file, current_app
+from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify, send_file, current_app
 from src.core.horses.services.services import (
     crear_caballo, obtener_caballos, obtener_caballo_id, actualizar_caballo, eliminar_caballo, eliminar_documento_caballo, filtrar_documentos_caballo
 )
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.horses.validations.validations import validar_caballo
-from src.core.users.services.services import obtener_permisos_usuario, es_system_admin
 import io
 from src.core.database import db
 from src.core.horses.documentos.documento import Documento
@@ -54,15 +53,10 @@ def listar_caballos():
         query = obtener_caballos(filtros)
         caballos = query.paginate(page=page, per_page=per_page, error_out=False)
 
-        email = session.get("user")
-        permisos = obtener_permisos_usuario(email)
-        system_admin = es_system_admin(email)
         return render_template(
             'caballos/list_caballos.html',
             caballos=caballos.items,
-            pagination=caballos,
-            permisos=permisos,
-            system_admin=system_admin
+            pagination=caballos
         )
     except Exception as e:
         print(f"Error al listar caballos: {e}")
@@ -139,10 +133,7 @@ def detalle_caballo(id):
         flash("Caballo no encontrado", "danger")
         return redirect(url_for('caballos.listar_caballos'))
     
-    email = session.get("user")
-    permisos = obtener_permisos_usuario(email)
-    system_admin = es_system_admin(email)
-    return render_template('caballos/detalle_caballo.html', caballo=caballo, permisos=permisos, system_admin=system_admin)
+    return render_template('caballos/detalle_caballo.html', caballo=caballo)
 
 # Ruta para editar un caballo existente
 @bp_caballos.get('/<int:id>/editar')
@@ -152,11 +143,8 @@ def editar_caballo(id):
     if not caballo:
         flash("Caballo no encontrado", "danger")
         return redirect(url_for('caballos.listar_caballos'))
-    
-    email = session.get("user")
-    permisos = obtener_permisos_usuario(email)
-    system_admin = es_system_admin(email)
-    return render_template('caballos/editar_caballo.html', caballo=caballo, permisos=permisos, system_admin=system_admin)
+
+    return render_template('caballos/editar_caballo.html', caballo=caballo)
 
 @bp_caballos.post('/<int:id>/editar')
 @tiene_permiso('ecuestre_update')

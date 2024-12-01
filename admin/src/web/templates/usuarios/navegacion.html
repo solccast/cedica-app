@@ -1,3 +1,6 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set user_new = validar_permiso('user_new') %}
+
 {% extends 'layout.html' %}
 
 {% block title %}Listado de usuarios{% endblock %}
@@ -47,7 +50,7 @@
         <button type="submit" class="btn btn-primary">Buscar</button>
     </div>
     <!-- Verifica si el usuario tiene permiso para crear un usuario. -->
-    {% if system_admin or 'user_new' in permisos %}
+    {% if system_admin or user_new %}
         {%if action == "usuarios.listar_usuarios" %}
             <div class="col-md-1">
                 <a class="btn btn-success" href="{{ url_for('usuarios.crear_usuario', **request.args) }}">Crear</a>

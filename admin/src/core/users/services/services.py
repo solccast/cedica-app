@@ -253,3 +253,9 @@ def obtener_rol(rol_id):
 def obtener_usuario_email_repetido(email, user_id):
     """Retorna el usuario con el email solicitado pero que no sea el usuario actual."""
     return Usuario.query.filter(Usuario.email == email, Usuario.id != user_id).first()
+
+
+def validar_permiso(permiso):
+    """Verifica si el usuario tiene el permiso solicitado."""
+    permisos_usuario = obtener_permisos_usuario(session.get('user'))
+    return permiso in permisos_usuario

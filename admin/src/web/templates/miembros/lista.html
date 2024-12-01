@@ -1,3 +1,10 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set miembro_index = validar_permiso('miembro_index') %}
+{% set miembro_create = validar_permiso('miembro_create') %}
+{% set miembro_show = validar_permiso('miembro_show') %}
+{% set miembro_update = validar_permiso('miembro_update') %}
+{% set miembro_destroy = validar_permiso('miembro_destroy') %}
+
 {% extends 'layout.html' %}
 {% block title %} Listado de miembros {% endblock %}
 
@@ -11,12 +18,12 @@
 {% block content %}
 {% include 'miembros/buscador.html' %}
 
-{% if system_admin or 'miembro_index' in permisos %}
+{% if system_admin or miembro_index %}
 <div class="col-md-8">
 <h1>Listado de miembros</h1>
 </div>
 <div class="col-md-4 align-self-end ms-2">
-{%if system_admin or 'miembro_create' in permisos%}
+{%if system_admin or miembro_create %}
 <form action="{{url_for('miembros.crear_miembro')}}" method="get">
   <button type="submit" class="btn btn-success">Crear nuevo miembro</button>
 </form>
@@ -43,13 +50,13 @@
         <td>{{miembro.created_at.strftime('%d-%m-%Y') }}</td>
         <td>
           <div class="d-flex column-gap-2">
-              {% if 'miembro_show' in permisos or system_admin %}
+              {% if miembro_show or system_admin %}
               <form action="{{url_for('miembros.ver_miembro', id=miembro.id)}}" method="get">
                 <button type="submit" class="btn btn-outline-primary btn-sm">Ver</button>
               </form>
               {% endif %}
     
-              {%if 'miembro_update' in permisos or system_admin%}
+              {%if miembro_update or system_admin%}
               <form action="{{url_for('miembros.editar_miembro', id=miembro.id)}}" method="get">
                 <button type="submit" class="btn btn-outline-primary btn-sm">Editar datos</button>
               </form>
@@ -100,7 +107,7 @@
               </div>
               
     
-              {%if 'miembro_destroy' in permisos or system_admin%}
+              {%if miembro_destroy or system_admin%}
               <!-- Botón para abrir el modal de confirmación -->
               <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
               data-bs-target="#confirmDeleteModal{{ miembro.id }}">
