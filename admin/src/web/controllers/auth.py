@@ -42,7 +42,7 @@ def login_with_google_callback():
         flash("Usuario bloqueado, contáctese con el administrador", "danger")
         return redirect(url_for("auth.login"))
 
-    session["user"] = user_info["email"]
+    session["user"] = user.id
     flash("Bienvenido, la sesión se inició correctamente", "success")
 
     return render_template('home.html')
@@ -69,7 +69,7 @@ def authenticate():
         return redirect(url_for("auth.login"))
         
     """Almacenamiento de la sesión del usuario."""
-    session["user"] = user.email
+    session["user"] = user.id
     flash("Bienvenido, la sesión se inició correctamente", "success")
 
     """Renderización del HTML."""

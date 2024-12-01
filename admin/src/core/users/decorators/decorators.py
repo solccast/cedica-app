@@ -1,7 +1,7 @@
 from functools import wraps
 from flask import redirect, url_for, session, flash
 from src.core.users.models.usuario import Usuario
-from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email
+from src.core.users.services.services import obtener_permisos_usuario, obtener_usuario_email, obtener_usuario_id
 from src.web.controllers.auth import bp_auth
 
 def tiene_permiso(permiso):
@@ -10,9 +10,9 @@ def tiene_permiso(permiso):
         @wraps(f)
         def funcion_decorada(*args, **kwargs):
             """Busco al usuario a partir de su sesión."""
-            email = session.get('user')
-            if email:
-                usuario = obtener_usuario_email(email)
+            id = session.get('user')
+            if id:
+                usuario = obtener_usuario_id(id)
             else:
                 usuario = None
 
