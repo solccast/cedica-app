@@ -1,7 +1,8 @@
 from src.core.database import db
 from src.core.payments.models.pay import Pago
+from src.core import constants
 
-def obtener_pagos(filtros, page=1, per_page=10):
+def obtener_pagos(filtros, page=1, per_page=constants.PER_PAGE):
     query = db.session.query(Pago)
     
     # Filtrar por rango de fechas

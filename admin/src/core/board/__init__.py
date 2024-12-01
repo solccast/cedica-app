@@ -1,6 +1,7 @@
 from flask import session
 from src.core.board.article import Article
 from src.core.database import db
+from src.core import constants
 from datetime import datetime
 
 
@@ -70,7 +71,7 @@ def delete_article(article):
     db.session.commit()
 
 
-def buscar_por_estado(estado, num_page=1, per_page=5):
+def buscar_por_estado(estado, num_page=1, per_page=constants.PER_PAGE):
     """Filtra amazonas por nombre con paginación y ordenación."""
     query = Article.query.filter(Article.state.ilike(f"%{estado}%"))
     return query.paginate(page=num_page, per_page=per_page)

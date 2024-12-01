@@ -30,7 +30,10 @@ def tiene_permiso(permiso):
 
             """Verifico si tiene el permiso solicitado."""
             if permiso not in permisos:
-                flash(f'No tiene los permisos necesarios para acceder.', 'danger')
+                del session["user"]
+                """Limpieza de la sesión."""
+                session.clear()
+                flash("No tienes permisos para acceder a esta página", "danger")
                 return redirect(url_for('auth.login'))
 
             return f(*args, **kwargs)

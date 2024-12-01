@@ -9,7 +9,7 @@ from src.core.database import db
 from src.core.horses.documentos.documento import Documento
 from src.web.controllers.documento import crear_documento_archivo, crear_documento_enlace
 from src.web.storage import storage
-
+from src.core import constants
 
 bp_caballos = Blueprint('caballos', __name__, url_prefix='/caballos')
 
@@ -39,7 +39,7 @@ def documentos_caballo(id):
 @tiene_permiso('ecuestre_index')
 def listar_caballos():
     page = request.args.get('page', 1, type=int)  # Página actual
-    per_page = 5  # Número de caballos por página
+    per_page = constants.PER_PAGE  # Número de caballos por página
 
     filtros = {
         'nombre': request.args.get('nombre', '').strip(),
