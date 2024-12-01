@@ -8,15 +8,15 @@
     <form method="POST" action="{{ url_for('usuarios.crear_usuario', **request.args) }}">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" placeholder="Email" required>
+            <input type="email" class="form-control" id="email" name="email" placeholder="Email" maxlength="120" required>
         </div>
         <div class="mb-3">
             <label for="alias" class="form-label">Alias</label>
-            <input type="text" class="form-control" id="alias" name="alias" placeholder="Alias" required>
+            <input type="text" class="form-control" id="alias" name="alias" placeholder="Alias" maxlength="120" required>
         </div>
         <div class="mb-3">
             <label for="password" class="form-label">Contraseña</label>
-            <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" minlength="5" maxlength="64" required>
         </div>
         <div class="mb-3">
             <label for="bloqueado" class="form-label">Bloqueado</label>

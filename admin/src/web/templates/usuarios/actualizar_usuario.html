@@ -15,15 +15,15 @@
     <form method="POST" action="{{ url_for(action, user_id=usuario.id, **request.args) }}">
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" id="email" value="{{ usuario.email }}" required {% if action=="usuarios.aprobar_usuario" %} readonly {%endif%}>
+            <input type="email" name="email" class="form-control" id="email" value="{{ usuario.email }}" maxlength="120" required {% if action=="usuarios.aprobar_usuario" %} readonly {%endif%}>
         </div>
         <div class="mb-3">
             <label for="alias" class="form-label">Alias</label>
-            <input type="text" name="alias" class="form-control" id="alias" {%if usuario.alias %} value="{{ usuario.alias }}" {%endif%} required>
+            <input type="text" name="alias" class="form-control" id="alias" {%if usuario.alias %} value="{{ usuario.alias }}" {%endif%} maxlength="120" required>
         </div>
         <div class="mb-3">
             <label for="password" class="form-label">Contraseña {%if not action == 'usuarios.aprobar_usuario' %}(dejar vacío si no se cambia) {%endif%}</label>
-            <input type="password" name="password" class="form-control" id="password" {%if action =='usuarios.aprobar_usuario' %} required minlength="5" maxlength="256" {%endif%}>
+            <input type="password" name="password" class="form-control" id="password" {%if action =='usuarios.aprobar_usuario' %} required minlength="5" maxlength="64" {%endif%}>
         </div>
         <div class="mb-3">
             <label for="bloqueado" class="form-label">Bloqueado</label>
