@@ -2,6 +2,8 @@ from src.core.equipo.miembro import Miembro, Profesion, PuestoLaboral, Condicion
 from src.core.database import db
 from src.core.users.services import services
 from src.core import constants
+from sqlalchemy import func
+
 
 def create_miembro(**kwargs):
     """
@@ -222,3 +224,14 @@ def bloquear_desbloquear_miembro(id):
     db.session.commit()
 
     return miembro
+
+
+#Funciones asociadas al módulo de estadísticas
+def count_total_members():
+    """Retorna el total de usuarios registrados."""
+    return db.session.query(func.count(Miembro.id)).scalar()
+
+
+def count_members_by_condition(condition):
+    """Retorna el número de usuarios basado en una condición."""
+    return db.session.query(func.count(Miembro.id)).filter(condition).scalar()

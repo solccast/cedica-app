@@ -1,9 +1,10 @@
 
-from src.core.horses.models.horse import Caballo
+from src.core.equipo import count_members_by_condition, count_total_members
 from src.core.users.models.usuario import Usuario
-from sqlalchemy import func, desc, case
-from src.core.amazonas.amazonas import db, Amazona, Propuesta_Institucional
 from src.core.equipo.miembro import Condicion, Miembro
+from src.core.amazonas import get_by_discapacidad, get_by_job_ranking, get_becados, get_total, get_pensionados_total, get_by_deuda, get_by_obra_social
+from src.core.users.services.services import count_users_by_condition, count_total_users
+from src.core.horses.services.services import count_total_horses
 
 
 def get_data():
@@ -18,25 +19,13 @@ def get_data():
 
 
 def get_disc_by_JA():
-    discapacidades = (
-        db.session.query(Amazona.tipo_disc, func.count(Amazona.id))
-        .filter(Amazona.certificado_discapacidad == True)
-        .group_by(Amazona.tipo_disc)
-        .all()
-    )
-    
+    discapacidades = (get_by_discapacidad())
     return {tipo: count for tipo, count in discapacidades}
 
 
 def get_job_ranking_by_JA():
     """Ranking de las propuestas de trabajo más solicitadas"""
-    trabajos_ranking = (
-    db.session.query(Amazona.trabajo_profesion, func.count(Amazona.id))
-    .filter(Amazona.trabajo_profesion.in_(Propuesta_Institucional.valores()))
-    .group_by(Amazona.trabajo_profesion)
-    .order_by(desc(func.count(Amazona.id)))
-    .all()
-    )
+    trabajos_ranking = (get_by_job_ranking())
     return {trabajo: count for trabajo, count in trabajos_ranking}
 
 
@@ -45,25 +34,20 @@ def get_JA_by_grant():
     Result[0]: Cantidad de becados.
     Result[1]: Cantidad de no becados.
     """
-    beca_data = (
-    db.session.query(
-        func.sum(case((Amazona.posee_beca == True, 1), else_=0)).label('becados'),
-        func.sum(case((Amazona.posee_beca == False, 1), else_=0)).label('no_becados')
-    ).one()
-    )
+    beca_data = (get_becados())
     return [beca_data.becados, beca_data.no_becados]
 
 
 def users_and_horses_data():
     """Obtengo data referida a usuarios, miembros y equinos para mostrar en el módulo estadísticas"""
     # Total de equinos registrados
-    total_equinos = db.session.query(func.count(Caballo.id)).scalar()
+    total_equinos = count_total_horses()
     # Total de usuarios registrados y los activos
-    total_usuarios = db.session.query(func.count(Usuario.id)).scalar()
-    usuarios_activos = db.session.query(func.count(Usuario.id)).filter(Usuario.bloqueado == False).scalar()
+    total_usuarios = count_total_users()
+    usuarios_activos = count_users_by_condition(Usuario.bloqueado == False)
     # Total de miembros registrados y los becados
-    total_miembros = db.session.query(func.count(Miembro.id)).scalar()
-    miembros_condicion = db.session.query(func.count(Miembro.id)).filter(Miembro.condicion == Condicion.PERSONAL_RENTADO).scalar()
+    total_miembros = count_total_members()
+    miembros_condicion = count_members_by_condition(Miembro.condicion == Condicion.PERSONAL_RENTADO)
     return {
         "total_equinos": total_equinos,
         "total_usuarios": total_usuarios,
@@ -73,13 +57,9 @@ def users_and_horses_data():
     }
 
 
-def obtener_total_amazonas():
-    """Obtiene el total de amazonas."""
-    return db.session.query(func.count(Amazona.id)).scalar()
-
 def obtener_pensionadas_y_no_pensionadas(total_amazonas):
     """Obtiene la cantidad y el porcentaje de amazonas pensionadas y no pensionadas."""
-    pensionadas = db.session.query(func.count(Amazona.id)).filter_by(posee_pension=True).scalar()
+    pensionadas = get_pensionados_total()
     no_pensionadas = total_amazonas - pensionadas
     porcentaje_pensionadas = (pensionadas / total_amazonas * 100) if total_amazonas > 0 else 0
     return {
@@ -90,30 +70,29 @@ def obtener_pensionadas_y_no_pensionadas(total_amazonas):
 
 def obtener_amazonas_por_obra_social(total_amazonas):
     """Obtiene la cantidad y porcentaje de amazonas por cada obra social."""
-    obra_sociales = db.session.query(Amazona.obra_social, func.count(Amazona.id)).group_by(Amazona.obra_social).all()
+    obras_sociales = get_by_obra_social()
     porcentaje_obra_social = {
-        obra: (count / total_amazonas * 100) if total_amazonas > 0 else 0 for obra, count in obra_sociales
+        obra: (count / total_amazonas * 100) if total_amazonas > 0 else 0 for obra, count in obras_sociales
     }
     return {
-        'obra_sociales': obra_sociales,
+        'obra_sociales': obras_sociales,
         'porcentaje_obra_social': porcentaje_obra_social
     }
 
 
 def obtener_deudoras_y_no_deudoras(total_amazonas):
     """Obtiene la cantidad y el porcentaje de amazonas deudoras y no deudoras."""
-    deudoras = db.session.query(func.count(Amazona.id)).filter_by(tiene_deuda=True).scalar()
-    no_deudoras = total_amazonas - deudoras
+    deudoras = get_by_deuda()
     porcentaje_deudoras = (deudoras / total_amazonas * 100) if total_amazonas > 0 else 0
     return {
         'deudoras': {'cantidad': deudoras, 'porcentaje': round(porcentaje_deudoras, 2)},
-        'no_deudoras': no_deudoras
+        'no_deudoras': total_amazonas - deudoras
     }
 
 
 def get_amazonas_stats():
     """Compone los datos de amazonas combinando las funciones auxiliares."""
-    total_amazonas = obtener_total_amazonas()
+    total_amazonas = get_total()
     datos_pensionadas = obtener_pensionadas_y_no_pensionadas(total_amazonas)
     datos_obra_social = obtener_amazonas_por_obra_social(total_amazonas)
     datos_deudoras = obtener_deudoras_y_no_deudoras(total_amazonas)

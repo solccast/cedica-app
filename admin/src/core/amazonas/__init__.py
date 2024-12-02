@@ -2,6 +2,7 @@ from src.core.amazonas.amazonas import Amazona
 from src.core.database import db
 from .amazonas import Propuesta_Institucional
 from src.core import constants
+from sqlalchemy import func, desc, case
 
 def create_amazona(**kwargs):
     """Crear Amazona"""
@@ -11,7 +12,7 @@ def create_amazona(**kwargs):
     return amazona
 
 
-def list_amazonas(num_page, per_page):
+def list_amazonas(num_page, per_page=constants.PER_PAGE):
     """Lista Amazonas"""
     return Amazona.query.paginate(page=num_page, per_page=per_page)
 
@@ -74,7 +75,7 @@ def buscar_por_dni(dni, num_page=1, per_page=constants.PER_PAGE, orden=None):
     return query.paginate(page=num_page, per_page=per_page)
 
 
-def buscar_por_tipo(tipo, valor, num_page=1, per_page=5, orden=None):
+def buscar_por_tipo(tipo, valor, num_page=1, per_page=constants.PER_PAGE, orden=None):
     """
     Filtra amazonas según el tipo con paginación y ordenación.
     El match generado por el sig. diccionario lo define la función list_and_filters en helpers/amazonas.py,
@@ -106,4 +107,43 @@ def ordenar_por_campo(query, campo, orden):
 
 
 def get_propuestas_laborales():
+    """Retorna los valores de las propuestas institucionales ofrecidas"""
     return Propuesta_Institucional.valores()
+
+
+#Funciones relacionadas al módulo de estadísticas
+
+def get_by_discapacidad():
+    """Retorna los J/A agrupados por la discapacidad (si es que posee)"""
+    return db.session.query(Amazona.tipo_disc, func.count(Amazona.id)).filter(Amazona.certificado_discapacidad == True).group_by(Amazona.tipo_disc).all()
+
+
+def get_by_job_ranking():
+    """Retorna los J/A agrupados por el rol profesional que cumplen en la institución"""
+    return db.session.query(Amazona.trabajo_profesion, func.count(Amazona.id)).filter(Amazona.trabajo_profesion.in_(Propuesta_Institucional.valores())).group_by(Amazona.trabajo_profesion).order_by(desc(func.count(Amazona.id))).all()
+
+
+def get_becados():
+    """Retorna el total de J/A becados y no becados"""
+    return db.session.query(
+        func.sum(case((Amazona.posee_beca == True, 1), else_=0)).label('becados'),
+        func.sum(case((Amazona.posee_beca == False, 1), else_=0)).label('no_becados')
+    ).one()
+    
+
+def get_total():
+    """Retorna el total de J/A"""
+    return db.session.query(func.count(Amazona.id)).scalar()
+    
+
+def get_pensionados_total():
+    """Retorna el total de J/A que poseen algún tipo de pensión"""
+    return db.session.query(func.count(Amazona.id)).filter_by(posee_pension=True).scalar()
+
+
+def get_by_obra_social():
+    """Retorna las amazonas agrupadas por la obra social que poseen"""
+    return db.session.query(Amazona.obra_social, func.count(Amazona.id)).group_by(Amazona.obra_social).all()
+
+def get_by_deuda():
+    return db.session.query(func.count(Amazona.id)).filter_by(tiene_deuda=True).scalar()

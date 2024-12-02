@@ -4,7 +4,7 @@ from src.core.users.models.rol import Rol
 from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
 from flask import session
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, func
 from src.core import constants
 
 
@@ -260,3 +260,15 @@ def validar_permiso(permiso):
     """Verifica si el usuario tiene el permiso solicitado."""
     permisos_usuario = obtener_permisos_usuario(session.get('user'))
     return permiso in permisos_usuario
+
+
+# Funciones asociadas al módulo de estadísticas
+def count_total_users():
+    """Retorna el total de usuarios registrados."""
+    return db.session.query(func.count(Usuario.id)).scalar()
+
+
+@staticmethod
+def count_users_by_condition(condition):
+    """Retorna el número de usuarios basado en una condición."""
+    return db.session.query(func.count(Usuario.id)).filter(condition).scalar()

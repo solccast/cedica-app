@@ -45,8 +45,8 @@ def list_amazons(num_page):
     return list_amazonas(num_page=num_page, per_page=5)
 
 
-def filter_by(nombre, num_page, per_page, tipo, orden):
-    filtered = buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
+def filter_by(nombre, num_page, tipo, orden):
+    filtered = buscar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, orden=orden)
     return filtered
 
 

@@ -34,7 +34,7 @@ def manage_amazonas():
     try:
         if nombre or tipo:  # Solo validar si hay un nombre o tipo
             if filtros_validos(nombre, tipo, orden):
-                amazonas = filter_by(nombre=nombre, tipo=tipo, num_page=num_page, per_page=5, orden=orden)
+                amazonas = filter_by(nombre=nombre, tipo=tipo, num_page=num_page, orden=orden)
                 if not amazonas.items:
                     flash("No se encontró ningún jinete/amazona con dichas características.")
             else:

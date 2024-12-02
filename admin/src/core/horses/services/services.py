@@ -4,6 +4,7 @@ from src.core.horses.validations.validations import validar_caballo
 from src.core.horses.documentos.documento import Documento
 from datetime import datetime
 from src.web.storage import storage
+from sqlalchemy import func
 
 def obtener_caballos(filtros):
     try:
@@ -128,5 +129,12 @@ def eliminar_documento_caballo(doc_id):
     db.session.delete(documento)
     db.session.commit()
 
+
 def get_caballos():
     return db.session.query(Caballo).all()
+
+
+#Función relacionada al módulo de estadísticas
+def count_total_horses():
+    """Retorna el total de usuarios registrados."""
+    return db.session.query(func.count(Caballo.id)).scalar()

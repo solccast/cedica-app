@@ -74,14 +74,17 @@ def create_app(env="production", static_folder="../../static"):
     #Comandos.
     @app.cli.command(name="reset-db")
     def reset_db():
+        """Reinicia la BBDD eliminando los datos almacenados y volviendo a generar la BBDD"""
         database.reset()
 
     @app.cli.command(name="crear-tablas")
     def crear_tablas():
+        """Genera las tablas necesarias para permitir poder cargar los datos iniciales con el comando seed-basic"""
         cargar_datos_iniciales()
 
     @app.cli.command(name="seed-basic")
     def seed_basic():
+        """Generamos datos de prueba para poder probar la plataforma cargando la BBDD"""
         seed.run()
 
     #Error handler.
