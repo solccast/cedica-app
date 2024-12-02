@@ -17,7 +17,7 @@ def index():
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
 
-    consultas = consulta_service.obtener_consultas(estado=queryparams.get('estado'), orden=queryparams.get('orden'), page_num=pagina_actual)
+    consultas = consulta_service.obtener_consultas(estado=queryparams.get('status'), orden=queryparams.get('orden'), page_num=pagina_actual)
     estados = EstadoConsulta
 
     return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=queryparams, controlador='gestion_consultas.index')
