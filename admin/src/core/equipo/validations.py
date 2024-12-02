@@ -49,6 +49,13 @@ def verificar_dni(dni):
     return not bool(equipo.find_miembro_by_dni(dni))
 
 
+def validar_dni(dni):
+    """
+    Valida que el dni sea un número entero y tenga la longitud correcta
+    """
+    return dni.isdigit() and  len(dni) == 8
+
+
 def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
     """
     Valida que la fecha de inicio sea menor a la fecha de cese
@@ -60,10 +67,23 @@ def validar_fechas_inicio_cese(fecha_inicio, fecha_cese):
 
 def validar_formato_email(email):
     """
-    Valida que el email tenga el formato correcto
+    Valida que el email tenga el formato correcto y que no exceda la longitud permitida.
     """
+    if len(email) > 254:  # Longitud total del email
+        return False
+
+    # Dividir en parte local y dominio
+    partes = email.split('@')
+    if len(partes) != 2:
+        return False
+
+    parte_local, dominio = partes
+    if len(parte_local) > 64 or len(dominio) > 255:
+        return False
+
+    # Validar formato general
     return bool(match(
-        "^[(a-z0-9\\-\.)]+@[(a-z0-9\\-\.)]+\.[(a-z)]{2,15}$",
+        r"^[(a-z0-9\-\.)]+@[(a-z0-9\-\.)]+\.[(a-z)]{2,15}$",
         email.lower(),
     ))
 
@@ -87,6 +107,48 @@ def validar_campos_obligatorios(data, campos_opcionales=[]):
     return True
 
 
+def validar_nombre(nombre):
+    """
+    Valida que el nombre no sea una cadena vacía y no supere la cantidad máxima de caracteres.
+    """
+    return nombre != "" and len(nombre) <= 120
+
+
+def validar_apellido(apellido):
+    """
+    Valida que el apellido no sea una cadena vacía y no supere la cantidad máxima de caracteres.
+    """
+    return apellido != "" and len(apellido) <= 120
+
+
+def validar_domicilio(domicilio):
+    """
+    Valida que el domicilio no sea una cadena vacía.
+    """
+    return domicilio != "" and len(domicilio) <= 255
+
+
+def validar_localidad(localidad):
+    """
+    Valida que la localidad no sea una cadena vacía.
+    """
+    return localidad != "" and len(localidad) <= 120
+
+
+def validar_obra_social(obra_social):
+    """
+    Valida que la obra social no supere la cantidad máxima de caracteres.
+    """
+    return obra_social == "" or len(obra_social) <= 120
+
+
+def validar_numero_afiliado(nro_afiliado):
+    """
+    Valida que el número de afiliado sea un número entero.
+    """
+    return nro_afiliado.isdigit() 
+
+
 def validar_crear_miembro(data):
     """
     Validaciones para la creación de un nuevo miembro.
@@ -97,11 +159,29 @@ def validar_crear_miembro(data):
     if not verificar_dni(data['dni']):
         raise ValueError("El DNI ya está registrado.")
     
+    if not validar_dni(data['dni']):
+        raise ValueError("El DNI no tiene un formato válido (8 dígitos).")
+
     if not validar_formato_email(data['email']):
         raise ValueError("El email no tiene un formato válido.")
 
     if not validar_email(data['email']):
         raise ValueError("El email ya está registrado.")
+    
+    if not validar_nombre(data['nombre']) or not validar_nombre(data['apellido']):
+        raise ValueError("El nombre es obligatorio y no debe superar los 120 caracteres.")
+
+    if not validar_apellido(data['apellido']) or not validar_apellido(data['apellido']):
+        raise ValueError("El apellido es obligatorio y no debe superar los 120 caracteres.")
+
+    if not validar_domicilio(data['domicilio']):
+        raise ValueError("El domicilio es obligatorio y no debe superar los 255 caracteres.")
+
+    if not validar_localidad(data['localidad']):
+        raise ValueError("La localidad es obligatoria y no debe superar los 120 caracteres.")
+    
+    if not validar_nombre(data['nombre_contacto_emergencia']):
+        raise ValueError("El nombre de contacto de emergencia es obligatorio y no debe superar los 120 caracteres.")
     
     if not validar_profesion(data['profesion']):
         raise ValueError("La profesión no es válida.")
@@ -118,6 +198,12 @@ def validar_crear_miembro(data):
     if not validar_fechas_inicio_cese(data['fecha_inicio'], data['fecha_cese']):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
 
+    if not validar_obra_social(data['obra_social']):
+        raise ValueError("La obra social no es válida.")
+
+    if not validar_numero_afiliado(data['nro_afiliado']):
+        raise ValueError("El número de afiliado no es válido.")
+
 
 def validar_editar_miembro(miembro, request):
     """
@@ -127,11 +213,20 @@ def validar_editar_miembro(miembro, request):
     if request.form['dni'] != miembro.dni and not verificar_dni(request.form['dni']):
         raise ValueError("El DNI ya está registrado.")
     
+    if not validar_dni(request.form['dni']):
+        raise ValueError("El DNI no tiene un formato válido (8 dígitos).")
+
     if not validar_formato_email(request.form['email']):
         raise ValueError("El email no tiene un formato válido.")
 
     if request.form['email'] != miembro.email and not validar_email(request.form['email']):
         raise ValueError("El email ya está registrado.")
+
+    if not validar_nombre(request.form['nombre']) or not validar_nombre(request.form['nombre_contacto_emergencia']):
+        raise ValueError("El nombre es obligatorio y no debe superar los 120 caracteres.")
+
+    if not validar_apellido(request.form['apellido']):
+        raise ValueError("El apellido es obligatorio y no debe superar los 120 caracteres.")
 
     if not validar_numero_telefono(request.form['telefono']) and not validar_numero_telefono(request.form['telefono_contacto_emergencia']):
         raise ValueError("El número de teléfono no tiene un formato válido.")
@@ -148,6 +243,12 @@ def validar_editar_miembro(miembro, request):
     if not validar_fechas_inicio_cese(request.form['fecha_inicio'], corregir_fecha(request.form['fecha_cese'])):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
 
+    if not validar_obra_social(request.form['obra_social']):
+        raise ValueError("La obra social no es válida.")
+
+    if not validar_numero_afiliado(request.form['nro_afiliado']):
+        raise ValueError("El número de afiliado no es válido.")
+    
 
 def validar_des_asociar_miembro_a_usuario(miembro):
     """

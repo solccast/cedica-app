@@ -28,18 +28,18 @@
 <form action="{{ url_for('miembros.crear_miembro_post', **request.args) if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="nombre" class="form-label">Nombre</label>
-      <input type="text" name="nombre" class="form-control" id="form_nombre" required 
+      <input type="text" name="nombre" class="form-control" id="form_nombre" required maxlength="120"
       value="{{ miembro.nombre if miembro else '' }}">
     </div>
     <div class="mb-3">
       <label for="apellido" class="form-label">Apellido</label>
-      <input type="text" name="apellido" class="form-control" id="form_apellido" required
+      <input type="text" name="apellido" class="form-control" id="form_apellido" required maxlength="120"
       value="{{ miembro.apellido if miembro else '' }}">
     </div>
     <div class="mb-3">
         <label for="DNI" class="form-label">DNI</label>
         <input type="number" name="dni" class="form-control" id="form_dni" required
-        value="{{ miembro.dni if miembro else '' }}" minlength="7"> 
+        value="{{ miembro.dni if miembro else '' }}"  min="0" max="99999999"> 
     </div>
     <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -49,12 +49,12 @@
     <div class="mb-3">
         <label for="domicilio" class="form-label">Domicilio</label>
         <input type="text" name="domicilio" class="form-control" id="form_domicilio" required
-        value="{{ miembro.domicilio if miembro else '' }}">
+        value="{{ miembro.domicilio if miembro else '' }}" maxlength="255">
     </div>
     <div class="mb-3">
         <label for="localidad" class="form-label">Localidad</label>
         <input type="text" name="localidad" class="form-control" id="form_localidad" required
-        value="{{ miembro.localidad if miembro else '' }}">
+        value="{{ miembro.localidad if miembro else '' }}" maxlength="255">
     </div>
     <div class="mb-3">
         <label for="telefono" class="form-label">Telefono</label>
@@ -104,7 +104,7 @@
     <div class="input-group">
         <span class="input-group-text">Contacto de emergencia</span>
         <label for="nombre_contacto_emergencia"></label>
-        <input type="text" class="form-control" placeholder="Nombre del contacto" name="nombre_contacto_emergencia"
+        <input type="text" class="form-control" maxlength="120" placeholder="Nombre del contacto" name="nombre_contacto_emergencia"
         value="{{ miembro.nombre_contacto_emergencia if miembro and miembro.nombre_contacto_emergencia else '' }}">
         <label for="telefono_contacto_emergencia"></label>
         <input type="tel" class="form-control" name="telefono_contacto_emergencia"
@@ -115,12 +115,12 @@
     <div class="mb-3 mt-2">
         <label for="obra_social" class="form-label">Obra social</label>
         <input type="text" class="form-control" id="form_obra_social" name="obra_social" required
-        value="{{ miembro.obra_social if miembro else '' }}">
+        value="{{ miembro.obra_social if miembro else '' }}" maxlength="120">
     </div>
     <div class="mb-3">
         <label for="numero_afiliado" class="form-label">Numero de afiliado</label>
         <input type="number" class="form-control" id="form_numero_afiliado" name="nro_afiliado"
-        value="{{ miembro.nro_afiliado if miembro else '' }}">
+        value="{{ miembro.nro_afiliado if miembro else '' }}" min="0">
     </div>
     <div class="mb-3">
         <p>Condición del miembro del equipo</p>

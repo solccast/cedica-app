@@ -224,7 +224,7 @@ def eliminar_miembro(miembro_id):
         equipo.delete_miembro(miembro_id)
         flash("Miembro eliminado correctamente")
     except Exception as error:
-        flash("No es posible realizar la acción", "danger")
+        flash("No es posible realizar la acción: miembro no encontrado", "danger")
     return redirect(url_for("miembros.buscar_miembros"))
 
 
