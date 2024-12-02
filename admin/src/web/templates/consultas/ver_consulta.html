@@ -22,7 +22,7 @@
     <p class="form-label"><strong>Estado:</strong></p>
     <p>{{ consulta.status.value }}</p>
     {%if consulta.status.value == 'Finalizada'%}
-    <p>Cerrado el: {{consulta.closed_at}}</p>
+    <p>Cerrado el: {{consulta.closed_at.strftime('%d/%m/%Y %H:%M') }}</p>
     {%endif%}
 </div>
 

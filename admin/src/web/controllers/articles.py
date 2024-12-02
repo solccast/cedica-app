@@ -12,7 +12,8 @@ def index():
     """Ruta para obtener el listado de artículos."""
 
     query = request.args.to_dict()
-    articles = board.list_articles(author=request.args.get('author'), published_from=request.args.get('published_from'), published_to=request.args.get('published_to'), page=request.args.get('page'), per_page=request.args.get('per_page'))
+    pagina = int(query.get('page', 1))
+    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina)
 
     return render_template('articulos/listar_articulos.html', articles=articles, query=query)
 
