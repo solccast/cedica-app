@@ -16,7 +16,7 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=10):
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE):
     """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
 
@@ -74,4 +74,4 @@ def delete_article(article):
 def buscar_por_estado(estado, num_page=1, per_page=constants.PER_PAGE):
     """Filtra amazonas por nombre con paginación y ordenación."""
     query = Article.query.filter(Article.state.ilike(f"%{estado}%"))
-    return query.paginate(page=num_page, per_page=per_page)
+    return query.paginate(page=num_page, per_page=per_page, error_out=False)

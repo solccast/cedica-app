@@ -1,5 +1,6 @@
 from src.web.helpers.messages import get_schema_400
 from flask import Blueprint, request, jsonify
+from src.core import constants
 from src.core.board import list_articles, create_article
 from src.web.schemas.article import article_schema, create_article_schema, update_article_schema
 from src.core.board import (
@@ -19,7 +20,7 @@ def index():
     published_from = request.args.get('published_from', type=str)
     published_to = request.args.get('published_to', type=str)
     page = request.args.get('page', default=1, type=int)
-    per_page = request.args.get('per_page', default=10, type=int)
+    per_page = request.args.get('per_page', default=constants.PER_PAGE, type=int)
 
     """Aplicar filtros y obtener los artículos."""
     try:
