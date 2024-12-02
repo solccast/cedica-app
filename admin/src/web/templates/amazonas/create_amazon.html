@@ -483,7 +483,7 @@ Incorporando J/A
                     <label for="horseConductor" class="form-label">Conductor/a del Caballo</label>
                     <select class="form-control" id="horseConductor" name="horseConductor">
                         {% for conductor in profesionales["Conductor/a del Caballo"] %}
-                        <option value="{{ conductor }}" {% if amazona and amazona.conductor_caballo.id==conductor.id
+                        <option value="{{ conductor }}" {% if amazona and amazona.conductor_caballo==conductor
                             %}selected{% endif %}>
                             {{ conductor.nombre }}
                         </option>

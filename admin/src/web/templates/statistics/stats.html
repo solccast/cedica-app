@@ -17,7 +17,7 @@
             Total: {{ data.deudoras.cantidad + data.no_deudoras }}
         </h1>
         <span class="stat-percentage red">
-            Porcentaje deudores: {{ data.deudoras.cantidad }} - ({{ data.deudoras.porcentaje }}%)
+            Cantidad deudores: {{ data.deudoras.cantidad }} - ({{ data.deudoras.porcentaje }}%)
         </span>
 
         <span class="stat-percentage green">
@@ -42,9 +42,9 @@
             <span class="stat-percentage green"><em style="font-weight: bold;">(Con Acceso a Sistema)</em></span>
         </div>
         <h1 class="number-fs">
-            Actuales: {{ datos.total_usuarios }}
+            Actuales: {{ data.total_usuarios }}
         </h1>
-        <span class="stat-percentage green"> Validados: {{ datos.usuarios_activos }} (Sin bloquear)</span>
+        <span class="stat-percentage green"> Validados: {{ data.usuarios_activos }} (Sin bloquear)</span>
 
     </div>
     <div class="stat-box">
@@ -52,9 +52,8 @@
             Equinos registrados
             <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
-
         <h1 class="number-fs" style="font-display: center;">
-            Actuales: {{ datos.total_equinos }}
+            Actuales: {{ data.total_equinos }}
         </h1>
     </div>
     <div class="stat-box">
@@ -63,9 +62,9 @@
             <img src="{{ url_for('static', filename='assets/brand/arrow-up-green.svg') }}" alt="Arrow Up Green">
         </div>
         <h2>
-            Reg.: {{ datos.total_miembros }}
+            Reg.: {{ data.total_miembros }}
         </h2>
-        <span class="stat-percentage green"> Personal Rentado: {{ datos.miembros_condicion }} </span>
+        <span class="stat-percentage green"> Personal Rentado: {{ data.miembros_condicion }} </span>
     </div>
     <div class="stat-box">
         <div class="stat-title">
@@ -217,9 +216,6 @@
             }
         }
     });
-</script>
-
-<script>
     var porcentajeObraSocial = {{ data.porcentaje_obra_social | tojson }};
     var labels = ['Obras Sociales'];
     var datasets = Object.keys(porcentajeObraSocial).map((obra, index) => ({

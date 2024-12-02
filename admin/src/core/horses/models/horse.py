@@ -19,21 +19,10 @@ class Caballo(db.Model):
     # Relación con documentos
     documentos_caballos = db.relationship('Documento', back_populates='caballo', cascade='all, delete', lazy='dynamic')
     #documentos_equino = db.relationship('Documento', back_populates='caballo', cascade='all, delete', lazy='dynamic')
+
     # Relación con amazonas
     amazonas = db.relationship('Amazona', back_populates='caballo', lazy='dynamic')
 
 
     def __repr__(self):
         return f"<Caballo {self.nombre}>"
-    
-
-    def get_by_horse():
-        caballo_id = request.form.get("horse")  # ID del caballo seleccionado
-        
-        # Validar y buscar el caballo en la base de datos
-        caballo = None
-        if caballo_id:
-            caballo = Caballo.query.get(caballo_id)
-            if not caballo:
-                raise ValueError("El caballo seleccionado no existe.")
-    
