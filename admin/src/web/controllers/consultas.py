@@ -12,11 +12,21 @@ def index():
     """
     Ruta para obtener consultas.
     """
-    query = request.args.to_dict()
-    consultas = consulta_service.obtener_consultas(estado=request.args.get('status'), orden=request.args.get('orden'))
+    queryparams = request.args.to_dict()
+
+    pagina_actual = request.args.get('page', 1, type=int)
+    queryparams.pop('page', None)
+
+    if 'status' in queryparams: 
+        try:
+            validations.validar_estado(queryparams.get('status'))
+        except Exception as e:
+            queryparams['status'] = None
+        
+    consultas = consulta_service.obtener_consultas(estado=queryparams.get('status'), orden=queryparams.get('orden'), page_num=pagina_actual)
     estados = EstadoConsulta
 
-    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=query)
+    return render_template('consultas/gestionar_consultas.html', consultas=consultas, estados=estados, query=queryparams, controlador='gestion_consultas.index')
  
 
 @bp_consultas.route('/ver/<int:id>', methods=['GET'])

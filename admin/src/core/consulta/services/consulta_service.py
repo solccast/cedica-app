@@ -1,6 +1,7 @@
 from datetime import datetime
 from src.core.consulta.models.consulta import Consulta, EstadoConsulta
 from src.core.database import db
+from src.core import constants
 
 def guardar_consulta(consulta):
     """
@@ -61,7 +62,7 @@ def eliminar_consulta_por_id(consulta_id):
     eliminar_consulta(consulta)
 
 
-def obtener_consultas(estado=None, orden="asc"):
+def obtener_consultas(page_num=1, estado=None, orden="asc"):
     """
     Obtiene todas las consultas aplicando filtros opcionales y ordenamiento.
     """
@@ -74,4 +75,4 @@ def obtener_consultas(estado=None, orden="asc"):
     else:
         query = query.order_by(Consulta.created_at.asc())
 
-    return query.all()
+    return query.paginate(page=page_num, per_page=constants.PER_PAGE, error_out=False)
