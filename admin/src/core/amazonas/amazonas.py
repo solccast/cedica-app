@@ -70,15 +70,16 @@ class Amazona(db.Model):
     condicion = db.Column(db.String(200), nullable=True)
     sede = db.Column(db.String(40), nullable=True)
     profesor_terapeuta = db.Column(db.String(100), nullable=True)
-    conductor_de_caballo = db.Column(db.String(100), nullable=True)
     auxiliar_de_pista = db.Column(db.String(200), nullable=True)
     dias_de_trabajo = db.Column(db.JSON, nullable=True)
     documentos = db.relationship('Document', backref='amazona', lazy=True, cascade='all, delete-orphan')
     tiene_deuda = db.Column(db.Boolean, default=False, nullable=False)
-    """Relación entre cobro y amazona."""
+    # Relación entre cobro y amazona
     cobros = db.relationship("Cobro", back_populates="amazona")
+    # Relación entre amazona y caballo
+    caballo_id = db.Column(db.Integer, db.ForeignKey('caballos.id'), nullable=True)
+    caballo = db.relationship('Caballo', back_populates='amazonas')
 
-    eliminado = db.Column(db.Boolean, default=False, nullable=False)
 
     def __repr__(self):
         return f'<Amazona {self.nombre} {self.apellido} - DNI: {self.dni}>'

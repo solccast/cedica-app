@@ -425,8 +425,7 @@ Incorporando J/A
                 <div class="col-sm-6">
                     <label for="institutionWork" class="form-label">Propuesta de trabajo institucional</label>
                     <select class="form-select" id="institutionWork" name="institutionWork">
-                        <option value="">Seleccione un/a propuesta</option>
-                        {% for value in profesionales["propuesta_institucional"] %}
+                        {% for value in profesionales["Propuesta_institucional"] %}
                         <option value="{{ value }}" {% if amazona and amazona.trabajo_profesion==value %}selected{%
                             endif %}>
                             {{ value }}
@@ -473,11 +472,9 @@ Incorporando J/A
                 <div class="col-sm-6">
                     <label for="teacher" class="form-label">Profesor/a o Terapeuta</label>
                     <select class="form-control" id="teacher" name="teacher">
-                        <option value="">Seleccione un/a profesor/a o terapeuta</option>
                         {% for prof in profesionales["Profesor/a o Terapeuta"] %}
-                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif
-                            %}>
-                            {{ prof }}
+                        <option value="{{ prof }}" {% if amazona and amazona.profesor_terapeuta==prof %}selected{% endif %}>
+                            {{ prof.nombre }}
                         </option>
                         {% endfor %}
                     </select>
@@ -485,22 +482,20 @@ Incorporando J/A
                 <div class="col-sm-6">
                     <label for="horseConductor" class="form-label">Conductor/a del Caballo</label>
                     <select class="form-control" id="horseConductor" name="horseConductor">
-                        <option value="">Seleccione un/a conductor/a</option>
                         {% for conductor in profesionales["Conductor/a del Caballo"] %}
-                        <option value="{{ conductor }}" {% if amazona and amazona.conductor_caballo==conductor
+                        <option value="{{ conductor }}" {% if amazona and amazona.conductor_caballo.id==conductor.id
                             %}selected{% endif %}>
-                            {{ conductor }}
+                            {{ conductor.nombre }}
                         </option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="col-sm-6">
-                    <label for="horse" class="form-label">Caballo</label>
+                    <label for="horse" class="form-label">Equino asignado</label>
                     <select class="form-control" id="horse" name="horse">
-                        <option value="">Seleccione un caballo</option>
-                        {% for caballo in profesionales["caballos"] %}
-                        <option value="{{ caballo }}" {% if amazona and amazona.caballo==caballo %}selected{% endif %}>
-                            {{ caballo }}
+                        {% for caballo in profesionales["Caballos"] %}
+                        <option value="{{ caballo }}" {% if amazona and amazona.caballo.id==caballo.id %}selected{% endif %}>
+                            {{ caballo.nombre }}
                         </option>
                         {% endfor %}
                     </select>
@@ -508,11 +503,10 @@ Incorporando J/A
                 <div class="col-sm-6">
                     <label for="trackAssistant" class="form-label">Auxiliar de Pista</label>
                     <select class="form-control" id="trackAssistant" name="trackAssistant">
-                        <option value="">Seleccione un/a auxiliar de pista</option>
                         {% for auxiliar in profesionales["Auxiliar de Pista"] %}
                         <option value="{{ auxiliar }}" {% if amazona and amazona.auxiliar_pista==auxiliar %}selected{%
                             endif %}>
-                            {{ auxiliar }}
+                            {{ auxiliar.nombre }}
                         </option>
                         {% endfor %}
                     </select>

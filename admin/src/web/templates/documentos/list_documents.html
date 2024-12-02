@@ -35,7 +35,7 @@
                 <th>Tipo</th>
                 <th>Fecha Subida</th>
                 <th>Doc/Enlace</th>
-                {% if valid_role %}
+                {% if 'ja_show' in permisos %}
                 <th class="scope my-4">Acciones</th>
                 {% endif %}
             </tr>
@@ -49,7 +49,7 @@
                 <td>
                     {% if document.es_enlace %}Enlace{% else %}Documento{% endif %}
                 </td>
-                {% if valid_role %}
+                {% if 'ja_show' in permisos %}
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
@@ -75,7 +75,7 @@
     {% else %}
     <p class="my-4" style="text-align: center; text-decoration:underline">Todavía no se generó ningún documento</p>
     {% endif %}
-    {% if amazona_id and valid_role %}
+    {% if amazona_id and 'ja_show' in permisos %}
     <hr class="my-4">
     <div class="text-center my-4">
         <a href="{{ url_for('documentos.crear_documento', amazona_id=amazona_id) }}"

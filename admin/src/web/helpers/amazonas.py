@@ -4,9 +4,9 @@ from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
 from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales, list_amazonas
 from src.core.horses.services.services import get_caballos
-from flask import request, session
 from src.core.users.services import services
 from .utils.file_handler import get_json_data_by
+from flask import request, session
 
 
 def get_profesionales():
@@ -14,14 +14,14 @@ def get_profesionales():
     profesores_terapeutas += obtener_miembros_puesto_laboral(PuestoLaboral.TERAPEUTA)
     conductores = obtener_miembros_puesto_laboral(PuestoLaboral.CONDUCTOR)
     auxiliares = obtener_miembros_puesto_laboral(PuestoLaboral.AUXILIAR_DE_PISTA)
-    profesionales = {
+    return {
         "Profesor/a o Terapeuta": profesores_terapeutas,
         "Conductor/a del Caballo": conductores,
         "Auxiliar de Pista": auxiliares,
-        "propuesta_institucional": get_propuestas_laborales(),
-        "Caballos": get_caballos if not None else []
+        "Propuesta_institucional": get_propuestas_laborales(),
+        "Caballos": get_caballos() if get_caballos else []
     }
-    return profesionales
+
 
 def amazon_form():
     diagnostics = []
@@ -113,6 +113,7 @@ def get_data_by_amazona():
     "dias_de_trabajo": request.form.getlist("workDays[]"),
     "profesor_terapeuta": request.form.get("teacher"),
     "conductor_de_caballo": request.form.get("horseConductor"),
+    "caballo": request.form.get("horse"),
     "auxiliar_de_pista": request.form.get("trackAssistant"),
     }
 
@@ -140,16 +141,8 @@ def validate_fields(amazona):
         raise("Error validando los campos de la amazona ingresada")
 
 
-
 def gestionar_permisos():
     """ Gestiono permisos en el módulo de amazonas"""
     user = session.get("user")
     permisos = services.obtener_permisos_usuario(user)
-    #Si es de tipo técnica o admin tiene habilitadas todas las funcionalidades
-    user_actual = services.obtener_usuario_id(user)
-    rol_valido = user_actual.rol.nombre == "Técnica" or services.es_system_admin(user_actual.email) 
-    return {
-    "permisos": permisos,
-    "valid_role": rol_valido,
-    "system_admin":rol_valido   
-    }
+    return {"permisos": permisos}

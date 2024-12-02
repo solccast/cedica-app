@@ -25,11 +25,11 @@ def obtener_caballos(filtros):
         raise
 
 def crear_caballo(data):
-    
     validar_caballo(data)
     nuevo_caballo = Caballo(**data)
     db.session.add(nuevo_caballo)
     db.session.commit()
+
     return nuevo_caballo
 
 def obtener_caballo_id(caballo_id):
