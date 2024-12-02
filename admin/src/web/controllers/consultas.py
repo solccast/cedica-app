@@ -17,6 +17,12 @@ def index():
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
 
+    if 'status' in queryparams: 
+        try:
+            validations.validar_estado(queryparams.get('status'))
+        except Exception as e:
+            queryparams['status'] = None
+        
     consultas = consulta_service.obtener_consultas(estado=queryparams.get('status'), orden=queryparams.get('orden'), page_num=pagina_actual)
     estados = EstadoConsulta
 
