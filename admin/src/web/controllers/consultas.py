@@ -38,7 +38,6 @@ def show(id):
     consulta = consulta_service.obtener_consulta_por_id(id)
     if consulta:
         estados = EstadoConsulta
-
         return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
     else:
         flash('Consulta no encontrada', 'danger')
