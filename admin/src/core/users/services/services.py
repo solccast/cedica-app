@@ -235,7 +235,7 @@ def registrar_usuario_google(user):
     """
     usuario = Usuario(
         email=user["email"],
-        alias=None,
+        alias=user["alias"],
         password=None,
         bloqueado=True,
         rol_id=None,
