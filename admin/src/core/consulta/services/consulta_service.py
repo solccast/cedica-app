@@ -46,8 +46,6 @@ def actualizar_consulta(consulta, datos):
     """
     Actualiza una consulta existente con los datos proporcionados.
     """
-    datos['status'] = EstadoConsulta[datos['status']]
-
     consulta.update(**datos) 
     guardar_consulta(consulta)
 

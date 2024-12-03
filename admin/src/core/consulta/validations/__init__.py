@@ -27,3 +27,18 @@ def validar_actualizar_consulta(data):
         validar_comentario(data['comment'])
 
     validar_estado(data['status'])
+
+
+def validar_cambio_de_estado(current_status, new_status):
+    """
+    Valida que la transición de estados sea correcta.
+    """
+
+    transiciones_validas = {
+        EstadoConsulta.PENDIENTE: [EstadoConsulta.EN_PROCESO],
+        EstadoConsulta.EN_PROCESO: [EstadoConsulta.FINALIZADA],
+        EstadoConsulta.FINALIZADA: []
+    }
+
+    if new_status not in transiciones_validas[current_status]:
+        raise Exception('No es posible realizar el cambio de estado de la consulta.')
