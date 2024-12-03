@@ -1,3 +1,7 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% set ja_show = validar_permiso('ja_show') %}
+{% set ja_destroy = validar_permiso('ja_destroy') %}
+
 {% extends "layout.html" %}
 {% block title %}Documentos asociados J/A{% endblock %}
 
@@ -17,15 +21,11 @@
             d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
     </symbol>
 </svg>
-
-<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
 <script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
 {% endblock %}
 {% block content %}
 <div class="container mt-5">
-    {% if not amazona_id %}
     {% include 'documentos/seeker-documents.html' %}
-    {% endif %}
     <h1 class="text-center">Lista de Documentos</h1>
     {% if docs.items %}
     <table class="table table-striped mt-4">
@@ -35,7 +35,7 @@
                 <th>Tipo</th>
                 <th>Fecha Subida</th>
                 <th>Doc/Enlace</th>
-                {% if 'ja_show' in permisos %}
+                {% if ja_show %}
                 <th class="scope my-4">Acciones</th>
                 {% endif %}
             </tr>
@@ -49,7 +49,7 @@
                 <td>
                     {% if document.es_enlace %}Enlace{% else %}Documento{% endif %}
                 </td>
-                {% if 'ja_show' in permisos %}
+                {% if ja_show or system_admin %}
                 <td>
                     <div class="btn-group">
                         <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
@@ -58,8 +58,10 @@
                         </button>
                         <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
+                                {% if ja_destroy or system_admin %}
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
-                            {% if document.es_enlace %}
+                                {% endif %}
+                                {% if document.es_enlace %}
                                 <li><a class="dropdown-item" href="{{ document.path_to_doc }}">Ir al documento</a></li>
                             {% else %}
                                 <li><a class="dropdown-item" href="{{ doc_url(document.path_to_doc) }}">Descargar</a></li>
@@ -75,20 +77,17 @@
     {% else %}
     <p class="my-4" style="text-align: center; text-decoration:underline">Todavía no se generó ningún documento</p>
     {% endif %}
-    {% if amazona_id and 'ja_show' in permisos %}
+    {% if amazon_id %}
     <hr class="my-4">
     <div class="text-center my-4">
-        <a href="{{ url_for('documentos.crear_documento', amazona_id=amazona_id) }}"
-            class="btn btn-primary btn-lg my-3">
-            <i class="bi bi-file-earmark-plus"></i> Crear nuevo documento
+        <a href="{{ url_for('documentos.crear_documento', amazona_id=amazon_id) }}"
+            class="btn btn-primary btn-lg my-3">Crear nuevo documento
         </a>
-        <a href="{{ url_for('documentos.crear_link', amazona_id=amazona_id) }}"
-            class="btn btn-primary btn-lg my-3">
-            <i class="bi bi-file-earmark-plus"></i> Agregar Link
+        <a href="{{ url_for('documentos.crear_link', amazona_id=amazon_id) }}"
+            class="btn btn-primary btn-lg my-3"> Agregar Link
         </a>
     </div>
     {% endif %}
-
 </div>
 {% set pagination_items = docs %}
 {% include 'pagination.html' %}

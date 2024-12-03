@@ -268,7 +268,6 @@ def count_total_users():
     return db.session.query(func.count(Usuario.id)).scalar()
 
 
-@staticmethod
 def count_users_by_condition(condition):
     """Retorna el número de usuarios basado en una condición."""
     return db.session.query(func.count(Usuario.id)).filter(condition).scalar()

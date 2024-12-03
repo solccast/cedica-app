@@ -1,7 +1,6 @@
-from src.web.helpers.amazonas import gestionar_permisos
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, filtros_validos
-from src.core.documentos import find_documents_by_amazon, find_document_by_id, delete_document, create_document, find_documents_by_amazon, update_document
+from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, erroneous_filters
+from src.core.documentos import find_document_by_id, delete_document, create_document, obtener_documentos_filtrados, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
@@ -11,8 +10,6 @@ bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 @tiene_permiso('ja_index')
 def manage_documents():
     """Listar o filtrar amazonas y jinetes."""
-    
-    # Obtener parámetros de búsqueda
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
@@ -22,18 +19,17 @@ def manage_documents():
     orden = query_params.get('orden')
     try:
         if nombre or tipo:  # Solo validar si hay un nombre o tipo
-            if filtros_validos(tipo, orden):
-                docs = filter_by(nombre=nombre, num_page=num_page, per_page=5, tipo=tipo, orden=orden)
-                if not docs or docs.items:
+            if not erroneous_filters(orden):
+                docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
+                if not docs:
                     flash("No se encontró ningún documento con dichas características.", "error")
                     docs = list_documents(num_page=num_page)
             else:
-                flash("Debe elegir un criterio disponible para el filtrado.")        
+                flash("Debe elegir un criterio disponible para el filtrado.", "error")        
     except ValueError:
         print("Ha ocurrido un error intentando filtrar los valores!")
 
     kwargs = documents_form()
-    kwargs.update(gestionar_permisos()) 
 
     return render_template("documentos/list_documents.html", controlador="documentos.manage_documents", docs=docs, num_page=num_page, query=query_params, **kwargs) 
 
@@ -41,22 +37,25 @@ def manage_documents():
 @bp_documents.get("/crear_documento/<int:amazona_id>")
 @tiene_permiso('ja_show')
 def manage_documents_by(amazona_id):
-    """Listar o filtrar amazonas y jinetes."""
-    # Obtener parámetros de búsqueda
+    """Lista o filtra documentos asociados a una amazona/jinete."""
+    # Extraer parámetros de consulta
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
     query_params['amazona_id'] = amazona_id
-    # Busca documentos asociados a la amazona
-    docs = find_documents_by_amazon(amazona_id, num_page=num_page)
-    if not docs:
-        flash("No posee asociados documentos dicha amazona.")
-    kwargs = gestionar_permisos()
-    kwargs.update(documents_form(amazona_id))
-    return render_template("documentos/list_documents.html",
-                            controlador="documentos.manage_documents_by",
-                            query=query_params, docs=docs,
-                            num_page=num_page, **kwargs)
+    # Obtener documentos filtrados
+    docs = obtener_documentos_filtrados(query_params, num_page, amazona_id)
+
+    # Preparar datos adicionales para la plantilla
+    kwargs = documents_form(amazona_id)
+    return render_template(
+        "documentos/list_documents.html",
+        controlador="documentos.manage_documents_by",
+        query=query_params,
+        docs=docs,
+        num_page=num_page,
+        **kwargs
+    )
 
 
 @bp_documents.get("/formulario_documento/<int:amazona_id>")
@@ -80,7 +79,7 @@ def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
     if not amazona_id:
-        flash("Error: No se encontró el ID de la amazona.")
+        flash("Debe seleccionar una amazona antes de generar un documento.", "error")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
     kwargs = get_data_by_document()
     try:
@@ -108,7 +107,7 @@ def editar_documento(id):
     document = find_document_by_id(id)
     if not document:
         flash("Documento no encontrado.")
-        return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+        return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
     kwargs = get_data_by_document()
     try:
         # Lógica para reescribir el documento si se sube uno nuevo
@@ -121,7 +120,7 @@ def editar_documento(id):
         flash(f"Error al actualizar el documento: {str(e)}")
         return redirect(url_for("documentos.editar_documento", id=id))
     
-    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
 
  
 @bp_documents.get("/eliminar/<int:id>")
@@ -129,7 +128,7 @@ def editar_documento(id):
 def eliminar_documentos(id):
     """Elimino Documento asociado a Amazonas: en MinIO y BD"""
     document = find_document_by_id(id)
-    borrar_documento(document.path_to_doc)
-    delete_document(id)
-
+    if (document):
+        borrar_documento(document.path_to_doc)
+        delete_document(id)
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))
