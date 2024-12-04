@@ -142,7 +142,7 @@
                     {% endif %}
 
                     <!-- Verifica si el usuario es system_admin para poder bloquear. -->
-                    {% if (system_admin) and (usuario.rol.nombre != 'System Admin')%}
+                    {% if system_admin and !es_system_admin(usuario.id) %}
                     <form
                         action="{{ url_for('usuarios.bloquear_desbloquear_usuario', user_id=usuario.id, **request.args) }}"
                         method="POST" class="d-inline">

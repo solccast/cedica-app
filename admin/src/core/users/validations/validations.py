@@ -92,7 +92,7 @@ def validar_bloquear_desbloquear_usuario(user_id, data):
 
     """Verificación que el usuario no sea system admin."""
     usuario = obtener_usuario_id(user_id)
-    if(usuario.rol.nombre == 'System Admin'):
+    if(usuario.rol.is_admin):
         raise Exception("El usuario a bloquear/desbloquear no puede ser system admin.")
     validar_bloqueado(data)
 

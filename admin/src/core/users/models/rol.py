@@ -13,6 +13,7 @@ class Rol(db.Model):
     __tablename__ = "rol"
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(120), unique=True, nullable=False)
+    is_admin = db.Column(db.Boolean, default=False, nullable=False)
 
     """Relación entre usuario y rol."""
     usuarios = db.relationship("Usuario", back_populates="rol")
