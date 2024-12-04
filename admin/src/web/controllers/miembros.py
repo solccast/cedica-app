@@ -291,14 +291,15 @@ def buscar_miembros():
     7. estado: ambos, activo, no activos.
     """
     queryparams = request.args.to_dict()
-    
-    if(queryparams.get('tipo') == 'dni' 
-       and not(queryparams.get('term')).isdigit()):
-        flash("El DNI debe ser un número", "danger")
-        return redirect(url_for("miembros.buscar_miembros"))
-    
+
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
+    
+    try:
+        validations.validar_busqueda_miembros(queryparams)
+    except Exception as e:
+        flash(f"Error: {e}", "danger")
+        return redirect(url_for("miembros.buscar_miembros"))
     
     resultado = equipo.busqueda_miembros(queryparams, page_num=pagina_actual) 
 
