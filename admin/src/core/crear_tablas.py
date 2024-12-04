@@ -10,7 +10,7 @@ def cargar_datos_iniciales():
     rol_ecuestre = Rol(nombre="Ecuestre")
     rol_voluntariado = Rol(nombre="Voluntariado")
     rol_administracion = Rol(nombre="Administración")
-    rol_system_admin = Rol(nombre="System Admin")
+    rol_system_admin = Rol(nombre="System Admin", is_admin=True)
     # Agregar roles a la sesión
     db.session.add(rol_tecnica)
     db.session.add(rol_ecuestre)
