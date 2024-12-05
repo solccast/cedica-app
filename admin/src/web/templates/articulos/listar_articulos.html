@@ -12,6 +12,7 @@
 {% block content %}
 
 <!-- Botón para crear un nuevo artículo. -->
+<h1>Gestión de artículos</h1>
 {% if system_admin or contenido_create %}
 <div class="mb-3">
     <a href="{{ url_for('gestion_articles.create') }}" class="btn btn-success">Crear artículo</a>
@@ -32,7 +33,7 @@
     <tbody>
         {% for article in articles %}
         <tr>
-            <td>{{ article.created.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ article.created.strftime('%Y-%m-%d %H:%M') }}</td>
             <td>{{ article.title }}</td>
             <td>{{ article.summary }}</td>
             <td>
@@ -56,13 +57,13 @@
                                 <div class="modal-body">
                                     <p><strong>Fecha de publicación:</strong> 
                                         {% if article.published_at %}
-                                            {{ article.published_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                            {{ article.published_at.strftime('%Y-%m-%d %H:%M') }}
                                         {% else %}
                                             No publicada
                                         {% endif %}
                                     </p>                                    
-                                    <p><strong>Fecha de creación:</strong> {{ article.created.strftime('%Y-%m-%d %H:%M:%S') }}</p>
-                                    <p><strong>Fecha de actualización:</strong> {{ article.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                                    <p><strong>Fecha de creación:</strong> {{ article.created.strftime('%Y-%m-%d %H:%M') }}</p>
+                                    <p><strong>Fecha de actualización:</strong> {{ article.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
                                     <p><strong>Título:</strong> {{ article.title }}</p>
                                     <p><strong>Copete:</strong> {{ article.summary }}</p>
                                     <p><strong>Contenido:</strong> {{ article.content }}</p>
