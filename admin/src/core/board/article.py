@@ -24,7 +24,13 @@ class Article(db.Model):
         for key, value in kwargs.items():
             setattr(self, key, value)  
         
-        if self.status == 'publicado':
+        if self.status == 'Publicado':
             self.published_at = datetime.now()
         
         self.updated_at = datetime.now()    
+
+    def estados():
+        """
+        Retorna los estados posibles de un artículo.
+        """
+        return ['Publicado', 'Borrador', 'Archivado']

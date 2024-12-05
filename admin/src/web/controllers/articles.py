@@ -2,6 +2,7 @@ from flask import Blueprint, request, redirect, url_for, flash, render_template,
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.services.services import obtener_usuario_id
 from src.core.board import validations
+from src.core import constants
 from src.core import board
 
 bp_gestion_articles = Blueprint('gestion_articles', __name__, url_prefix='/gestion-articles')
@@ -13,7 +14,22 @@ def index():
 
     query = request.args.to_dict()
     pagina = int(query.get('page', 1))
-    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina)
+    query.pop('page', None)
+    
+    try:
+        per_page = int(query.get('per_page', constants.PER_PAGE)) 
+    except ValueError:
+        per_page = constants.PER_PAGE
+
+    estado = query.get('status', None)
+    if estado: 
+        try: 
+            validations.validar_status(estado)
+        except Exception as e:
+            flash(f'Error: {e}', 'danger')
+            return redirect(url_for('gestion_articles.index'))
+        
+    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina, status=estado, per_page=per_page)
 
     return render_template('articulos/listar_articulos.html', articles=articles, query=query)
 
@@ -29,7 +45,8 @@ def update_get(id):
         flash('Articulo no encontrado', 'danger')
         return redirect(url_for('gestion_articles.index')) 
 
-    return render_template('articulos/actualizar_articulo.html', article=article)
+    estados = board.Article.estados()
+    return render_template('articulos/actualizar_articulo.html', article=article, estados=estados)
 
 
 @bp_gestion_articles.post('/update/<int:id>')
@@ -45,7 +62,7 @@ def update(id):
     data = request.form.to_dict()
     try:
         validations.validar_actualizar_article(data)
-        board.update_article(article=article, data=data)
+        board.update_article(article=article, **data)
         flash('Articulo actualizado correctamente', 'success')
     except Exception as e:
         flash(f'Error al acatualizar el artículo: {e}', 'danger')
@@ -67,6 +84,7 @@ def delete(id):
         
 
 @bp_gestion_articles.get('/create')
+@tiene_permiso('contenido_create')
 def create():
     """Ruta para renderizar el formulario de creación de un artículo."""
 
@@ -74,6 +92,7 @@ def create():
 
 
 @bp_gestion_articles.post('/create')
+@tiene_permiso('contenido_create')
 def create_article_post():
     """Ruta para crear un artículo."""
 
@@ -86,4 +105,5 @@ def create_article_post():
         flash('Artículo creado correctamente', 'success')
     except Exception as e:
         flash(f'Error al crear el artículo: {e}', 'danger')
+        return redirect(url_for('gestion_articles.create'))
     return redirect(url_for('gestion_articles.index'))

@@ -13,6 +13,18 @@ class EstadoConsulta(enum.Enum):
         Retorna los valores de la enumeración EstadoConsulta en una lista.
         """
         return [item.value for item in cls]
+    
+    @classmethod
+    def transiciones_validas(cls):
+        """
+        Retorna un diccionario con las transiciones válidas desde cada estado.
+        """
+        return {
+            cls.PENDIENTE: [cls.EN_PROCESO],
+            cls.EN_PROCESO: [cls.FINALIZADA],
+            cls.FINALIZADA: [],  # No hay transiciones válidas desde FINALIZADA
+        }
+
 
 class Consulta(db.Model):
     __tablename__ = "consultas"

@@ -38,7 +38,6 @@ def show(id):
     consulta = consulta_service.obtener_consulta_por_id(id)
     if consulta:
         estados = EstadoConsulta
-
         return render_template('consultas/ver_consulta.html', consulta=consulta, estados=estados)
     else:
         flash('Consulta no encontrada', 'danger')
@@ -60,6 +59,9 @@ def update(id):
  
     try :
         validations.validar_actualizar_consulta(data)
+        new_status = EstadoConsulta[data['status']]
+        validations.validar_cambio_de_estado(current_status=consulta.status, new_status=new_status)
+        data['status'] = new_status
         consulta_service.actualizar_consulta(consulta, data)
         flash('Consulta actualizada correctamente', 'success')
     except Exception as e:
@@ -85,5 +87,3 @@ def destroy(id):
         flash('Consulta no encontrada', 'danger')
         
     return redirect(url_for('gestion_consultas.index'))
-
-

@@ -87,12 +87,19 @@ def validar_actualizar_usuario(user_id, data):
     validar_rol(data)
 
 
+def generar_alias(data):
+    """Generación del alias a partir del email del usuario."""
+
+    data['alias'] = data['email'].split('@')[0]
+    data['alias'] = data['alias'][:120]
+
+
 def validar_bloquear_desbloquear_usuario(user_id, data):
     """Validación de los datos ingresados para bloquear/desbloquear un usuario, verificando que el usuario no sea system admin."""
 
     """Verificación que el usuario no sea system admin."""
     usuario = obtener_usuario_id(user_id)
-    if(usuario.rol.nombre == 'System Admin'):
+    if(usuario.rol.is_admin):
         raise Exception("El usuario a bloquear/desbloquear no puede ser system admin.")
     validar_bloqueado(data)
 
@@ -101,4 +108,4 @@ def validar_registrar_usuario_google(data):
     """Validación de los datos ingresados para registrar un usuario con Google."""
 
     validar_formato_email(data)
-    
+    generar_alias(data)
