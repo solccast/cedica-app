@@ -29,7 +29,8 @@ def index():
             published_from=published_from,
             published_to=published_to,
             page=page,
-            per_page=per_page
+            per_page=per_page,
+            status='Publicado'
         )
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
