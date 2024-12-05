@@ -542,7 +542,7 @@ def run():
             'summary': 'En este artículo, exploraremos cómo aprender Python desde cero.',
             'content': 'Contenido completo sobre cómo aprender Python, incluyendo recursos, consejos y ejercicios.',
             'author': 'Juan Pérez',
-            'status': 'publicado',
+            'status': 'Publicado',
             'published_at': datetime(2024, 11, 15)
         },
         {
@@ -550,7 +550,7 @@ def run():
             'summary': 'Este artículo ofrece una visión general de las bases de datos y su importancia.',
             'content': 'Contenido sobre bases de datos, tipos, normalización, etc.',
             'author': 'María García',
-            'status': 'publicado',
+            'status': 'Publicado',
             'published_at': datetime(2024, 11, 16)
         },
         {
@@ -558,8 +558,39 @@ def run():
             'summary': 'Aprende a desarrollar aplicaciones web utilizando Flask y Python.',
             'content': 'Contenido sobre Flask, desde la instalación hasta la creación de aplicaciones web completas.',
             'author': 'Carlos López',
-            'status': 'borrador',
+            'status': 'Borrador',
             'published_at': datetime(2024, 11, 17)
+        },
+        {
+            'title': 'Novedades sobre la temporada de verano en Cedica',
+            'summary': 'Descubre las novedades y actividades de la temporada de verano 2024 que ofrece Cedica.',
+            'content': 'Morbi tempor scelerisque placerat. Integer vitae imperdiet est. Phasellus tempor diam diam, nec mattis metus scelerisque sed. Sed neque diam, consectetur a vestibulum at, maximus efficitur magna. Quisque sollicitudin diam non elit placerat, vitae elementum metus sagittis.',
+            'author': 'José Martínez',
+            'status': 'Publicado',
+            'published_at': datetime(2024, 11, 18)
+        },
+        {
+            'title': 'Cómo mejorar tu rendimiento en la equitación',
+            'summary': 'Consejos y recomendaciones para mejorar tu rendimiento en la equitación.',
+            'content': 'Phasellus sed mi elementum, bibendum velit et, porta lorem. Sed scelerisque, elit in posuere ullamcorper, turpis nibh maximus tellus, eu faucibus nibh diam eu dolor. Vivamus nec ante condimentum, venenatis ipsum eget, dictum lacus. Cras et augue aliquam, consequat nisl eget, semper nisi. Sed finibus, nunc egestas maximus accumsan, arcu lectus rutrum ex, vel fringilla ipsum ipsum eget diam. Cras vitae ultrices tellus. Proin bibendum mi quis congue suscipit. ',
+            'author': 'José Martínez',
+            'status': 'Publicado',
+            'published_at': datetime(2024, 11, 19)
+        },
+        {
+            'title': 'Beneficios de la equinoterapia',
+            'summary': 'Descubre los beneficios de la equinoterapia y cómo puede ayudarte.',
+            'content': 'Sed nec nunc nec est tincidunt varius. Nulla facilisi. Sed eget nisl eget. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam nec nunc nec est tincidunt varius. Nulla facilisi. Sed eget nisl eget. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            'author': 'Laura Fernández',
+            'status': 'Publicado',
+            'published_at': datetime(2024, 11, 20)
+        },
+        {
+            'title': 'Información importante sobre la temporada de invierno',
+            'summary': 'Información relevante sobre la temporada de invierno en Cedica.',
+            'content': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam nec nunc nec est tincidunt varius. Nulla facilisi. Sed eget nisl eget. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam nec nunc nec est tincidunt varius. Nulla facilisi. Sed eget nisl eget. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            'author': 'Laura Fernández',
+            'status': 'Borrador'
         }
     ]
     for article_data in test_articles:
