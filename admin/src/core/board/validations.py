@@ -1,3 +1,5 @@
+from core.board import Article
+
 def validar_title(title):
     """
     Valida el titulo del articulo no sea vacio y tenga menos de 100 caracteres
@@ -34,8 +36,8 @@ def validar_status(status):
     """
     if not status:
         raise ValueError('El estado no puede estar vacío')
-    if status not in ['publicado', 'borrador', 'archivado']:
-        raise ValueError('El estado no es válido')
+    if status not in Article.estados():
+        raise ValueError('El estado ingresado no es válido')
 
 
 def validar_actualizar_article(data):

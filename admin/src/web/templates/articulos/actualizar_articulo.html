@@ -28,9 +28,9 @@
         <div class="mb-3">
             <label for="status" class="form-label">Estado</label>
             <select class="form-select" id="status" name="status" required>
-                <option value="Borrador" {% if article.status == "Borrador" %}selected{% endif %}>Borrador</option>
-                <option value="Publicado" {% if article.status == "Publicado" %}selected{% endif %}>Publicado</option>
-                <option value="Archivado" {% if article.status == "Archivado" %}selected{% endif %}>Archivado</option>
+                {% for e in estados %}
+                    <option value="{{ e }}" {% if article.status == e %}selected{% endif %}>{{ e }}</option>
+                {% endfor %}
             </select>
         </div>
 

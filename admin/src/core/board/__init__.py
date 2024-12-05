@@ -8,7 +8,7 @@ from datetime import datetime
 def create_article(**kwargs):
     """Crear Articulo"""
     art = Article(**kwargs)
-    if art.status == 'publicado':
+    if art.status == 'Publicado':
         art.published_at = datetime.now()
 
     db.session.add(art)
@@ -16,12 +16,13 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE):
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE, status=None):
     """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
 
-    """Filtrar por estado 'publicado'."""
-    query = query.filter(Article.status.ilike("publicado"))
+    """Aplicación de filtros por estado"""
+    if status:
+        query = query.filter(Article.status == status)
 
     """Filtro por autor."""
     if author:
