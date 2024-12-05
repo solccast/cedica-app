@@ -81,13 +81,18 @@ def generar_documento():
     if not amazona_id:
         flash("Debe seleccionar una amazona antes de generar un documento.", "error")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
-    kwargs = get_data_by_document()
+    kwargs = get_data_by_document(amazon_id=amazona_id)
     try:
+        if not kwargs['path_to_doc']:
+            raise
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
-        flash(f"Error al crear el documento, algún valor no es válido")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+        flash(f"El archivo no ha podido guardarse, intente en unos minutos")
+        route = "documentos.crear_documento"
+        if kwargs["es_enlace"]:
+            route = "documentos.crear_link"
+        return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
 
@@ -108,7 +113,7 @@ def editar_documento(id):
     if not document:
         flash("Documento no encontrado.")
         return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
-    kwargs = get_data_by_document()
+    kwargs = get_data_by_document(amazon_id=document.amazon_id)
     try:
         # Lógica para reescribir el documento si se sube uno nuevo
         if request.files.get("file"):

@@ -41,27 +41,27 @@ def erroneous_filters(order):
     return (order != 'asc' and order != 'desc')
 
 
-def validate_extension(file):
+def valid_extension(file):
     """Chequea si la extensión del archivo es la permitida"""
     allowed_extensions = ['pdf', 'doc', 'xls', 'jpeg', 'jpg']
     extension = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
     return extension in allowed_extensions
 
 
-def get_data_by_document():
+def get_data_by_document(amazon_id):
     """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas"""
 
     es_doc = request.form.get("es_enlace") is None
-    amazon_id = request.form.get("amazona_id")
     file = request.files.get("file")
-    if es_doc and not validate_extension(file):
-        flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
-    try:
-        validar_tamaño_documento(files=request.files)
-    except Exception as e:
-        flash("Los archivos no deben pesar más de 10MB")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+    if es_doc:
+        if not valid_extension(file):
+            flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+        try:
+            validar_tamaño_documento(files=request.files)
+        except Exception:
+            flash("Los archivos no deben pesar más de 10MB")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
@@ -161,7 +161,7 @@ def borrar_documento(path_to_doc: str):
         client.remove_object('grupo12',path_to_doc)
         print(f"Documento {path_to_doc} eliminado correctamente.")
     except S3Error as e:
-        flash(f"S3 Error al eliminar el documento en la nube.")
+        flash(f"En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
     except Exception as e:
         flash(f"Error al intentar eliminar el documento.")
 

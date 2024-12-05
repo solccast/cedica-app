@@ -29,7 +29,7 @@ class Cobro(db.Model):
     miembro = db.relationship("Miembro", back_populates="cobros")
 
     """Clave foránea para acceder al amazona."""
-    amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
+    amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id', ondelete='SET NULL'), nullable=True)
 
     """Relación entre cobro y amazona."""
     amazona = db.relationship("Amazona", back_populates="cobros")

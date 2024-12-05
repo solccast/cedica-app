@@ -90,7 +90,7 @@ def editar(id):
     return redirect(url_for("amazonas.manage_amazonas"))
 
 
-@bp_amazonas.get("/eliminar/<int:id>")
+@bp_amazonas.post("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
     delete_amazona(id)

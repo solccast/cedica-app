@@ -40,3 +40,25 @@
 .active {
     display: block;
 }
+
+.btn-outline-danger {
+    border: 2px solid transparent;
+}
+
+.btn-outline-danger:hover {
+    background-color: red;
+    color: white;
+    border: 2px solid white;
+}
+
+.modal {
+    z-index: 1055 !important;
+    /* Bootstrap por defecto */
+    opacity: 1 !important;
+    /* Asegurar que no esté transparente */
+}
+
+.modal-backdrop {
+    z-index: 1050 !important;
+    /* Fondo del modal */
+}
