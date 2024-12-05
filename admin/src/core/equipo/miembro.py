@@ -89,7 +89,7 @@ class Miembro(db.Model):
     cobros = db.relationship("Cobro", back_populates="miembro", cascade="all, delete-orphan")
 
     created_at = db.Column(db.DateTime, default=datetime.now())
-
+    
     def __repr__(self):
         """ 
         Representación de la clase Miembro en forma de string.

@@ -7,6 +7,8 @@ from src.core.amazonas import create_amazona
 from src.core.users.services.services import crear_usuario
 from src.core.cobros.services.services import crear_cobro
 from src.core.horses.services.services import crear_caballo
+from src.core.payments import create_pago
+from src.core.payments.models.pay import TipoPago
 from src.core.board import create_article
 from datetime import datetime
 
@@ -596,3 +598,63 @@ def run():
     for article_data in test_articles:
         article = create_article(**article_data)
         print(f"Artículo creado: {article.title}")
+
+    test_pagos = [{
+        "monto":1500.0,
+        "fecha_pago":datetime(2024, 11, 15),
+        "tipo_pago":TipoPago.GASTOS_VARIOS,
+        "descripcion":"Compra de insumos"
+    },{
+        "monto":2000.0,
+        "fecha_pago":datetime(2024, 11, 16),
+        "tipo_pago":TipoPago.GASTOS_VARIOS,
+        "descripcion":"Compra de alimentos"
+    },{
+        "monto":23200.05,
+        "fecha_pago":datetime(2024, 11, 17),
+        "tipo_pago":TipoPago.GASTOS_VARIOS,
+        "descripcion":"Compra de medicamentos"
+    },{
+        "monto":1000.0,
+        "fecha_pago":datetime(2024, 11, 18),
+        "tipo_pago":TipoPago.GASTOS_VARIOS,
+        "descripcion":"Compra de insumos"
+    },{
+        "monto":500.0,
+        "fecha_pago":datetime(2024, 11, 19),
+        "tipo_pago":TipoPago.PROVEEDOR,
+        "descripcion":"Pago a proveedor1"
+    }, {
+        "monto": 1000.0,
+        "fecha_pago": datetime(2024, 11, 20),
+        "tipo_pago": TipoPago.PROVEEDOR,
+        "descripcion": "Pago a proveedor2"
+    },{
+        "monto": 138000.0,
+        "fecha_pago": datetime(2024, 11, 21),
+        "tipo_pago": TipoPago.HONORARIOS,
+        "descripcion": "Pago a profesional del día 20/11",
+        "beneficiario_id": 4,
+    },{
+        "monto": 1000.0,
+        "fecha_pago": datetime(2024, 11, 22),
+        "tipo_pago": TipoPago.HONORARIOS,
+        "descripcion": "Pago a profesional del día 21/11",
+        "beneficiario_id": 5,
+    }, {
+        "monto": 150000.0,
+        "fecha_pago": datetime(2024, 11, 23),
+        "tipo_pago": TipoPago.HONORARIOS,
+        "descripcion": "Pago a profesional del día 22/11",
+        "beneficiario_id": 6,
+    },{
+        "monto": 690000.0,
+        "fecha_pago": datetime(2024, 11, 24),
+        "tipo_pago": TipoPago.HONORARIOS,
+        "descripcion": "Pago a profesional del día 23/11",
+    }]
+
+    for pago in test_pagos:
+        p = create_pago(**pago)
+        print(f"Pago creado: {p.descripcion}")
+
