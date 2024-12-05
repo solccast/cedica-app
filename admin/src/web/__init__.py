@@ -31,7 +31,7 @@ def create_app(env="development", static_folder="../../static"):
     app.config.from_object(config[env])
 
     #Configuración de CORS.
-    CORS(app, resources={r"/api/*": {"origins": ["https://grupo12.proyecto2024.linti.unlp.edu.ar", "http://localhost:5173", "http://localhost:4173"],
+    CORS(app, resources={r"/api/*": {"origins": ["https://grupo12.proyecto2024.linti.unlp.edu.ar"],
                                      "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"], 
                                      "allow_headers": ["Content-Type", "Authorization"] }})
 

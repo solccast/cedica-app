@@ -1,5 +1,6 @@
 from src.core.database import db
 from src.core.users.models.usuario import Usuario
+from src.core.users.models.permiso import Permiso
 from src.core.users.models.rol import Rol
 from src.core.equipo.miembro import Miembro
 from src.core.bcrypt import bcrypt
@@ -188,19 +189,11 @@ def obtener_usuarios_sin_miembro():
     return usuarios_sin_miembro
 
 
-def obtener_permisos_usuario(id):
-    """Obtener los permisos de un usuario."""
-    usuario = obtener_usuario_id(id)
-    if usuario:
-        return [permiso.nombre for permiso in usuario.rol.permisos]
-    return []
-
-
 def es_system_admin(id):
     """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
     usuario = obtener_usuario_id(id)
     if usuario:
-        return usuario.rol.nombre == "System Admin"
+        return usuario.rol.is_admin
     else:
         return False
     
@@ -258,8 +251,16 @@ def obtener_usuario_email_repetido(email, user_id):
 
 def validar_permiso(permiso):
     """Verifica si el usuario tiene el permiso solicitado."""
-    permisos_usuario = obtener_permisos_usuario(session.get('user'))
-    return permiso in permisos_usuario
+    usuario = obtener_usuario_id(session.get('user'))
+
+    """Verifica si el permiso solicitado tiene como alguno de sus roles el del usuario actual."""
+    if usuario:
+        return db.session.query(Permiso).filter(
+            Permiso.nombre == permiso,
+            Permiso.roles.any(id=usuario.rol.id)
+        ).scalar() is not None
+
+    return False
 
 
 # Funciones asociadas al módulo de estadísticas
