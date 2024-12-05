@@ -2,6 +2,7 @@ from flask import Blueprint, request, redirect, url_for, flash, render_template,
 from src.core.users.decorators.decorators import tiene_permiso
 from src.core.users.services.services import obtener_usuario_id
 from src.core.board import validations
+from src.core import constants
 from src.core import board
 
 bp_gestion_articles = Blueprint('gestion_articles', __name__, url_prefix='/gestion-articles')
@@ -13,6 +14,13 @@ def index():
 
     query = request.args.to_dict()
     pagina = int(query.get('page', 1))
+    query.pop('page', None)
+    
+    try:
+        per_page = int(query.get('per_page', constants.PER_PAGE)) 
+    except ValueError:
+        per_page = constants.PER_PAGE
+
     estado = query.get('status', None)
     if estado: 
         try: 
@@ -21,7 +29,7 @@ def index():
             flash(f'Error: {e}', 'danger')
             return redirect(url_for('gestion_articles.index'))
         
-    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina, status=estado)
+    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina, status=estado, per_page=per_page)
 
     return render_template('articulos/listar_articulos.html', articles=articles, query=query)
 
