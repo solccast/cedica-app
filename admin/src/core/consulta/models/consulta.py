@@ -48,7 +48,7 @@ class Consulta(db.Model):
             "nombre_completo": self.nombre_completo,
             "email": self.email,
             "mensaje": self.mensaje,
-            "estado": self.estado,
+            "estado": self.estado.value,
             "comentario": self.comentario,
             "creado_en": self.creado_en.isoformat(),
             "actualizado_en": self.actualizado_en.isoformat() if self.actualizado_en else None
