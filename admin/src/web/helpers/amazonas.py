@@ -1,7 +1,7 @@
-from src.web.helpers.validators import validar_propuesta_institucional
+from src.core.amazonas.amazonas import Propuesta_Institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
-from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales, list_amazonas
+from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales
 from src.core.horses.services.services import get_caballos
 from .utils.file_handler import get_json_data_by
 from flask import request
@@ -78,7 +78,7 @@ def get_data_by_amazona():
     "auh": request.form.get("auh") == 'yes',
     "auh_disc": request.form.get("auh-disc") == 'yes',
     "au_ayuda_escolar": request.form.get("au-ayuda-escolar") == 'yes',
-    "posee_pension": request.form.get("selectOption") == 'yes',
+    "posee_pension": request.form.get("pension-opt") == 'yes',
     "tipo_pension": request.form.get("pension-tipo"),
     "obra_social": request.form.get("socialSecurity"),
     "nro_afiliado": request.form.get("affiliateNumber"),
@@ -100,34 +100,33 @@ def get_data_by_amazona():
     "nivel_escolar_alcanzado": request.form.get("educationLevel"),
     "ocupacion_pariente": request.form.get("occupation"),
     "trabajo_profesion": request.form.get("institutionWork"),
+    "tiene_deuda": request.form.get("has_debt") == 'yes',
     "condicion": request.form.get("condition"),
     "sede": request.form.get("location"),
     "dias_de_trabajo": request.form.getlist("workDays[]"),
-    "profesor_terapeuta": request.form.get("teacher"),
-    "conductor_de_caballo": request.form.get("horseConductor"),
-    "caballo": request.form.get("horse"),
-    "auxiliar_de_pista": request.form.get("trackAssistant"),
+    "profesor_terapeuta_id": request.form.get("teacher"),
+    "conductor_caballo_id": request.form.get("horseConductor"),
+    "caballo_id": request.form.get("horse"),
+    "auxiliar_pista_id": request.form.get("trackAssistant"),
     }
 
 
-def validate_fields_in_amazon_form(amazona, campos):
-    def existe_contenido(amazona, campos):
-        return all(amazona.get(campo) not in [None, ""] for campo in campos)
-
-    campos_a_validar = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
+def validate_fields_in_amazon_form(amazona):
+    """Valido que los campos ingresados sean validos en mi esquema de BBDD y lógica"""
+    exist_fields = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
                         "localidad_nacimiento", "numero_personal", "provincia_actual",
                         "localidad_actual", "posee_beca", "posee_asignacion",
-                        "posee_pension", "obra_social", "dias_de_trabajo"]
-    #  Validación para verificar que no estén vacíos o que sean None
-    existe_contenido = lambda campos_a_validar, amazona: all(amazona.get(campo) for campo in campos_a_validar)
-    not_empty_neccesary_fields = validar_propuesta_institucional(amazona.get("trabajo_profesion")) and existe_contenido(amazona, campos_a_validar)
-
-    return not_empty_neccesary_fields and amazona["edad"] > 0 
+                         "obra_social", "trabajo_profesion", "tiene_deuda"]
+    valid_job = amazona.get("trabajo_profesion") in Propuesta_Institucional.valores()
+    exist_fields_required = True
+    for field in exist_fields:
+        if amazona[field] == None:
+            exist_fields_required = False
+    is_valid_age = amazona["edad"] != None and int(amazona["edad"]) > 17
+    return exist_fields_required and valid_job and is_valid_age 
 
 
 def validate_fields(amazona):
     """Valido form de edición/creación de amazonas"""
-    try:
-        validate_fields_in_amazon_form(amazona=amazona)
-    except Exception:
+    if not validate_fields_in_amazon_form(amazona=amazona):
         raise("Error validando los campos de la amazona ingresada")

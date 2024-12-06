@@ -97,14 +97,11 @@ def buscar_por_tipo(tipo, valor, num_page=1, per_page=constants.PER_PAGE, orden=
 
 def ordenar_por_campo(query, campo, orden):
     """Ordena los resultados por un campo especificado antes de paginar."""
-    try:
-        if orden == 'asc':
-            ordered_query = query.order_by(getattr(Amazona, campo).asc())
-        else:
-            ordered_query = query.order_by(getattr(Amazona, campo).desc())
-    except Exception as e:
-        print(f"Error en la ordenación: {e}")
-        raise
+    if orden == 'asc':
+        ordered_query = query.order_by(getattr(Amazona, campo).asc())
+    else:
+        ordered_query = query.order_by(getattr(Amazona, campo).desc())
+   
     return ordered_query
 
 

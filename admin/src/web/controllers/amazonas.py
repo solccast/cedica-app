@@ -2,7 +2,7 @@ from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
 from src.web.helpers.amazonas import validate_fields, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for
-from src.core.amazonas import amazonas, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
+from src.core.amazonas import create_amazona, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
@@ -38,6 +38,7 @@ def manage_amazonas():
             else:
                 flash("Debe elegir un criterio disponible para el filtrado.")        
     except ValueError:
+        flash("Debe elegir valores válidos para el filtrado.")        
         amazonas = get_amazons(num_page=num_page)
 
     kwargs = list_and_filters()
@@ -64,7 +65,7 @@ def create_new_amazon():
     try:
         # Validar y Guardar en la base de datos
         validate_fields(amazona=amazona)
-        amazonas.create_amazona(**amazona)
+        create_amazona(**amazona)
         flash('Amazona/Jinete creada/o exitosamente!', 'success')
     except Exception as e:
         flash('Error al crear la amazona: {}'.format(str(e)), 'error')

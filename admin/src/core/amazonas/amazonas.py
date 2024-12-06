@@ -18,15 +18,14 @@ class Propuesta_Institucional(enum.Enum):
 class Amazona(db.Model):
     __tablename__ = 'amazonas'
     id = db.Column(db.Integer, primary_key=True)
-
     # Datos personales
     nombre = db.Column(db.String(100), nullable=False)
     apellido = db.Column(db.String(100), nullable=False)
     dni = db.Column(db.String(200), unique=True, nullable=False)
     edad = db.Column(db.Integer(), nullable=False)
-    provincia_nacimiento = db.Column(db.String(200))
-    localidad_nacimiento = db.Column(db.String(200))
-    numero_personal = db.Column(db.String(200))
+    provincia_nacimiento = db.Column(db.String(200), nullable=False)
+    localidad_nacimiento = db.Column(db.String(200), nullable=False)
+    numero_personal = db.Column(db.String(200), nullable=False)
     numero_de_emergencia = db.Column(db.String(200))
     calle_dir = db.Column(db.String(200))
     codigo_postal = db.Column(db.String(10), nullable=True)
@@ -48,19 +47,19 @@ class Amazona(db.Model):
     posee_pension = db.Column(db.Boolean, nullable=False)
     tipo_pension = db.Column(db.String(200), nullable=True)
     obra_social = db.Column(db.String(200), nullable=False)
-    nro_afiliado = db.Column(db.Integer(), nullable=True)
+    nro_afiliado = db.Column(db.String(20), nullable=True)
     curatela = db.Column(db.String(100), nullable=True)
     curatela_observaciones = db.Column(db.String(100), nullable=True)
     nombre_escuela = db.Column(db.String(100), nullable=True)
     direccion_escuela = db.Column(db.String(100), nullable=True)
     telefono_escuela = db.Column(db.String(100), nullable=True)
-    grado_actual = db.Column(db.String(200), nullable=True)
+    grado_actual = db.Column(db.String(100), nullable=True)
     observaciones_escolares = db.Column(db.String(100), nullable=True)
     profesionales_asociados = db.Column(db.String(200), nullable=True)
-    parentesco = db.Column(db.String(200), nullable=True)
-    nombre_pariente = db.Column(db.String(200), nullable=True)
-    apellido_pariente = db.Column(db.String(200), nullable=True)
-    dni_pariente = db.Column(db.String(200), nullable=True)
+    parentesco = db.Column(db.String(100), nullable=True)
+    nombre_pariente = db.Column(db.String(100), nullable=True)
+    apellido_pariente = db.Column(db.String(100), nullable=True)
+    dni_pariente = db.Column(db.String(10), nullable=True)
     domicilio_pariente = db.Column(db.String(200), nullable=True)
     numero_celular_pariente = db.Column(db.String(200), nullable=True)
     mail_pariente = db.Column(db.String(30), nullable=True)
@@ -69,8 +68,6 @@ class Amazona(db.Model):
     trabajo_profesion = db.Column(db.String(50), nullable=False)
     condicion = db.Column(db.String(200), nullable=True)
     sede = db.Column(db.String(40), nullable=True)
-    profesor_terapeuta = db.Column(db.String(100), nullable=True)
-    auxiliar_de_pista = db.Column(db.String(200), nullable=True)
     dias_de_trabajo = db.Column(db.JSON, nullable=True)
     documentos = db.relationship('Document', backref='amazona', lazy=True, cascade='all, delete-orphan')
     tiene_deuda = db.Column(db.Boolean, default=False, nullable=False)
@@ -79,6 +76,13 @@ class Amazona(db.Model):
     # Relación entre amazona y caballo
     caballo_id = db.Column(db.Integer, db.ForeignKey('caballos.id'), nullable=True)
     caballo = db.relationship('Caballo', back_populates='amazonas')
+    # Relación con Profesionales
+    profesor_terapeuta_id = db.Column(db.Integer, db.ForeignKey('miembros.id'), nullable=True)
+    profesor_terapeuta = db.relationship('Miembro', foreign_keys=[profesor_terapeuta_id], backref='amazonas_como_profesor')
+    conductor_caballo_id = db.Column(db.Integer, db.ForeignKey('miembros.id'), nullable=True)
+    conductor_caballo = db.relationship('Miembro', foreign_keys=[conductor_caballo_id], backref='amazonas_como_conductor')
+    auxiliar_pista_id = db.Column(db.Integer, db.ForeignKey('miembros.id'), nullable=True)
+    auxiliar_pista = db.relationship('Miembro', foreign_keys=[auxiliar_pista_id], backref='amazonas_como_auxiliar')
 
 
     def __repr__(self):
