@@ -69,31 +69,17 @@ def nuevo_pago_post():
         "descripcion": request.form.get("descripcion")
     }    
     try:
-        validar_registro_pago(pago_data)  # Validar los datos del pago
-        pago_data['tipo_pago'] = TipoPago[request.form.get('tipo_pago')]
-        if pago_data['tipo_pago'] == TipoPago.HONORARIOS:
-            beneficiario = equipo.find_miembro_by_id(pago_data['beneficiario'])
-            if beneficiario:
-                pago_data['beneficiario'] = beneficiario
-            else: 
-                flash("El beneficiario no existe", "danger")
-                return render_template('payments/form_pay.html', pago=pago_data)
-        else:         
-            pago_data['beneficiario'] = None   
-
-        crear_pago(**pago_data)  # Crear el pago en la base de datos
+        data = validar_registro_pago(pago_data)  # Validar los datos del pago
+        crear_pago(**data)  # Crear el pago en la base de datos
         flash("Pago creado correctamente", "success")
         return redirect(url_for("payments.list_pagos"))
-    
     except ValueError as e:
         # Mostrar el error de validación al usuario
         flash(f"Error de validación: {e}", "danger")
-        return render_template('payments/form_pay.html', pago=pago_data)
 
-    except Exception as e:
-        # Manejar errores inesperados
-        flash(f"Error al crear el pago: {e}", "danger")
-        return render_template('payments/form_pay.html', pago=pago_data)
+    empleados_disponibles = equipo.miembros_disponibles_pago() 
+    return render_template('payments/form_pay.html', empleados_disponibles=empleados_disponibles, tipo_pago=TipoPago)
+
 
 # Ruta para ver los detalles de un pago específico
 @bp_payments.get('/<int:id>')

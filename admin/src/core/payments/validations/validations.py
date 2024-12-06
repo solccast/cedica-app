@@ -1,6 +1,8 @@
 from datetime import datetime
 from src.core.database import db
 from src.core.payments.models.pay import Pago, TipoPago
+from src.core import equipo
+from src.core.cobros.validations.validations import validar_fecha_pago
 
 def validar_tipo_pago(tipo_pago):
     """Validación del tipo de pago."""
@@ -16,6 +18,36 @@ def validar_fecha(fecha):
         datetime.strptime(fecha, '%Y-%m-%d')
     except ValueError:
         raise ValueError("El campo 'fecha' debe ser una fecha válida en formato AAAA-MM-DD.")
+
+
+def validar_fecha_pay(date_str):
+    """Validación de la fecha."""
+    try:
+        input_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        raise ValueError("El formato de la fecha debe ser 'YYYY-MM-DD'.")
+
+    today = datetime.now().date()
+    if input_date > today:
+        raise ValueError(f"La fecha {date_str} es futura respecto a hoy ({today}).")
+    
+
+def verificar_tipo_beneficiario(data):
+    """ 
+    Verificación del tipo de pago y del beneficiario si corresponde.
+    """
+    data['tipo_pago'] = TipoPago[data['tipo_pago']]
+    if data['tipo_pago'] == TipoPago.HONORARIOS:
+        # Verificar que el beneficiario existe
+        beneficiario = equipo.find_miembro_by_id(data['beneficiario'])
+        if not beneficiario:
+            raise ValueError("El beneficiario no existe.")
+        # Asignar el objeto Miembro al campo beneficiario
+        data['beneficiario'] = beneficiario
+    else:
+        data['beneficiario'] = None
+
+    return data
 
 
 """Validación de los datos ingresados para registrar un pago."""
@@ -38,13 +70,17 @@ def validar_registro_pago(data):
     
     # Verificar que la fecha de pago sea válida
     validar_fecha(data['fecha_pago'])
-    
+    validar_fecha_pay(data['fecha_pago'])
     # Verificar que el tipo de pago sea uno de los permitidos
     validar_tipo_pago(data['tipo_pago'])
 
     # Validar la longitud de la descripción
     if 'descripcion' in data and len(data['descripcion']) > 255:
         raise ValueError("El campo 'descripción' no puede superar los 255 caracteres.")
+
+    data = verificar_tipo_beneficiario(data)
+
+    return data
 
 
 """Validación de los datos ingresados para actualizar un pago."""
