@@ -1,4 +1,4 @@
-from core.board import Article
+from src.core.board import Article
 
 def validar_title(title):
     """
