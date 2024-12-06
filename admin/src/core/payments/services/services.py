@@ -3,6 +3,9 @@ from src.core.payments.models.pay import Pago, TipoPago
 from src.core import constants
 
 def obtener_pagos(filtros, page=1, per_page=constants.PER_PAGE):
+    """
+    Método que realiza la consulta de los pagos en la base de datos.
+    """
     query = db.session.query(Pago)
     
     # Filtrar por rango de fechas
@@ -25,10 +28,15 @@ def obtener_pagos(filtros, page=1, per_page=constants.PER_PAGE):
     return query.paginate(page=page, per_page=per_page, error_out=False)
 
 
-def crear_pago(data):
+def crear_pago(**data):
+    """
+    Crear un nuevo pago en la base de datos.
+    """
     nuevo_pago = Pago(**data)
     db.session.add(nuevo_pago)
     db.session.commit()
+    return nuevo_pago
+
 
 def obtener_pago_id(pago_id):
     return Pago.query.get(pago_id)

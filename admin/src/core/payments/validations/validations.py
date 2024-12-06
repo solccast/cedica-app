@@ -37,16 +37,11 @@ def validar_registro_pago(data):
         raise ValueError("El campo 'monto' debe ser un número válido.")
     
     # Verificar que la fecha de pago sea válida
-    try:
-        fecha_pago = datetime.strptime(data['fecha_pago'], '%Y-%m-%d')
-    except ValueError:
-        raise ValueError("El campo 'fecha_pago' debe ser una fecha válida en formato AAAA-MM-DD.")
+    validar_fecha(data['fecha_pago'])
     
     # Verificar que el tipo de pago sea uno de los permitidos
-    tipos_permitidos = ['honorarios', 'proveedor', 'gastos_varios']
-    if data['tipo_pago'] not in tipos_permitidos:
-        raise ValueError("El tipo de pago proporcionado no es válido.")
-    
+    validar_tipo_pago(data['tipo_pago'])
+
     # Validar la longitud de la descripción
     if 'descripcion' in data and len(data['descripcion']) > 255:
         raise ValueError("El campo 'descripción' no puede superar los 255 caracteres.")

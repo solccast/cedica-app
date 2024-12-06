@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
 from src.core.payments.models.pay import TipoPago
+from src.core import equipo
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
 from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago, validar_tipo_pago, validar_fecha
@@ -22,7 +23,7 @@ def list_pagos():
         if request.args.get('fecha_inicio'):
             validar_fecha(request.args.get('fecha_inicio'))
             validar_fecha(request.args.get('fecha_fin'))
-            
+
         if request.args.get('tipo_pago'):
             validar_tipo_pago(request.args.get('tipo_pago'))
     except Exception as error:
@@ -50,7 +51,9 @@ def nuevo_pago():
     """
     Muestra el formulario para crear un nuevo pago.
     """
-    return render_template('payments/form_pay.html')
+    empleados_disponibles = equipo.miembros_disponibles_pago()
+    return render_template('payments/form_pay.html', tipo_pago=TipoPago, empleados_disponibles=empleados_disponibles)
+
 
 @bp_payments.post('/nuevo')
 @tiene_permiso('pagos_create')
@@ -67,7 +70,18 @@ def nuevo_pago_post():
     }    
     try:
         validar_registro_pago(pago_data)  # Validar los datos del pago
-        crear_pago(pago_data)  # Crear el pago en la base de datos
+        pago_data['tipo_pago'] = TipoPago[request.form.get('tipo_pago')]
+        if pago_data['tipo_pago'] == TipoPago.HONORARIOS:
+            beneficiario = equipo.find_miembro_by_id(pago_data['beneficiario'])
+            if beneficiario:
+                pago_data['beneficiario'] = beneficiario
+            else: 
+                flash("El beneficiario no existe", "danger")
+                return render_template('payments/form_pay.html', pago=pago_data)
+        else:         
+            pago_data['beneficiario'] = None   
+
+        crear_pago(**pago_data)  # Crear el pago en la base de datos
         flash("Pago creado correctamente", "success")
         return redirect(url_for("payments.list_pagos"))
     

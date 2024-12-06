@@ -16,11 +16,12 @@ def create_miembro(**kwargs):
     return miembro
 
 
-def list_miembros(page_num):
+def miembros_disponibles_pago():
     """
-        Metodo que lista los miembros
+        Metodo que lista los miembros activos sin paginación ordenados de forma ascendente por apellido
     """
-    return Miembro.query.paginate(page=page_num,per_page=constants.PER_PAGE,error_out=True)
+
+    return Miembro.query.filter_by(activo=True).order_by(Miembro.apellido.asc()).all()
 
 
 
