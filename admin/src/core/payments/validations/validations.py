@@ -10,6 +10,14 @@ def validar_tipo_pago(tipo_pago):
         raise ValueError("El tipo de pago no es válido.")
     
 
+def validar_fecha(fecha):
+    """Validación de la fecha."""
+    try:
+        datetime.strptime(fecha, '%Y-%m-%d')
+    except ValueError:
+        raise ValueError("El campo 'fecha' debe ser una fecha válida en formato AAAA-MM-DD.")
+
+
 """Validación de los datos ingresados para registrar un pago."""
 def validar_registro_pago(data):
     """

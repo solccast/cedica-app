@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, url_for, redirect, flash,
 from src.core.payments.models.pay import TipoPago
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
-from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago, validar_tipo_pago
+from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago, validar_tipo_pago, validar_fecha
 from src.core.cobros.validations import validations
 from src.core import constants
 
@@ -19,6 +19,10 @@ def list_pagos():
     page = request.args.get('page', 1, type=int)  # Obtener el número de página desde los parámetros
     try :
         validations.validar_filtro_fecha(request.args.get('fecha_inicio'), request.args.get('fecha_fin'))
+        if request.args.get('fecha_inicio'):
+            validar_fecha(request.args.get('fecha_inicio'))
+            validar_fecha(request.args.get('fecha_fin'))
+            
         if request.args.get('tipo_pago'):
             validar_tipo_pago(request.args.get('tipo_pago'))
     except Exception as error:
