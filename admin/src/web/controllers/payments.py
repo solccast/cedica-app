@@ -1,7 +1,11 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
+from src.core.payments.models.pay import TipoPago
 from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
-from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago
+from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago, validar_tipo_pago
+from src.core.cobros.validations import validations
+from src.core import constants
+
 
 bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 
@@ -9,8 +13,18 @@ bp_payments = Blueprint('payments', __name__, url_prefix='/payments')
 @bp_payments.get('/')
 @tiene_permiso('pagos_index')
 def list_pagos():
+    """
+    Ruta para obtener pagos.
+    """
     page = request.args.get('page', 1, type=int)  # Obtener el número de página desde los parámetros
-    per_page = 3 # Pagos por paginita
+    try :
+        validations.validar_filtro_fecha(request.args.get('fecha_inicio'), request.args.get('fecha_fin'))
+        if request.args.get('tipo_pago'):
+            validar_tipo_pago(request.args.get('tipo_pago'))
+    except Exception as error:
+        flash(f'{error}', 'danger')
+        return redirect(url_for('payments.list_pagos'))
+    
     filtros = {
         'fecha_inicio': request.args.get('fecha_inicio'),
         'fecha_fin': request.args.get('fecha_fin'),
@@ -18,8 +32,12 @@ def list_pagos():
         'sort_by': 'fecha_pago',
         'order': request.args.get('order', 'asc')
     }
-    pagos_paginados = obtener_pagos(filtros, page=page, per_page=per_page)
-    return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados)
+
+    pagos_paginados = obtener_pagos(filtros, page=page, per_page=constants.PER_PAGE)
+    tipos_pago = TipoPago 
+
+    return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados, tipos_pago=tipos_pago)
+
 
 # Ruta para crear un nuevo pago
 @bp_payments.get('/nuevo')

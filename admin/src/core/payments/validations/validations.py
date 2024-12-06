@@ -1,6 +1,14 @@
 from datetime import datetime
 from src.core.database import db
-from src.core.payments.models.pay import Pago
+from src.core.payments.models.pay import Pago, TipoPago
+
+def validar_tipo_pago(tipo_pago):
+    """Validación del tipo de pago."""
+    if not tipo_pago:
+        raise ValueError("El tipo de pago no puede estar vacío.")
+    if not hasattr(TipoPago, tipo_pago):
+        raise ValueError("El tipo de pago no es válido.")
+    
 
 """Validación de los datos ingresados para registrar un pago."""
 def validar_registro_pago(data):
