@@ -41,15 +41,11 @@ def crear_pago(**data):
 def obtener_pago_id(pago_id):
     return Pago.query.get(pago_id)
 
-def actualizar_pago(pago_id, data):
-    pago = Pago.query.get(pago_id)
+def actualizar_pago(pago, data):
     for key, value in data.items():
         setattr(pago, key, value)
     db.session.commit()
 
-def eliminar_pago_por_id(pago_id):
-    pago = Pago.query.get(pago_id)
-    if not pago:
-        raise ValueError("El pago no existe")
+def eliminar_pago(pago):
     db.session.delete(pago)
     db.session.commit()

@@ -8,9 +8,18 @@
 <h1>{{ 'Editar Pago' if pago else 'Nuevo Pago' }}</h1>
 <form method="POST" action="{{ url_for('payments.nuevo_pago' if not pago else 'payments.editar_pago', id=pago.id if pago else None) }}">
     <div class="mb-3">
-        <label for="beneficiario" class="form-label">Beneficiario:</label>
+        <label for="tipo_pago" class="form-label">Tipo de pago:</label>
+        <select class="form-control" id="tipo_pago" name="tipo_pago" required>
+            <option value="" disabled {%if not pago%} selected {%endif%}>Seleccionar</option>
+            {% for tipo in tipo_pago %}
+                <option value="{{ tipo.name }}" {% if pago and pago.tipo_pago == tipo %}selected{% endif %}>{{ tipo.value }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="beneficiario" class="form-label">Beneficiario (en caso de ser un pago de honorarios):</label>
         <select class="form-control" id="beneficiario" name="beneficiario" required>
-            <option value="" disabled>Seleccionar el beneficiario</option>
+            <option value="" disabled {%if not pago%}selected{%endif%}>Seleccionar el beneficiario</option>
             {% for empleado in empleados_disponibles %}
                 <option value="{{ empleado.id }}" {% if pago and pago.beneficiario.id == empleado.id %}selected{% endif %}>DNI: {{empleado.dni}} | {{ empleado.nombre }}, {{empleado.apellido}}</option>
             {% endfor %}
@@ -26,18 +35,32 @@
         <input type="date" class="form-control" id="fecha_pago" name="fecha_pago" value="{{ pago.fecha_pago if pago else '' }}" required>
     </div>
     <div class="mb-3">
-        <label for="tipo_pago" class="form-label">Tipo de pago:</label>
-        <select class="form-control" id="tipo_pago" name="tipo_pago" required>
-            <option value="" disabled>Seleccionar</option>
-            {% for tipo in tipo_pago %}
-                <option value="{{ tipo.name }}" {% if pago and pago.tipo_pago == tipo %}selected{% endif %}>{{ tipo.value }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="mb-3">
         <label for="descripcion" class="form-label">Descripción:</label>
-        <textarea class="form-control" id="descripcion" name="descripcion">{{ pago.descripcion if pago else '' }}</textarea>
+        <textarea class="form-control" required id="descripcion" name="descripcion" maxlength="255">{{ pago.descripcion if pago else '' }}</textarea>
     </div>
     <button type="submit" class="btn btn-success">{{ 'Actualizar Pago' if pago else 'Crear Pago' }}</button>
 </form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+        const tipoPago = document.getElementById("tipo_pago");
+        const beneficiario = document.getElementById("beneficiario");
+
+        // Función para habilitar o deshabilitar el campo beneficiario
+        function toggleBeneficiario() {
+            if (tipoPago.value == "HONORARIOS") { // Ajusta este valor según el tipo "Honorario"
+                beneficiario.disabled = false;
+            } else {
+                beneficiario.disabled = true;
+                beneficiario.value = ""; // Limpia el valor seleccionado
+            }
+        }
+
+        // Evento que se dispara cuando cambia el valor de tipo_pago
+        tipoPago.addEventListener("change", toggleBeneficiario);
+
+        // Llamar a la función al cargar la página en caso de que haya un valor preseleccionado
+        toggleBeneficiario();
+    });
+</script>
 {% endblock %}

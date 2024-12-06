@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, url_for, redirect, flash, jsonify
 from src.core.payments.models.pay import TipoPago
 from src.core import equipo
-from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago_por_id
+from src.core.payments.services.services import crear_pago, obtener_pagos, obtener_pago_id, actualizar_pago, eliminar_pago as eliminar_pago_bd
 from src.core.users.decorators.decorators import tiene_permiso  # Importar el decorador de permisos
 from src.core.payments.validations.validations import validar_registro_pago, validar_actualizar_pago, validar_eliminar_pago, validar_tipo_pago, validar_fecha
 from src.core.cobros.validations import validations
@@ -91,6 +91,7 @@ def detalle_pago(id):
         return redirect(url_for('payments.list_pagos'))
     return render_template('payments/detalle_pay.html', pago=pago)
 
+
 # Ruta para editar un pago existente
 @bp_payments.get('/<int:id>/editar')
 @tiene_permiso('pagos_update')
@@ -99,7 +100,10 @@ def editar_pago(id):
     if not pago:
         flash("Pago no encontrado", "danger")
         return redirect(url_for('payments.list_pagos'))
-    return render_template('payments/form_pay.html', pago=pago)
+    
+    empleados_disponibles = equipo.miembros_disponibles_pago()
+    return render_template('payments/form_pay.html', pago=pago, empleados_disponibles=empleados_disponibles, tipo_pago=TipoPago)
+
 
 @bp_payments.post('/<int:id>/editar')
 @tiene_permiso('pagos_update')
@@ -107,6 +111,12 @@ def editar_pago_post(id):
     """
     Procesa el formulario de edición y actualiza el pago.
     """
+    pago = obtener_pago_id(id)
+    if not pago:
+        flash("Pago no encontrado", "danger")
+        return redirect(url_for('payments.list_pagos'))
+    
+
     pago_data = {
         "beneficiario": request.form.get("beneficiario"),
         "monto": request.form.get("monto"),
@@ -115,24 +125,33 @@ def editar_pago_post(id):
         "descripcion": request.form.get("descripcion")
     }
     try:
-        validar_actualizar_pago(id, pago_data)
-        actualizar_pago(id, pago_data)
+        validar_actualizar_pago(pago_data)
+        actualizar_pago(pago=pago, data=pago_data)
         flash("Pago actualizado correctamente", "success")
         return redirect(url_for("payments.detalle_pago", id=id))
     except ValueError as e:
         flash(f"Error de validación: {e}", "danger")
-        return render_template('payments/form_pay.html', pago=pago_data)
     except Exception as e:
         flash(f"Error al actualizar el pago: {e}", "danger")
-        return render_template('payments/form_pay.html', pago=pago_data)
+
+    empleados_disponibles = equipo.miembros_disponibles_pago()
+    return render_template('payments/form_pay.html', pago=pago, empleados_disponibles=empleados_disponibles, tipo_pago=TipoPago)
+
 
 # Ruta para eliminar un pago
 @bp_payments.post('/<int:id>/eliminar')
 @tiene_permiso('pagos_destroy') 
 def eliminar_pago(id):
+    """
+    Ruta para eliminar un pago.
+    """
+    pago = obtener_pago_id(id)
+    if not pago:
+        flash("Pago no encontrado", "danger")
+        return redirect(url_for('payments.list_pagos'))
+
     try:
-        validar_eliminar_pago(id)
-        eliminar_pago_por_id(id)  
+        eliminar_pago_bd(pago)  
         flash("Pago eliminado correctamente", "success")
     except ValueError as e:
         flash(f"Error de validación: {e}", "danger")    
