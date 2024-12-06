@@ -652,6 +652,7 @@ def run():
         "fecha_pago": datetime(2024, 11, 24),
         "tipo_pago": TipoPago.HONORARIOS,
         "descripcion": "Pago a profesional del día 23/11",
+        "beneficiario_id": 7,
     }]
 
     for pago in test_pagos:

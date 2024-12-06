@@ -1,20 +1,19 @@
-import enum
 from datetime import datetime
+import enum
 from sqlalchemy import Enum
 from src.core.database import db
 
 class TipoPago(enum.Enum):
-    HONORARIOS = "Honorarios",
-    PROVEEDOR = "Proveedor",
-    GASTOS_VARIOS = "Gastos varios",
-
+    HONORARIOS = "Honorarios"
+    PROVEEDOR = "Proveedor"
+    GASTOS_VARIOS = "Gastos varios"
 
 class Pago(db.Model):
     __tablename__ = "pago"
     id = db.Column(db.Integer, primary_key=True)
     monto = db.Column(db.Float, nullable=False)
     fecha_pago = db.Column(db.Date, nullable=False)
-    tipo_pago = db.Column(Enum(TipoPago), nullable=False) #honorarios 
+    tipo_pago = db.Column(db.Enum(TipoPago), nullable=False) #honorarios 
     descripcion = db.Column(db.String(255), nullable=True)  
     
     """Timestamps para llevar registro de cuándo se creó y se actualizó el registro."""
