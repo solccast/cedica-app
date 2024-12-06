@@ -75,7 +75,7 @@ class Amazona(db.Model):
     documentos = db.relationship('Document', backref='amazona', lazy=True, cascade='all, delete-orphan')
     tiene_deuda = db.Column(db.Boolean, default=False, nullable=False)
     # Relación entre cobro y amazona
-    cobros = db.relationship("Cobro", back_populates="amazona")
+    cobros = db.relationship("Cobro", back_populates="amazona", cascade="save-update, merge", passive_deletes=True) # Evita eliminación en cascada
     # Relación entre amazona y caballo
     caballo_id = db.Column(db.Integer, db.ForeignKey('caballos.id'), nullable=True)
     caballo = db.relationship('Caballo', back_populates='amazonas')

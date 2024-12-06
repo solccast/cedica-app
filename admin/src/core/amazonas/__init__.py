@@ -4,6 +4,7 @@ from .amazonas import Propuesta_Institucional
 from src.core import constants
 from sqlalchemy import func, desc, case
 
+
 def create_amazona(**kwargs):
     """Crear Amazona"""
     amazona = Amazona(**kwargs)
@@ -93,6 +94,7 @@ def buscar_por_tipo(tipo, valor, num_page=1, per_page=constants.PER_PAGE, orden=
     else:
         raise ValueError(f"Tipo de búsqueda no válido. (Tipo => {tipo}, Valor => {valor})")
 
+
 def ordenar_por_campo(query, campo, orden):
     """Ordena los resultados por un campo especificado antes de paginar."""
     try:
@@ -144,6 +146,7 @@ def get_pensionados_total():
 def get_by_obra_social():
     """Retorna las amazonas agrupadas por la obra social que poseen"""
     return db.session.query(Amazona.obra_social, func.count(Amazona.id)).group_by(Amazona.obra_social).all()
+
 
 def get_by_deuda():
     return db.session.query(func.count(Amazona.id)).filter_by(tiene_deuda=True).scalar()

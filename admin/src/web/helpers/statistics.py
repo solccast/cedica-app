@@ -1,4 +1,3 @@
-
 from src.core.equipo import count_members_by_condition, count_total_members
 from src.core.users.models.usuario import Usuario
 from src.core.equipo.miembro import Condicion, Miembro
@@ -103,8 +102,3 @@ def get_amazonas_stats():
         **datos_deudoras,
         **data_by_users
     }
-
-
-def check_perms(perm):
-    """Chequeo permisos correspondientes para acceder al panel de estadísticas"""
-    return ('ja_show' in perm or 'ja_index' in perm)

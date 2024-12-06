@@ -1,12 +1,10 @@
-from src.web.helpers.documentos import documents_form, list_documents
 from src.web.helpers.validators import validar_propuesta_institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembros_puesto_laboral
 from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales, list_amazonas
 from src.core.horses.services.services import get_caballos
-from src.core.users.services import services
 from .utils.file_handler import get_json_data_by
-from flask import request, session
+from flask import request
 
 
 def get_profesionales():
@@ -35,14 +33,8 @@ def amazon_form():
     "localities": [comuna for sublist in provinces.values() for comuna in sublist],
     "localities_dict": provinces,   # El diccionario completo que tiene provincias y localidades
     "profesionales": profesionales,
-    "data": documents_form(),
-    "docs": list_documents(num_page=1),
     }
     return kwargs
-
-
-def list_amazons(num_page):
-    return list_amazonas(num_page=num_page, per_page=5)
 
 
 def filter_by(nombre, num_page, tipo, orden):
@@ -139,10 +131,3 @@ def validate_fields(amazona):
         validate_fields_in_amazon_form(amazona=amazona)
     except Exception:
         raise("Error validando los campos de la amazona ingresada")
-
-
-def gestionar_permisos():
-    """ Gestiono permisos en el módulo de amazonas"""
-    user = session.get("user")
-    permisos = services.obtener_permisos_usuario(user)
-    return {"permisos": permisos}

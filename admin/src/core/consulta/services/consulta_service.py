@@ -1,4 +1,3 @@
-from datetime import datetime
 from src.core.consulta.models.consulta import Consulta, EstadoConsulta
 from src.core.database import db
 from src.core import constants

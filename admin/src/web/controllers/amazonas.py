@@ -1,17 +1,15 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.amazonas import gestionar_permisos, list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
-from src.web.helpers.amazonas import validate_fields, list_amazons as get_amazons, get_data_by_amazona
+from src.web.helpers.amazonas import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
+from src.web.helpers.amazonas import validate_fields, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for
-from src.core.amazonas import amazonas, delete_amazona, find_amazona_by_id, update_amazona
+from src.core.amazonas import amazonas, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
 
 @bp_amazonas.get("/")
 def modulo_amazonas():
-    """
-    Retorna el template del modulo de amazonas
-    """
+    """Retorna el template del modulo de amazonas"""
     return render_template("amazonas/amazon_and_riders.html")
 
 
@@ -30,9 +28,9 @@ def manage_amazonas():
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
 
-    amazonas = get_amazons(num_page=num_page)  # Cargar todos si los filtros no son válidos
+    amazonas = get_amazons(num_page=num_page)
     try:
-        if nombre or tipo:  # Solo validar si hay un nombre o tipo
+        if nombre or tipo:
             if filtros_validos(nombre, tipo, orden):
                 amazonas = filter_by(nombre=nombre, tipo=tipo, num_page=num_page, orden=orden)
                 if not amazonas.items:
@@ -40,11 +38,9 @@ def manage_amazonas():
             else:
                 flash("Debe elegir un criterio disponible para el filtrado.")        
     except ValueError:
-        print("Ha ocurrido un error intentando filtrar los valores!")
-        amazonas = get_amazons(num_page=num_page)  # Cargar todos en caso de error
+        amazonas = get_amazons(num_page=num_page)
 
-    kwargs = gestionar_permisos()
-    kwargs.update(list_and_filters())
+    kwargs = list_and_filters()
     return render_template("amazonas/list_amazonas.html",
                             controlador="amazonas.manage_amazonas",
                             query=query_params, amazonas=amazonas,
@@ -56,8 +52,6 @@ def manage_amazonas():
 def create_amazon():
     """Retorna el template para visualizar el form de amazonas y jinetes."""
     kwargs = get_create_form()
-    # Obtener permisos y agregarlos al diccionario que se desglosa en par/valor al template
-    kwargs.update(gestionar_permisos())
     return render_template("amazonas/create_amazon.html", **kwargs)
 
     
@@ -84,7 +78,6 @@ def create_new_amazon():
 def editar_amazona(id):
     amazona = find_amazona_by_id(id)
     kwargs = get_create_form()
-    kwargs.update(gestionar_permisos())
     return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs)
 
 
@@ -97,7 +90,7 @@ def editar(id):
     return redirect(url_for("amazonas.manage_amazonas"))
 
 
-@bp_amazonas.get("/eliminar/<int:id>")
+@bp_amazonas.post("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
     delete_amazona(id)

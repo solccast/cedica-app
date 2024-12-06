@@ -1,14 +1,11 @@
-from asyncio import sleep
-from minio.error import S3Error
 from os import fstat
 from datetime import timedelta
-from flask import request, url_for
-from flask import current_app
-from flask import request, flash, redirect,current_app
-from ulid import ULID
 from src.core import documentos as documents
-from src.web.storage import client 
-from urllib.parse import quote, unquote
+from src.core.constants import PER_PAGE
+from urllib.parse import quote
+from minio.error import S3Error
+from flask import request, url_for, request, flash, redirect, current_app
+from ulid import ULID
 
 
 def documents_form(id_for_amazon=None):
@@ -16,7 +13,7 @@ def documents_form(id_for_amazon=None):
     return {
     "tipo_documento": documents.get_tipos_de_documentos(),
     "seeker_filters": ["Titulo", "Tipo", "Fecha de Subida"],
-    "amazona_id": id_for_amazon
+    "amazon_id": id_for_amazon
     }
 
 
@@ -30,44 +27,41 @@ def procesar_enlace(enlace: str):
 
 
 def list_documents(num_page):
-    return documents.list_documents(num_page=num_page, per_page=5)
+    return documents.list_documents(num_page=num_page, per_page=PER_PAGE)
 
 
-def filter_by(nombre, num_page, per_page, tipo, orden):
+def filter_by(nombre, num_page, tipo, orden):
     """Invoca función de ordenación dependiendo los params. del filtro"""
-    filtered = documents.filtrar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, per_page=per_page, orden=orden)
+    filtered = documents.filtrar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, orden=orden)
     return filtered
 
 
-def filtros_validos(category, order):
+def erroneous_filters(order):
     """Chequea los filtros de seeker-documents"""
-    if category == "Seleccionar tipo":
-        flash("Debe seleccionar un criterio disponible")
-        return False
-    return (order == 'asc' or order == 'desc')
+    return (order != 'asc' and order != 'desc')
 
 
-def validate_extension(file):
+def valid_extension(file):
     """Chequea si la extensión del archivo es la permitida"""
     allowed_extensions = ['pdf', 'doc', 'xls', 'jpeg', 'jpg']
     extension = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
     return extension in allowed_extensions
 
 
-def get_data_by_document():
+def get_data_by_document(amazon_id):
     """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas"""
 
     es_doc = request.form.get("es_enlace") is None
-    amazon_id = request.form.get("amazona_id")
     file = request.files.get("file")
-    if es_doc and not validate_extension(file):
-        flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
-    try:
-        validar_tamaño_documento(files=request.files)
-    except Exception as e:
-        flash("Los archivos no deben pesar más de 10MB")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+    if es_doc:
+        if not valid_extension(file):
+            flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+        try:
+            validar_tamaño_documento(files=request.files)
+        except Exception:
+            flash("Los archivos no deben pesar más de 10MB")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
@@ -167,10 +161,9 @@ def borrar_documento(path_to_doc: str):
         client.remove_object('grupo12',path_to_doc)
         print(f"Documento {path_to_doc} eliminado correctamente.")
     except S3Error as e:
-        print(f"S3 Error al eliminar el documento: {e}")
+        flash(f"En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
     except Exception as e:
-        print(f"Error al intentar eliminar el documento.")
-        raise
+        flash(f"Error al intentar eliminar el documento.")
 
 
 def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes

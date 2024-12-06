@@ -1,12 +1,14 @@
 {% set system_admin = es_system_admin(session['user']) %}
+{% set ja_update = validar_permiso('ja_update') %}
+{% set ja_destroy = validar_permiso('ja_destroy') %}
 
 {% extends "layout.html" %}
 {% block title %}Listado de Amazonas y Jinetes{% endblock %}
 
 {% block head %}
 {{ super() }}
-<script src="{{ url_for('static', filename='assets/js/amazon_and_riders.js') }}"></script>
 <script src="{{ url_for('static', filename='flash_messages.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='amazons.css')}}">
 {% endblock %}
 {% block content %}
 <div class="container mt-5">
@@ -19,9 +21,12 @@
                 <th>Apellido</th>
                 <th>DNI</th>
                 <th>Contacto</th>
-                <th>Profesionales<br> que lo atienden</th>
-                {% if system_admin %}
-                <th class="scope my-4">Acciones</th>
+                <th>Profesionales asociados</th>
+                {% if ja_update or system_admin %}
+                <th style="margin-left: 80px;">Editar</th>
+                {% endif %}
+                {% if ja_delete or system_admin %}
+                <th>Eliminar J/A</th>
                 {% endif %}
             </tr>
         </thead>
@@ -35,22 +40,44 @@
                 <td>{{ amazon.profesionales_asociados }}</td>
                 {% if system_admin %}
                 <td>
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Opciones
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item"
-                                    href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Legajo/Editar
-                                </a>
-                            </li>
-                            <li><a class="dropdown-item text-danger"
-                                    href="{{ url_for('amazonas.eliminar_amazonas', id=amazon.id) }}">Eliminar
-                                </a>
-                            </li>
-                        </ul>
+                    <a class="btn btn-outline-primary btn-sm"
+                        href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Editar</a>
+                </td>
+                <td>
+                    {% if ja_destroy or system_admin %}
+
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal{{ amazon.id }}">
+                        Eliminar
+                    </button>
+                    <div class="modal fade" id="confirmDeleteModal{{ amazon.id }}"
+                        aria-labelledby="modalLabel{{ amazon.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLabel{{ amazon.id }}">Es necesario
+                                        confirmar la acción</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    ¿Estás seguro de que deseas eliminar al J/A:<strong> {{ amazon.nombre }}, DNI:{{
+                                        amazon.dni }}</strong>?
+                                    Esta acción borrará los datos y documentos asociados.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <form action="{{url_for('amazonas.eliminar_amazonas', id=amazon.id)}}" method="POST"
+                                        class="d-inline">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                    {% endif %}
                 </td>
                 {% endif %}
             </tr>
