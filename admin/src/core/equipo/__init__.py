@@ -1,6 +1,7 @@
 from src.core.equipo.miembro import Miembro, Profesion, PuestoLaboral, Condicion
 from src.core.database import db
 from src.core.users.services import services
+from src.core.payments.services import services as payment_services
 from src.core import constants
 from sqlalchemy import func
 
@@ -61,7 +62,12 @@ def delete_miembro(id):
         Metodo que elimina un miembro
     """
     miembro = find_miembro_by_id(id)
+
     if miembro:
+        pagos = miembro.pagos 
+        for pago in pagos:
+            payment_services.eliminar_pago(pago)
+        
         db.session.delete(miembro)
         db.session.commit()
     else :
