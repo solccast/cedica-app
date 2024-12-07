@@ -24,7 +24,7 @@
     <!-- Botón para volver al listado. -->
     <a href="{{ url_for('miembros.buscar_miembros') }}" class="btn btn-secondary mt-3">Volver atrás</a>
 </div>
-{% if miembro_create or miembro_update in permisos %}
+{% if system_admin or miembro_create or miembro_update %}
 <form action="{{ url_for('miembros.crear_miembro_post', **request.args) if not miembro else url_for('miembros.editar_miembro_post', id=miembro.id) }}" method="post" enctype="multipart/form-data">
     <div class="mb-3">
       <label for="nombre" class="form-label">Nombre</label>
