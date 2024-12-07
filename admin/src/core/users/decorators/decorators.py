@@ -10,13 +10,17 @@ def tiene_permiso(permiso):
             """Busco al usuario a partir de su sesión."""
             id = session.get('user')
 
+            if not id:
+                flash("Requiere iniciar sesión para acceder a esta página", "danger")
+                return redirect(url_for('auth.login'))
+
             """Verifico si el usuario es system_admin o tiene el permiso."""
             if es_system_admin(id) or validar_permiso(permiso):
                 return f(*args, **kwargs)
 
-            """Si no tiene el permiso es redireccionado al login."""
-            flash("No tienes permisos para acceder a esta página", "danger")
-            return redirect(url_for('auth.login'))
+            """Si no tiene el permiso lo redirige al home."""
+            flash("No tienes permisos para acceder a la sección solicitada", "danger")
+            return redirect(url_for('home'))
 
         return funcion_decorada
     return decorador
@@ -30,10 +34,14 @@ def requiere_system_admin(func):
         """Busco al usuario a partir de su sesión."""
         id = session.get('user')
 
+        if not id:
+            flash("Require iniciar sesión para acceder a esta página", "danger")
+            return redirect(url_for('auth.login'))
+        
         """Si el usuario no existe o no es system admin lo redirigo al login."""
         if not es_system_admin(id):
             flash(f'No tiene los permisos necesarios para acceder.', 'danger')
-            return redirect(url_for('auth.login'))
+            return redirect(url_for('home'))
         
         return func(*args, **kwargs)
     return wrapper
