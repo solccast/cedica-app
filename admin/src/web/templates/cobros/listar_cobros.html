@@ -49,9 +49,13 @@
                                 <p><strong>Fecha de Pago:</strong> {{ cobro.fecha_pago.strftime('%Y-%m-%d %H:%M') }}</p>
                                 <p><strong>Medio de Pago:</strong> {{ cobro.medio_pago.value }}</p>
                                 <p><strong>Observaciones:</strong> {{ cobro.observaciones }}</p>
+                                {% if cobro.amazona %}
                                 <p><strong>Dni del jinete/amazona:</strong> {{ cobro.amazona.dni }}</p>
                                 <p><strong>Nombre del jinete/amazona:</strong> {{ cobro.amazona.nombre }}</p>
                                 <p><strong>Apellido del jinete/amazona:</strong> {{ cobro.amazona.apellido }}</p>
+                                {% else %}
+                                <p><strong>No hay información del jinete/amazona disponible.</strong></p>
+                                {% endif %}
                                 <p><strong>Nombre miembro:</strong> {{ cobro.miembro.nombre }}</p>
                                 <p><strong>Apellido miembro:</strong> {{ cobro.miembro.apellido }}</p>
                                 <p><strong>Monto:</strong> {{ cobro.monto }}</p>

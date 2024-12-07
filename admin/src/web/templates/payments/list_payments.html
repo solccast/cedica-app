@@ -16,20 +16,27 @@
 <!-- Formulario para filtrar los pagos -->
 <form method="GET" action="{{ url_for('payments.list_pagos') }}" class="row g-3 mb-4">
     <div class="col-md-4">
-        <label for="fecha_inicio" class="form-label">Fecha Inicio</label>
+        <label for="fecha_inicio" class="form-label">Fecha de pago (inicio)</label>
         <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio" value="{{ request.args.get('fecha_inicio') }}">
     </div>
     <div class="col-md-4">
-        <label for="fecha_fin" class="form-label">Fecha Fin</label>
+        <label for="fecha_fin" class="form-label">Fecha de pago (fin)</label>
         <input type="date" class="form-control" id="fecha_fin" name="fecha_fin" value="{{ request.args.get('fecha_fin') }}">
     </div>
     <div class="col-md-4">
         <label for="tipo_pago" class="form-label">Tipo de Pago</label>
         <select class="form-control" id="tipo_pago" name="tipo_pago">
             <option value="">-- Todos --</option>
-            <option value="honorarios" {% if request.args.get('tipo_pago') == 'honorarios' %}selected{% endif %}>Honorarios</option>
-            <option value="proveedor" {% if request.args.get('tipo_pago') == 'proveedor' %}selected{% endif %}>Proveedor</option>
-            <option value="gastos_varios" {% if request.args.get('tipo_pago') == 'gastos_varios' %}selected{% endif %}>Gastos Varios</option>
+            {%for tipo_pago in tipos_pago %}
+            <option value="{{ tipo_pago.name }}" {% if request.args.get('tipo_pago') == tipo_pago.name %}selected{% endif %}>{{ tipo_pago.value }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="order">Ordenar de forma: </label>
+        <select class="form-control" id="order" name="order">
+            <option value="asc" {% if request.args.get('sort_by') == 'asc' %}selected{% endif %}>Ascendente</option>
+            <option value="desc" {% if request.args.get('sort_by') == 'desc' %}selected{% endif %}>Descendente</option>
         </select>
     </div>
     <div class="col-md-12">
@@ -46,22 +53,24 @@
 <table class="table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Beneficiario</th>
+            <th>Tipo de Pago</th>
             <th>Monto</th>
             <th>Fecha de Pago</th>
-            <th>Tipo de Pago</th>
+            <th>Beneficiario</th>
             <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
         {% for pago in pagos %}
         <tr>
-            <td>{{ pago.id }}</td>
-            <td>{{ pago.beneficiario }}</td>
+            <td>{{ pago.tipo_pago.value}}</td>
             <td>{{ pago.monto }}</td>
-            <td>{{ pago.fecha_pago }}</td>
-            <td>{{ pago.tipo_pago }}</td>
+            <td>{{ pago.fecha_pago.strftime('%d-%m-%Y %H:%M') }}</td>
+            {% if pago.tipo_pago == tipos_pago.HONORARIOS %}
+            <td>{{ pago.beneficiario.apellido}}, {{pago.beneficiario.nombre }}</td>
+            {% else %}
+            <td> No corresponde </td>
+            {% endif %}
             <td>
                 {% if pagos_show or system_admin %}
                 <a href="{{ url_for('payments.detalle_pago', id=pago.id) }}" class="btn btn-info">Ver</a>
@@ -86,17 +95,17 @@
     <ul class="pagination justify-content-center">
         {% if pagination.has_prev %}
         <li class="page-item">
-            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.prev_num) }}">Anterior</a>
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.prev_num, fecha_inicio=request.args.get('fecha_inicio'), fecha_fin=request.args.get('fecha_fin'), tipo_pago=request.args.get('tipo_pago'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Anterior</a>
         </li>
         {% endif %}
         {% for page in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
         <li class="page-item {% if page == pagination.page %}active{% endif %}">
-            <a class="page-link" href="{{ url_for('payments.list_pagos', page=page) }}">{{ page }}</a>
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=page, fecha_inicio=request.args.get('fecha_inicio'), fecha_fin=request.args.get('fecha_fin'), tipo_pago=request.args.get('tipo_pago'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">{{ page }}</a>
         </li>
         {% endfor %}
         {% if pagination.has_next %}
         <li class="page-item">
-            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.next_num) }}">Siguiente</a>
+            <a class="page-link" href="{{ url_for('payments.list_pagos', page=pagination.next_num,fecha_inicio=request.args.get('fecha_inicio'), fecha_fin=request.args.get('fecha_fin'), tipo_pago=request.args.get('tipo_pago'), sort_by=request.args.get('sort_by'), order=request.args.get('order')) }}">Siguiente</a>
         </li>
         {% endif %}
     </ul>
