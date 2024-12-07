@@ -8,6 +8,7 @@ bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
 
 @bp_amazonas.get("/")
+@tiene_permiso('ja_index')
 def modulo_amazonas():
     """Retorna el template del modulo de amazonas"""
     return render_template("amazonas/amazon_and_riders.html")
