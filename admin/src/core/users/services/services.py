@@ -191,7 +191,6 @@ def obtener_usuarios_sin_miembro():
 
 def es_system_admin(id):
     """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
-    print('Entramos a la función es_system_admin: ', id)
     usuario = obtener_usuario_id(id)
     if usuario:
         return usuario.rol.is_admin
