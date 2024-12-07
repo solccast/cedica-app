@@ -1,4 +1,5 @@
 {% set system_admin = es_system_admin(session['user']) %}
+{% set ja_index = validar_permiso('ja_index') %}
 {% set ja_update = validar_permiso('ja_update') %}
 {% set ja_destroy = validar_permiso('ja_destroy') %}
 
@@ -11,6 +12,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='amazons.css')}}">
 {% endblock %}
 {% block content %}
+{% if ja_index or system_admin %}
 <div class="container mt-5">
     {% include 'amazonas/seeker-amazons.html' %}
     <h1 class="text-center">Lista de Jinetes y Amazonas</h1>
@@ -86,6 +88,7 @@
     </table>
 
 </div>
+{% endif %}
 {% set pagination_items = amazonas %}
 {% include 'pagination.html' %}
 {% endblock %}

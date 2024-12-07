@@ -1,6 +1,7 @@
 {% set system_admin = es_system_admin(session['user']) %}
 {% set ja_show = validar_permiso('ja_show') %}
 {% set ja_destroy = validar_permiso('ja_destroy') %}
+{% set ja_update = validar_permiso('ja_update') %}
 
 {% extends "layout.html" %}
 {% block title %}Documentos asociados J/A{% endblock %}
@@ -57,7 +58,9 @@
                             Opciones
                         </button>
                         <ul class="dropdown-menu">
+                                {% if ja_update or system_admin %}
                                 <li><a class="dropdown-item" href="{{ url_for('documentos.editar_documento', id=document.id) }}">Editar</a></li>
+                                {% endif %}
                                 {% if ja_destroy or system_admin %}
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
                                 {% endif %}

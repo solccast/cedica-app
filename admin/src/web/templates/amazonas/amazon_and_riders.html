@@ -1,5 +1,6 @@
 {% set system_admin = es_system_admin(session['user']) %}
 {% set ja_index = validar_permiso('ja_index') %}
+{% set ja_create = validar_permiso('ja_create') %}
 
 {% extends "layout.html" %}
 
@@ -21,9 +22,11 @@
       <h2 class="display-5 fw-bold">Registrar Jinete/Amazona</h2>
       <p class="col-md-8 fs-4">Ingresa al formulario para el registro efectivo de un J/A nuevo en el sistema,
         permitiendo su gestión y edición.</p>
+      {% if ja_create or system_admin %}
       <a href="{{ url_for('amazonas.create_amazon') }}" class="btn btn-outline-primary" role="button">
         Crear Jinete/Amazona
       </a>
+      {% endif %}
     </div>
   </div>
   {% endif %}
