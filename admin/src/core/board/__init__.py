@@ -16,7 +16,7 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE, status=None):
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE, status=None, sort_by="asc"):
     """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
 
@@ -45,7 +45,10 @@ def list_articles(author=None, published_from=None, published_to=None, page=1, p
             raise ValueError("Formato de fecha inválido para published_to.")
 
     """Ordenar por fecha de creación (las más recientes primero)."""
-    query = query.order_by(Article.created.desc())
+    if sort_by == "asc":
+        query = query.order_by(Article.created.asc())
+    else:
+        query = query.order_by(Article.created.desc())
 
     """Paginación."""
     return query.paginate(page=page, per_page=per_page, error_out=False)
