@@ -79,14 +79,14 @@ def create_new_amazon():
 def editar_amazona(id):
     amazona = find_amazona_by_id(id)
     kwargs = get_create_form()
-    return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs)
+    return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs, locality=amazona.localidad_actual)
 
 
 @bp_amazonas.post("/editar/<int:id>")
 @tiene_permiso('ja_update')
 def editar(id):
     amazona = get_data_by_amazona()
-    update_amazona(**amazona)
+    update_amazona(**amazona, id=id)
     flash("Amazona editada correctamente")
     return redirect(url_for("amazonas.manage_amazonas"))
 

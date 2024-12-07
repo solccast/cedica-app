@@ -76,41 +76,41 @@ function toggleRadiosForPension() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   const provinceSelect = document.getElementById('province2');
   const localitySelect = document.getElementById('locality2');
+  const provinceFromSelect = document.getElementById('province1');
+  const localityFromSelect = document.getElementById('locality1');
 
-  // Cargar localidades iniciales
+  // Ejecutar filterLocalities al cargar la página
   filterLocalities('province2', 'locality2', localities);
+  filterLocalities('province1', 'locality1', localities);
 
-  // Si hay una localidad asociada a la amazona, seleccionarla
-  const localidadSeleccionada = "{{ amazona.localidad_actual }}"; // Asegúrate de que este campo tenga el nombre correcto
+  // localidadSeleccionada se encuentra en mi html definido
   if (localidadSeleccionada) {
-      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad por defecto
+      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad actual del J/A
   }
+  if (localidadFromSeleccionada) {
+    localityFromSelect.value = localidadFromSeleccionada; // Seleccionar la localidad de nacimiento de J/A
+}
 });
 
-// Cargar las localidades según la provincia seleccionada
+// Función para actualizar localidades basadas en la provincia seleccionada
 function filterLocalities(provinceSelectId, localitySelectId, localities) {
   const provinceSelect = document.getElementById(provinceSelectId);
   const localitySelect = document.getElementById(localitySelectId);
   const selectedProvince = provinceSelect.value;
 
-  // Limpiar el select de localidades
+  // Limpiar las opciones previas
   localitySelect.innerHTML = '<option value="">Selecciona una localidad</option>';
 
-  // Llenar el select de localidades basadas en la provincia seleccionada
+  // Agregar las localidades correspondientes
   if (selectedProvince && localities[selectedProvince]) {
       localities[selectedProvince].forEach(locality => {
           const option = document.createElement('option');
           option.value = locality;
           option.textContent = locality;
-          localitySelect.appendChild(option); // Añadir la opción al select
+          localitySelect.appendChild(option);
       });
-  }
-
-  // Seleccionar la localidad si coincide con la localidad de la amazona
-  if (localidadSeleccionada) {
-      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad por defecto
   }
 }
