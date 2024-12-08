@@ -16,7 +16,7 @@ def create_article(**kwargs):
     return art
 
 
-def list_articles(author=None, page=1, per_page=constants.PER_PAGE, status=None, sort_by="asc"):
+def list_articles(author=None, published_from=None, published_to=None, page=1, per_page=constants.PER_PAGE, status=None, sort_by="asc"):
     """Aplica filtros a la consulta de artículos y devuelve un objeto paginado."""
     query = Article.query
 
@@ -27,6 +27,22 @@ def list_articles(author=None, page=1, per_page=constants.PER_PAGE, status=None,
     """Filtro por autor."""
     if author:
         query = query.filter(Article.author.ilike(f"%{author}%"))
+
+    """Filtro por fecha de publicación (desde)."""
+    if published_from:
+        try:
+            published_from_obj = datetime.fromisoformat(published_from)
+            query = query.filter(Article.published_at >= published_from_obj)
+        except ValueError:
+            raise ValueError("Formato de fecha inválido para published_from.")
+
+    """Filtro por fecha de publicación (hasta)."""
+    if published_to:
+        try:
+            published_to_obj = datetime.fromisoformat(published_to)
+            query = query.filter(Article.published_at <= published_to_obj)
+        except ValueError:
+            raise ValueError("Formato de fecha inválido para published_to.")
 
     """Ordenar por fecha de creación (las más recientes primero)."""
     if sort_by == "asc":
