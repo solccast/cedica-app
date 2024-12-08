@@ -29,7 +29,7 @@ def index():
             flash(f'Error: {e}', 'danger')
             return redirect(url_for('gestion_articles.index'))
         
-    articles = board.list_articles(author=query.get('author'), published_from=query.get('published_from'), published_to=query.get('published_to'), page=pagina, status=estado, per_page=per_page, sort_by=query.get('sort_by', 'asc'))
+    articles = board.list_articles(author=query.get('author'), page=pagina, status=estado, per_page=per_page, sort_by=query.get('sort_by', 'asc'))
 
     return render_template('articulos/listar_articulos.html', articles=articles, query=query)
 
