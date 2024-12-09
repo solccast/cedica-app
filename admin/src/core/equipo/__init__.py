@@ -133,7 +133,6 @@ def asociar_miembro_a_usuario(miembro, usuario):
         miembro.asociar_usuario(usuario.id)
         db.session.commit()
     else:
-        print('no se pudo realizar la accion en el modelo')
         raise ValueError(f"No se pudo realizar la acción") 
     
     return miembro

@@ -118,7 +118,6 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
                 size = fstat(file.fileno()).st_size
 
-                print(size)
                 # Subir el archivo al almacenamiento
                 res = client.put_object(
                     "grupo12",
@@ -129,7 +128,6 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
                 )
                 # Guardar la URL del archivo subido
                 documentos_url[file_key] = new_name
-                print(res.object_name + " subido correctamente a minio")
 
     return documentos_url
 
