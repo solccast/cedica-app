@@ -78,15 +78,22 @@ def generar_documento():
     if not amazona_id:
         flash("Debe seleccionar una amazona antes de generar un documento.", "error")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
-    # Obtiene los datos del documento
-    kwargs = get_data_by_document(amazon_id=amazona_id)
-    # Si la función retorna un objeto Response, lo retornamos directamente
-    if isinstance(kwargs, Response):
-        return kwargs
+    
     try:
+        # Validar datos y obtener kwargs
+        kwargs = get_data_by_document(amazon_id=amazona_id)
+        
+        # Intentar crear el documento
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
+    
+    except ValueError as e:
+        # Manejar errores de validación
+        flash(str(e), "warning")
+        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+    
     except Exception as e:
+        # Manejar errores generales
         route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
         flash("Ocurrió un error al crear el documento.", "error")
         return redirect(url_for(route, amazona_id=amazona_id))
