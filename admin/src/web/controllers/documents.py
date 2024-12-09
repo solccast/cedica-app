@@ -1,7 +1,7 @@
 from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.documentos import documents_form, filter_by, generar_url_firmada, list_documents, get_data_by_document, borrar_documento, erroneous_filters
 from src.core.documentos import find_document_by_id, delete_document, create_document, obtener_documentos_filtrados, update_document
-from flask import Blueprint, render_template, request, redirect, flash, url_for
+from flask import Blueprint, render_template, request, redirect, flash, url_for, Response
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 
@@ -78,14 +78,17 @@ def generar_documento():
     if not amazona_id:
         flash("Debe seleccionar una amazona antes de generar un documento.", "error")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+    # Obtiene los datos del documento
     kwargs = get_data_by_document(amazon_id=amazona_id)
+    # Si la función retorna un objeto Response, lo retornamos directamente
+    if isinstance(kwargs, Response):
+        return kwargs
     try:
-        if not kwargs['path_to_doc']:
-            raise
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
-        route = "documentos.crear_link" if kwargs["es_enlace"] else "documentos.crear_documento"
+        route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
+        flash("Ocurrió un error al crear el documento.", "error")
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))

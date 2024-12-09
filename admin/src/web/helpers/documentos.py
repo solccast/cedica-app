@@ -48,11 +48,11 @@ def valid_extension(file):
     return extension in allowed_extensions
 
 
-def get_data_by_document(amazon_id):
-    """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas"""
-
+def validar_datos_documento(amazon_id):
+    """Valida los datos del formulario antes de procesarlos."""
     es_doc = request.form.get("es_enlace") is None
     file = request.files.get("file")
+
     if es_doc:
         if not valid_extension(file):
             flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
@@ -62,6 +62,12 @@ def get_data_by_document(amazon_id):
         except ValueError:
             flash("Los archivos no deben pesar más de 10MB", "warning")
             return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+
+
+def get_data_by_document(amazon_id):
+    """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas."""
+    validar_datos_documento(amazon_id)  # Valida los datos, lanza excepción o redirige si hay errores
+    es_doc = request.form.get("es_enlace") is None
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
@@ -69,7 +75,6 @@ def get_data_by_document(amazon_id):
         "amazona_id": amazon_id,
         "path_to_doc": guardar_en_minio() if es_doc else procesar_enlace(request.form.get("enlace"))
     }
-
 
 def guardar_en_minio():
     document_path = None
