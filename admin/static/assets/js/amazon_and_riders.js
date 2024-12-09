@@ -23,19 +23,22 @@ function toggleTextField() {
 function toggleSelectField() {
   const selectField = document.getElementById("selectField-diagnostic");
   const selectFieldType = document.getElementById("selectField-disc-type");
-  const textField = document.getElementById("description_diagnostic");
   const radioYes = document.getElementById("radioYes");
+  const radioNo = document.getElementById("radioNo");
 
-  // Habilita el select si "Sí" está seleccionado
-  selectField.disabled = !radioYes.checked;
-  selectFieldType.disabled = !radioYes.checked;
-  if (!radioYes.checked) {
-    textField.disabled = true;
-    textField.value = "";
+  if (radioYes.checked) {
+    // Habilitar los campos
+    selectField.disabled = false;
+    selectFieldType.disabled = false;
+  } else if (radioNo.checked) {
+    // Deshabilitar y vaciar los campos
+    selectField.disabled = true;
+    selectFieldType.disabled = true;
     selectField.value = "";
     selectFieldType.value = "";
   }
 }
+
 function enableOtherTextField() {
   const selectFieldElement = document.getElementById("selectField-diagnostic");
   const textField = document.getElementById("description_diagnostic");

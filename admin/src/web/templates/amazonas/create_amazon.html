@@ -181,47 +181,40 @@ Incorporando J/A
                         maxlength="100" value={{ amazona.porcentaje_beca if amazona and amazona.porcentaje_beca else ''
                         }}>
                 </div>
-                <div class="col-sm-6 my-4 mb-0">
-                    <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
-                    <div class="form-check form-check-inline mb-3 my-4">
-                        <input class="form-check-input" type="radio" id="radioYes" name="select-disc-option" value="yes"
-                            maxlength="5" onclick="toggleSelectField()" {% if amazona and amazona.certificado_disc %}
-                            checked {% endif %}>
-                        <label class="form-check-label" for="flexRadioDefault1">Sí</label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radioNo" name="select-disc-option" value="no"
-                            maxlength="5" onclick="toggleSelectField()" {% if amazona and not amazona.certificado_disc
-                            %} checked {% endif %}>
-                        <label class="form-check-label" for="flexRadioDefault2">No</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
-                    <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or
-                        amazona.certificado_disc %} disabled {% endif %}>
-                        <option value="Mental" {% if amazona and amazona.tipo_disc=='Mental' %} selected {% endif %}>
-                            Mental</option>
-                        <option value="Motora" {% if amazona and amazona.tipo_disc=='Motora' %} selected {% endif %}>
-                            Motora</option>
-                        <option value="Sensorial" {% if amazona and amazona.tipo_disc=='Sensorial' %} selected {% endif
-                            %}>Sensorial</option>
-                        <option value="Viseral" {% if amazona and amazona.tipo_disc=='Viseral' %} selected {% endif %}>
-                            Viseral</option>
-                    </select>
-                </div>
-                <div class="col-sm-3">
-                    <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
-                    <select class="form-select" name="selectField-diagnostic" id="selectField-diagnostic" {% if not
-                        amazona or amazona.certificado_disc %} disabled {% endif %} onchange="enableOtherTextField()">
-                        {% for diagnostic in diagnostics %}
-                        <option value="{{ diagnostic }}" {% if amazona and amazona.diagnostico_referido==diagnostic %}
-                            selected {% endif %}>
-                            {{ diagnostic }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
+<div class="col-sm-6 my-4 mb-0">
+    <label for="state" class="form-label">¿Posee Certificado de Discapacidad?</label>
+    <div class="form-check form-check-inline mb-3 my-4">
+        <input class="form-check-input" type="radio" id="radioYes" name="select-disc-option" value="yes"
+            maxlength="5" onclick="toggleSelectField()" {% if amazona and amazona.certificado_disc %} checked {% endif %}>
+        <label class="form-check-label" for="flexRadioDefault1">Sí</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" id="radioNo" name="select-disc-option" value="no"
+            maxlength="5" onclick="toggleSelectField()" {% if amazona and not amazona.certificado_disc %} checked {% endif %}>
+        <label class="form-check-label" for="flexRadioDefault2">No</label>
+    </div>
+</div>
+<div class="col-sm-3">
+    <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
+    <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or not amazona.certificado_disc %} disabled {% endif %}>
+        <option value="" selected>Seleccionar...</option>
+        <option value="Mental" {% if amazona and amazona.tipo_disc == 'Mental' %} selected {% endif %}>Mental</option>
+        <option value="Motora" {% if amazona and amazona.tipo_disc == 'Motora' %} selected {% endif %}>Motora</option>
+        <option value="Sensorial" {% if amazona and amazona.tipo_disc == 'Sensorial' %} selected {% endif %}>Sensorial</option>
+        <option value="Viseral" {% if amazona and amazona.tipo_disc == 'Viseral' %} selected {% endif %}>Viseral</option>
+    </select>
+</div>
+<div class="col-sm-3">
+    <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
+    <select class="form-select" name="selectField-diagnostic" id="selectField-diagnostic" {% if not amazona or not amazona.certificado_disc %} disabled {% endif %}>
+        <option value="" selected>Seleccionar...</option>
+        {% for diagnostic in diagnostics %}
+        <option value="{{ diagnostic }}" {% if amazona and amazona.diagnostico_referido == diagnostic %} selected {% endif %}>
+            {{ diagnostic }}
+        </option>
+        {% endfor %}
+    </select>
+</div>
 
                 <div class="col-sm-6 my-4">
                     <div class="form-group my-4">
@@ -253,13 +246,13 @@ Incorporando J/A
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radio_yes_asignation" name="posee-asignacion"
                             maxlength="5" value="yes" onclick="toggleCheckboxes()" {% if amazona and
-                            amazona.asignacion_familiar %} checked {% endif %}>
+                            amazona.posee_asignacion %} checked {% endif %}>
                         <label class="form-check-label" for="radio_yes_asignation">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radio_no_asignation" name="posee-asignacion"
                             maxlength="5" value="no" onclick="toggleCheckboxes()" {% if amazona and not
-                            amazona.asignacion_familiar %} checked {% endif %}>
+                            amazona.posee_asignacion %} checked {% endif %}>
                         <label class="form-check-label" for="radio_no_asignation">No</label>
                     </div>
                 </div>
@@ -288,12 +281,12 @@ Incorporando J/A
                     <div class="form-check form-check-inline my-4">
                         <input class="form-check-input" type="radio" id="radioPensionYes" name="pension-opt"
                             maxlength="5" value="yes" onclick="toggleRadiosForPension()" {% if amazona and
-                            amazona.pension %} checked {% endif %}>
+                            amazona.posee_pension %} checked {% endif %}>
                         <label class="form-check-label" for="radioPensionYes">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioPensionNo" name="pension-opt" value="no"
-                            maxlength="5" onclick="toggleRadiosForPension()" {% if amazona and not amazona.pension %}
+                            maxlength="5" onclick="toggleRadiosForPension()" {% if amazona and not amazona.posee_pension %}
                             checked {% endif %}>
                         <label class="form-check-label" for="radioPensionNo">No</label>
                     </div>
@@ -301,7 +294,7 @@ Incorporando J/A
                 <div class="col-sm-6 my-0 d-flex align-items-center">
                     <label for="selectFieldPension" class="form-label me-2">¿Cuál?:</label>
                     <select class="form-select" id="selectFieldPension" name="pension-tipo" {% if not amazona or
-                        amazona.pension %} disabled {% endif %}>
+                        not amazona.pension %} disabled {% endif %}>
                         <option value=""></option>
                         <option value="Provincial" {% if amazona and amazona.tipo_pension=='Provincial' %} selected {%
                             endif %}>Provincial</option>
