@@ -49,18 +49,17 @@ def listar_caballos():
     }
 
     try:
-        # Obtener la query filtrada y paginar los resultados
-        query = obtener_caballos(filtros)
-        caballos = query.paginate(page=page, per_page=per_page, error_out=False)
+        caballos_paginados = obtener_caballos(filtros, page=page, per_page=per_page)
 
         return render_template(
             'caballos/list_caballos.html',
-            caballos=caballos.items,
-            pagination=caballos
+            caballos=caballos_paginados.items,
+            pagination=caballos_paginados
         )
     except Exception as e:
         print(f"Error al listar caballos: {e}")
-        return f"Error: {e}", 500
+        mensaje_error = "Hubo un problema al obtener el listado de caballos. Intente nuevamente más tarde."
+        return render_template('errorList.html', mensaje=mensaje_error), 500
 
 # Ruta para crear un nuevo caballo
 @bp_caballos.get('/nuevo')
@@ -169,7 +168,7 @@ def editar_caballo_post(id):
 
     try:
         # Actualizar datos del caballo
-        actualizar_caballo(id, caballo_data)
+        actualizar_caballo(caballo, caballo_data)
 
         # Manejo de nuevos documentos o enlaces externos
         archivos = request.files.getlist('archivo')  # Obtener múltiples archivos
@@ -243,7 +242,7 @@ def eliminar_caballo_post(id):
                     flash(f"Error al eliminar el archivo {documento.nombre_archivo} de MinIO: {e}", "danger")
 
         # Eliminar el caballo y sus documentos en cascada
-        eliminar_caballo(id)
+        eliminar_caballo(caballo)
         flash("Caballo y sus documentos eliminados correctamente", "success")
     except Exception as e:
         flash(f"Error al eliminar el caballo: {e}", "danger")

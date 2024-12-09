@@ -85,8 +85,10 @@ def validar_registro_pago(data):
     return data
 
 
-def validar_actualizar_pago(data):
+def validar_actualizar_pago(data, pago):
     """Validación de los datos ingresados para actualizar un pago."""
+    if not pago:
+        raise ValueError("El pago no existe.")
     
     """Verificación que los campos beneficiario, monto, fecha_pago y tipo_pago no sean vacíos en caso de que se reciban."""
     for campo in ['monto', 'fecha_pago', 'tipo_pago', 'descripcion']:
@@ -115,9 +117,7 @@ def validar_actualizar_pago(data):
 
 
 """Validación de los datos ingresados para eliminar un pago."""
-def validar_eliminar_pago(pago_id):
-    
+def validar_eliminar_pago(pago):
     """Verificación que el pago existe."""
-    pago = Pago.query.get(pago_id)
     if not pago:
         raise ValueError("El pago no existe.")

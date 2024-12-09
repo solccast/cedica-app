@@ -6,21 +6,25 @@ from datetime import datetime
 from src.web.storage import storage
 from sqlalchemy import func
 
-def obtener_caballos(filtros):
+def obtener_caballos(filtros, page=1, per_page=10):
+    """Devuelve una lista paginada de caballos según los filtros."""
     try:
         query = db.session.query(Caballo)
 
+        # Aplicar filtros
         if filtros.get('nombre'):
             query = query.filter(Caballo.nombre.ilike(f"%{filtros['nombre']}%"))
 
         if filtros.get('tipo_actividad'):
             query = query.filter(Caballo.actividad_asignada == filtros['tipo_actividad'])
 
+        # Ordenar resultados
         if filtros.get('ordenar_por') == 'nombre':
             orden = filtros.get('orden', 'asc')
             query = query.order_by(Caballo.nombre.desc() if orden == 'desc' else Caballo.nombre.asc())
 
-        return query  # Devuelve la query sin ejecutar en teoria
+        # Retornar los resultados paginados
+        return query.paginate(page=page, per_page=per_page, error_out=False)
     except Exception as e:
         print(f"Error en la consulta: {e}")
         raise
@@ -36,15 +40,13 @@ def crear_caballo(data):
 def obtener_caballo_id(caballo_id):
     return Caballo.query.get(caballo_id)
 
-def actualizar_caballo(caballo_id, data):
+def actualizar_caballo(caballo, data):
     validar_caballo(data)
-    caballo = Caballo.query.get(caballo_id)
     for key, value in data.items():
         setattr(caballo, key, value)
     db.session.commit()
 
-def eliminar_caballo(caballo_id):
-    caballo = Caballo.query.get(caballo_id)
+def eliminar_caballo(caballo):
     if not caballo:
         raise ValueError("El caballo no existe.")
     db.session.delete(caballo)
