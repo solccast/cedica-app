@@ -40,6 +40,11 @@ def list_pagos():
 
     pagos_paginados = obtener_pagos(filtros, page=page, per_page=constants.PER_PAGE)
     tipos_pago = TipoPago 
+    
+    if not pagos_paginados.items:
+        mensaje = "No hay datos que coincidan con los filtros aplicados."
+        return render_template('payments/list_payments.html', pagos=[], pagination=None, tipos_pago=tipos_pago, mensaje=mensaje)
+
 
     return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados, tipos_pago=tipos_pago)
 
@@ -125,7 +130,7 @@ def editar_pago_post(id):
         "descripcion": request.form.get("descripcion")
     }
     try:
-        validar_actualizar_pago(pago_data)
+        validar_actualizar_pago(pago_data, pago)
         actualizar_pago(pago=pago, data=pago_data)
         flash("Pago actualizado correctamente", "success")
         return redirect(url_for("payments.detalle_pago", id=id))
@@ -151,6 +156,7 @@ def eliminar_pago(id):
         return redirect(url_for('payments.list_pagos'))
 
     try:
+        validar_eliminar_pago(pago)
         eliminar_pago_bd(pago)  
         flash("Pago eliminado correctamente", "success")
     except ValueError as e:

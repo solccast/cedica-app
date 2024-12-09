@@ -1,0 +1,15 @@
+{% set system_admin = es_system_admin(session['user']) %}
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Error</h2>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading">Ocurrió un error</h4>
+    <p>{{ mensaje }}</p>
+    <hr>
+    <a href="{{ url_for('caballos.listar_caballos') }}" class="btn btn-primary">Volver al listado de caballos</a>
+</div>
+{% endblock %}
