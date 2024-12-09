@@ -59,8 +59,8 @@ def get_data_by_document(amazon_id):
             return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
         try:
             validar_tamaño_documento(files=request.files)
-        except Exception:
-            flash("Los archivos no deben pesar más de 10MB")
+        except ValueError:
+            flash("Los archivos no deben pesar más de 10MB", "warning")
             return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
     return {
         "titulo": request.form.get("title"),
@@ -78,7 +78,7 @@ def guardar_en_minio():
         if file:
             document_path = guardar_documento(file, modulo="amazonas_docs")
     except Exception as e:
-        print(f"No se pudo guardar el documento: {str(e)}")
+        flash(f"Error al intentar guardar el documento.", "warning")
     return document_path
 
 
@@ -97,7 +97,7 @@ def generar_url_firmada(object_name, bucket_name="grupo12", expiration=timedelta
         url_firmada = client.presigned_get_object(bucket_name, object_name, expires=expiration)
         return url_firmada
     except Exception as err:
-        print(f"Error al generar URL firmada: {err}")
+        flash(f"Ocurió un error al intentar subir el doc. al almacenamiento en la nube", "error")
         return None
 
 
@@ -117,8 +117,6 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
                 client = current_app.storage._client
                 new_name = f"{modulo}/{ULID()}-{file.filename}" #Generación de un nombre único para los documentos
                 size = fstat(file.fileno()).st_size
-
-                print(size)
                 # Subir el archivo al almacenamiento
                 res = client.put_object(
                     "grupo12",
@@ -129,7 +127,6 @@ def almacenar_documentos(files:dict, file_keys:list, modulo: str):
                 )
                 # Guardar la URL del archivo subido
                 documentos_url[file_key] = new_name
-                print(res.object_name + " subido correctamente a minio")
 
     return documentos_url
 
@@ -147,7 +144,6 @@ def guardar_documento(file, modulo: str):
         res = client.put_object(
             "grupo12", new_name, file, size, content_type=file.content_type
         )
-        print(f"{res.object_name} subido correctamente a MinIO")
     except Exception as e:
         raise Exception(f"Error al subir el archivo: {str(e)}")
     
@@ -159,11 +155,10 @@ def borrar_documento(path_to_doc: str):
     client = current_app.storage._client
     try:
         client.remove_object('grupo12',path_to_doc)
-        print(f"Documento {path_to_doc} eliminado correctamente.")
     except S3Error as e:
-        flash(f"En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
+        flash("En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
     except Exception as e:
-        flash(f"Error al intentar eliminar el documento.")
+        flash(f"Error al intentar eliminar el documento.", "error")
 
 
 def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes

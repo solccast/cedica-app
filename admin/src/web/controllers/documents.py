@@ -1,5 +1,5 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, erroneous_filters
+from src.web.helpers.documentos import documents_form, filter_by, generar_url_firmada, list_documents, get_data_by_document, borrar_documento, erroneous_filters
 from src.core.documentos import find_document_by_id, delete_document, create_document, obtener_documentos_filtrados, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
@@ -17,17 +17,14 @@ def manage_documents():
     nombre = query_params.get('term')
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
-    try:
-        if nombre or tipo:  # Solo validar si hay un nombre o tipo
-            if not erroneous_filters(orden):
-                docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
-                if not docs:
-                    flash("No se encontró ningún documento con dichas características.", "error")
-                    docs = list_documents(num_page=num_page)
-            else:
-                flash("Debe elegir un criterio disponible para el filtrado.", "error")        
-    except ValueError:
-        print("Ha ocurrido un error intentando filtrar los valores!")
+    if nombre or tipo:  # Solo validar si hay un nombre o tipo
+        if not erroneous_filters(orden):
+            docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
+            if not docs:
+                flash("No se encontró ningún documento con dichas características.", "error")
+                docs = list_documents(num_page=num_page)
+        else:
+            flash("Debe elegir un criterio disponible para el filtrado.", "error")        
 
     kwargs = documents_form()
 
@@ -88,10 +85,7 @@ def generar_documento():
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
-        flash(f"El archivo no ha podido guardarse, intente en unos minutos", "error")
-        route = "documentos.crear_documento"
-        if kwargs["es_enlace"]:
-            route = "documentos.crear_link"
+        route = "documentos.crear_link" if kwargs["es_enlace"] else "documentos.crear_documento"
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
@@ -103,6 +97,7 @@ def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form(document.amazona_id)
     template = 'documentos/create_link.html' if document.es_enlace else 'documentos/create_document.html'
+    # Generar URL firmada para el archivo actual
     return render_template(template, doc=document, **kwargs)
 
 
