@@ -3,6 +3,7 @@ from src.core.database import db
 from src.core.users.services import services
 from src.core.payments.services import services as payment_services
 from src.core import constants
+from src.web.helpers import documentos
 from sqlalchemy import func
 
 
@@ -68,6 +69,12 @@ def delete_miembro(id):
         for pago in pagos:
             payment_services.eliminar_pago(pago)
         
+        claves = archivos_esperados()
+        for clave in claves:
+            documento_url = getattr(miembro, f"{clave}_url", None)
+            if documento_url:
+                documentos.borrar_documento(documento_url)
+
         db.session.delete(miembro)
         db.session.commit()
     else :
@@ -133,7 +140,6 @@ def asociar_miembro_a_usuario(miembro, usuario):
         miembro.asociar_usuario(usuario.id)
         db.session.commit()
     else:
-        print('no se pudo realizar la accion en el modelo')
         raise ValueError(f"No se pudo realizar la acción") 
     
     return miembro

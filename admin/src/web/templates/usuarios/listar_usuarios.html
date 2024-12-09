@@ -28,9 +28,9 @@
         {% for usuario in usuarios %}
         <tr>
             <td>{{ usuario.email }}</td>
+            <!--Caso en que se busque el listado de usuarios pendientes-->
+            {%if action == 'usuarios.listar_usuarios_pendientes'%}
             <td>
-                <!--Caso en que se busque el listado de usuarios pendientes-->
-                {%if action == 'usuarios.listar_usuarios_pendientes'%}
                 <a class="btn btn-outline-primary btn-sm" href="{{url_for('usuarios.aprobar_usuario', user_id=usuario.id, **request.args)}}">Aceptar</a>
                 <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
                         data-bs-target="#confirmDeleteModal{{ usuario.id }}">
@@ -61,9 +61,9 @@
                             </div>
                         </div>
                     </div>
-                {%endif%}
-                       
             </td>
+            {%endif%}
+                       
 
             {%if action != 'usuarios.listar_usuarios_pendientes'%}
             <td>{{ 'Bloqueado' if usuario.bloqueado else 'No Bloqueado' }}</td>

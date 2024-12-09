@@ -36,5 +36,5 @@ class MessageSchema(Schema):
 
 
 message_schema = MessageSchema()
-create_message_schema = MessageSchema(only=("title", "email", "description", "status", "created_at", "closed_at", "comment"))
+create_message_schema = MessageSchema(only=("title", "email", "description", "created_at", "closed_at", "comment"))
 message_response_schema = MessageSchema(only=("title", "email", "description", "status", "created_at", "closed_at"))

@@ -24,6 +24,7 @@ def create():
     """Validación del fórmato del email y de los tipos de datos."""
     
     data.pop('recaptcha', None)
+    data.pop('status', None)
     errors = create_message_schema.validate(data)
     valid_mail =  validar_formato_email(email=data.get('email'))
     if errors or not valid_mail:
