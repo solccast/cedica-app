@@ -1,7 +1,7 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, erroneous_filters
+from src.web.helpers.documentos import documents_form, filter_by, generar_url_firmada, list_documents, get_data_by_document, borrar_documento, erroneous_filters
 from src.core.documentos import find_document_by_id, delete_document, create_document, obtener_documentos_filtrados, update_document
-from flask import Blueprint, render_template, request, redirect, flash, url_for
+from flask import Blueprint, render_template, request, redirect, flash, url_for, Response
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 
@@ -17,17 +17,14 @@ def manage_documents():
     nombre = query_params.get('term')
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
-    try:
-        if nombre or tipo:  # Solo validar si hay un nombre o tipo
-            if not erroneous_filters(orden):
-                docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
-                if not docs:
-                    flash("No se encontró ningún documento con dichas características.", "error")
-                    docs = list_documents(num_page=num_page)
-            else:
-                flash("Debe elegir un criterio disponible para el filtrado.", "error")        
-    except ValueError:
-        print("Ha ocurrido un error intentando filtrar los valores!")
+    if nombre or tipo:  # Solo validar si hay un nombre o tipo
+        if not erroneous_filters(orden):
+            docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
+            if not docs:
+                flash("No se encontró ningún documento con dichas características.", "error")
+                docs = list_documents(num_page=num_page)
+        else:
+            flash("Debe elegir un criterio disponible para el filtrado.", "error")        
 
     kwargs = documents_form()
 
@@ -81,17 +78,17 @@ def generar_documento():
     if not amazona_id:
         flash("Debe seleccionar una amazona antes de generar un documento.", "error")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+    # Obtiene los datos del documento
     kwargs = get_data_by_document(amazon_id=amazona_id)
+    # Si la función retorna un objeto Response, lo retornamos directamente
+    if isinstance(kwargs, Response):
+        return kwargs
     try:
-        if not kwargs['path_to_doc']:
-            raise
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
-        flash(f"El archivo no ha podido guardarse, intente en unos minutos")
-        route = "documentos.crear_documento"
-        if kwargs["es_enlace"]:
-            route = "documentos.crear_link"
+        route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
+        flash("Ocurrió un error al crear el documento.", "error")
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
@@ -103,6 +100,7 @@ def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form(document.amazona_id)
     template = 'documentos/create_link.html' if document.es_enlace else 'documentos/create_document.html'
+    # Generar URL firmada para el archivo actual
     return render_template(template, doc=document, **kwargs)
 
 
@@ -111,21 +109,21 @@ def editar_documento(id):
     """Procesa el formulario para editar un documento existente."""
     document = find_document_by_id(id)
     if not document:
-        flash("Documento no encontrado.")
+        flash("Documento no encontrado.", "error")
         return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
-    kwargs = get_data_by_document(amazon_id=document.amazon_id)
+    kwargs = get_data_by_document(amazon_id=document.amazona_id)
     try:
         # Lógica para reescribir el documento si se sube uno nuevo
         if request.files.get("file"):
             borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
         kwargs["id"] = document.id
         update_document(**kwargs)
-        flash("Documento actualizado con éxito.")
+        flash("Documento actualizado con éxito.", "success")
     except Exception as e:
-        flash(f"Error al actualizar el documento: {str(e)}")
+        flash(f"Error al actualizar el documento", "error")
         return redirect(url_for("documentos.editar_documento", id=id))
     
-    return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
 
  
 @bp_documents.get("/eliminar/<int:id>")
@@ -134,6 +132,9 @@ def eliminar_documentos(id):
     """Elimino Documento asociado a Amazonas: en MinIO y BD"""
     document = find_document_by_id(id)
     if (document):
-        borrar_documento(document.path_to_doc)
+        if not document.es_enlace:
+            borrar_documento(document.path_to_doc)
         delete_document(id)
+    flash("Documento eliminado correctamente.", "success")
+
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))

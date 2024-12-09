@@ -22,10 +22,6 @@ Incorporando J/A
         <h4 class="mb-3">
             {% if amazona %}
             Editar datos de la Amazona/Jinete
-            <a href="{{ url_for('documentos.manage_documents_by', amazona_id=amazona.id) }}"
-                class="btn btn-secondary mx-2">
-                Ver documentos del jinete/Amazona
-            </a>
             <script>
                 const localidadSeleccionada = "{{ amazona.localidad_actual }}"; // Verificar que tenga el nombre correcto
                 const localidadFromSeleccionada = "{{ amazona.localidad_nacimiento }}"; // Verificar que tenga el nombre correcto
@@ -198,8 +194,9 @@ Incorporando J/A
                 </div>
                 <div class="col-sm-3">
                     <label for="selectField-disc-type" class="form-label">Tipo de Discapacidad:</label>
-                    <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or
+                    <select class="form-select" name="tipo-disc" id="selectField-disc-type" {% if not amazona or not
                         amazona.certificado_disc %} disabled {% endif %}>
+                        <option value="" selected>Seleccionar...</option>
                         <option value="Mental" {% if amazona and amazona.tipo_disc=='Mental' %} selected {% endif %}>
                             Mental</option>
                         <option value="Motora" {% if amazona and amazona.tipo_disc=='Motora' %} selected {% endif %}>
@@ -213,7 +210,8 @@ Incorporando J/A
                 <div class="col-sm-3">
                     <label for="selectField-diagnostic" class="form-label">Diagnóstico referido:</label>
                     <select class="form-select" name="selectField-diagnostic" id="selectField-diagnostic" {% if not
-                        amazona or amazona.certificado_disc %} disabled {% endif %} onchange="enableOtherTextField()">
+                        amazona or not amazona.certificado_disc %} disabled {% endif %}>
+                        <option value="" selected>Seleccionar...</option>
                         {% for diagnostic in diagnostics %}
                         <option value="{{ diagnostic }}" {% if amazona and amazona.diagnostico_referido==diagnostic %}
                             selected {% endif %}>
@@ -253,13 +251,13 @@ Incorporando J/A
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radio_yes_asignation" name="posee-asignacion"
                             maxlength="5" value="yes" onclick="toggleCheckboxes()" {% if amazona and
-                            amazona.asignacion_familiar %} checked {% endif %}>
+                            amazona.posee_asignacion %} checked {% endif %}>
                         <label class="form-check-label" for="radio_yes_asignation">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radio_no_asignation" name="posee-asignacion"
                             maxlength="5" value="no" onclick="toggleCheckboxes()" {% if amazona and not
-                            amazona.asignacion_familiar %} checked {% endif %}>
+                            amazona.posee_asignacion %} checked {% endif %}>
                         <label class="form-check-label" for="radio_no_asignation">No</label>
                     </div>
                 </div>
@@ -288,19 +286,19 @@ Incorporando J/A
                     <div class="form-check form-check-inline my-4">
                         <input class="form-check-input" type="radio" id="radioPensionYes" name="pension-opt"
                             maxlength="5" value="yes" onclick="toggleRadiosForPension()" {% if amazona and
-                            amazona.pension %} checked {% endif %}>
+                            amazona.posee_pension %} checked {% endif %}>
                         <label class="form-check-label" for="radioPensionYes">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" id="radioPensionNo" name="pension-opt" value="no"
-                            maxlength="5" onclick="toggleRadiosForPension()" {% if amazona and not amazona.pension %}
-                            checked {% endif %}>
+                            maxlength="5" onclick="toggleRadiosForPension()" {% if amazona and not amazona.posee_pension
+                            %} checked {% endif %}>
                         <label class="form-check-label" for="radioPensionNo">No</label>
                     </div>
                 </div>
                 <div class="col-sm-6 my-0 d-flex align-items-center">
                     <label for="selectFieldPension" class="form-label me-2">¿Cuál?:</label>
-                    <select class="form-select" id="selectFieldPension" name="pension-tipo" {% if not amazona or
+                    <select class="form-select" id="selectFieldPension" name="pension-tipo" {% if not amazona or not
                         amazona.pension %} disabled {% endif %}>
                         <option value=""></option>
                         <option value="Provincial" {% if amazona and amazona.tipo_pension=='Provincial' %} selected {%
@@ -521,6 +519,10 @@ Incorporando J/A
                     </select>
                 </div>
                 <div class="text-end">
+                    <a href="{{ url_for('documentos.manage_documents_by', amazona_id=amazona.id) }}"
+                        class="btn btn-secondary mx-2">
+                        Ver documentos del jinete/Amazona
+                    </a>
                     <button class="btn btn-primary" type="submit">{{ 'Actualizar información' if amazona else
                         'Registrar' }}</button>
                 </div>

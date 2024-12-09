@@ -65,7 +65,7 @@
                                 <li><a class="dropdown-item text-danger" href="{{ url_for('documentos.eliminar_documentos', id=document.id) }}">Eliminar</a></li>
                                 {% endif %}
                                 {% if document.es_enlace %}
-                                <li><a class="dropdown-item" href="{{ document.path_to_doc }}">Ir al documento</a></li>
+                                <li><a class="dropdown-item" href="{{ document.path_to_doc }}">Ver Link</a></li>
                             {% else %}
                                 <li><a class="dropdown-item" href="{{ doc_url(document.path_to_doc) }}">Descargar</a></li>
                             {% endif %}

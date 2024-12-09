@@ -88,7 +88,7 @@ def editar_amazona(id):
 def editar(id):
     amazona = get_data_by_amazona()
     update_amazona(**amazona, id=id)
-    flash("Amazona editada correctamente")
+    flash("Amazona editada correctamente", "success")
     return redirect(url_for("amazonas.manage_amazonas"))
 
 

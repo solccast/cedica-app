@@ -39,10 +39,15 @@ Generar Documento
                 </div>
                 <div class="col-md-6">
                     <label for="file" class="form-label">Seleccione archivo</label>
+                    {% if doc and doc.path_to_doc %}
+                        <p>
+                            <strong>Documento actual:</strong>
+                            <a href="{{ doc_url(doc.path_to_doc) }}" target="_blank">{{ doc.filename or 'Descargar archivo actual' }}</a>
+                        </p>
+                    {% endif %}
                     <input type="file" class="form-control" name="file" id="file"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg" value="{{ doc.path_to_doc if doc else None }}">
-                    <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.
-                    </div>
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg">
+                    <div class="invalid-feedback">Se requiere un archivo en formato PDF, DOC, DOCX, XLS, XLSX o JPEG.</div>
                 </div>
                 <div class="col-md-6 mx-2">
                     <button type="submit" class="btn btn-success">{% if doc %}Actualizar {% else %}Subir{% endif
