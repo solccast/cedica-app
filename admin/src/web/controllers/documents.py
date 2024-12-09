@@ -88,7 +88,7 @@ def generar_documento():
         create_document(**kwargs)
         flash("Documento creado con éxito.", "success")
     except Exception as e:
-        flash(f"El archivo no ha podido guardarse, intente en unos minutos")
+        flash(f"El archivo no ha podido guardarse, intente en unos minutos", "error")
         route = "documentos.crear_documento"
         if kwargs["es_enlace"]:
             route = "documentos.crear_link"
@@ -111,21 +111,21 @@ def editar_documento(id):
     """Procesa el formulario para editar un documento existente."""
     document = find_document_by_id(id)
     if not document:
-        flash("Documento no encontrado.")
+        flash("Documento no encontrado.", "error")
         return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
-    kwargs = get_data_by_document(amazon_id=document.amazon_id)
+    kwargs = get_data_by_document(amazon_id=document.amazona_id)
     try:
         # Lógica para reescribir el documento si se sube uno nuevo
         if request.files.get("file"):
             borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
         kwargs["id"] = document.id
         update_document(**kwargs)
-        flash("Documento actualizado con éxito.")
+        flash("Documento actualizado con éxito.", "success")
     except Exception as e:
-        flash(f"Error al actualizar el documento: {str(e)}")
+        flash(f"Error al actualizar el documento", "error")
         return redirect(url_for("documentos.editar_documento", id=id))
     
-    return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
 
  
 @bp_documents.get("/eliminar/<int:id>")
@@ -134,6 +134,9 @@ def eliminar_documentos(id):
     """Elimino Documento asociado a Amazonas: en MinIO y BD"""
     document = find_document_by_id(id)
     if (document):
-        borrar_documento(document.path_to_doc)
+        if not document.es_enlace:
+            borrar_documento(document.path_to_doc)
         delete_document(id)
+    flash("Documento eliminado correctamente.", "success")
+
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))
