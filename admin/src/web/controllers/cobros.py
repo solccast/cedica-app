@@ -26,7 +26,7 @@ def listar_cobros():
     query_params = request.args
 
     try:
-        validations.validar_filtro_fecha(query_params.get('fecha_inicio'), query_params.get('fecha_fin'))
+        validations.validar_filtros_cobros(query_params)
         cobros = services.obtener_cobros(query_params)
 
         """Obtención de los medios de pago."""
