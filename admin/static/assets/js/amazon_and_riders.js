@@ -10,34 +10,91 @@ function enableCheckboxAsignation() {
 }
 
 
+// Variables globales para guardar los valores anteriores
+let previousTextValue = "";
+let previousNumericValue = "";
+
 function toggleTextField() {
   const textField = document.getElementById("observations");
   const numericField = document.getElementById("beca-percentage");
   const radioYes = document.getElementById("radio_yes");
+  const radioNo = document.getElementById("radioNo");
 
-  // Habilita el campo de texto si "Sí" está seleccionado
-  textField.disabled = !radioYes.checked;
-  numericField.disabled = !radioYes.checked;
+  if (radioYes.checked) {
+    // Habilita los campos cuando "Sí" está seleccionado
+    textField.disabled = false;
+    numericField.disabled = false;
+    textField.value = previousTextValue.diagnostic || textField.value
+    numericField.value = previousNumericValue.diagnostic || numericField.value
+  }
+  if (radioNo.checked) {
+    // Guarda los valores actuales y limpia los campos cuando "No" está seleccionado
+    previousTextValue = textField.value;
+    previousNumericValue = numericField.value;
+    textField.disabled = true;
+    textField.value = "";  // Limpia el campo de texto
+    numericField.disabled = true;
+    numericField.value = "";  // Limpia el campo numérico
+  }
 }
+
+// Inicializar el estado de los campos al cargar la página
+document.addEventListener("DOMContentLoaded", function () {
+  toggleTextField();  // Llama a la función para asegurar que los campos estén correctamente habilitados o deshabilitados al inicio
+});
+
+
+let previousData = {
+  diagnostic: "",
+  type: "",
+  description: "",
+};
 
 function toggleSelectField() {
   const selectField = document.getElementById("selectField-diagnostic");
   const selectFieldType = document.getElementById("selectField-disc-type");
+  const descriptionDiagnostic = document.getElementById("description_diagnostic");
   const radioYes = document.getElementById("radioYes");
-  const radioNo = document.getElementById("radioNo");
+  const radioNo = document.getElementById("radio_no_d");
 
   if (radioYes.checked) {
-    // Habilitar los campos
+    // Restaurar valores previos
     selectField.disabled = false;
     selectFieldType.disabled = false;
-  } else if (radioNo.checked) {
+
+    selectField.value = previousData.diagnostic || "";
+    selectFieldType.value = previousData.type || "";
+    descriptionDiagnostic.value = previousData.description || "";
+    descriptionDiagnostic.disabled = selectField.value !== "Otro";
+  }
+  if (radioNo.checked) {
+    // Guardar valores previos
+    selectField.value = previousData.diagnostic || "";
+    selectFieldType.value = previousData.type || "";
+    descriptionDiagnostic.value = "";
+
     // Deshabilitar y vaciar los campos
     selectField.disabled = true;
     selectFieldType.disabled = true;
-    selectField.value = "";
-    selectFieldType.value = "";
+    descriptionDiagnostic.disabled = true;
+  
   }
 }
+
+function handleDiagnosticChange() {
+  const selectField = document.getElementById("selectField-diagnostic");
+  const descriptionDiagnostic = document.getElementById("description_diagnostic");
+  const radioYes = document.getElementById("radioYes");
+
+  if (radioYes.checked && selectField.value === "Otro") {
+    descriptionDiagnostic.disabled = false;
+  } else {
+    descriptionDiagnostic.disabled = true;
+    descriptionDiagnostic.value = ""; // Limpiar el campo si no es "Otro"
+  }
+}
+
+
 
 function enableOtherTextField() {
   const selectFieldElement = document.getElementById("selectField-diagnostic");
