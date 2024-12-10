@@ -125,7 +125,7 @@ def eliminar_documento_caballo(doc_id):
             bucket = 'grupo12'
             storage._client.remove_object(bucket, f"caballos/{documento.nombre_archivo}")
         except Exception as e:
-            print(f"Error al eliminar el archivo de MinIO: {e}")
+            raise Exception(f"Error al eliminar el archivo de MinIO: {e}")
 
     # Elimina el documento de la base de datos
     db.session.delete(documento)
