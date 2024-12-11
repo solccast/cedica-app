@@ -102,7 +102,7 @@ def generar_documento():
     except Exception as e:
         # Manejar errores generales
         route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
-        flash("Ocurrió un error al crear el documento.", "warning")
+        flash("Ocurrió un error al crear el documento. (Max. longitud de link 300 caracteres)", "warning")
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))

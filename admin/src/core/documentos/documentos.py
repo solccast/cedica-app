@@ -40,7 +40,7 @@ class Document(db.Model):
     es_enlace = db.Column(db.Boolean, nullable=False)   
     fecha_subida = db.Column(db .DateTime, default=lambda: datetime.now(timezone.utc))
     amazona_id = db.Column(db.Integer, db.ForeignKey('amazonas.id'), nullable=False)
-    path_to_doc = db.Column(db.String(200), nullable=True)
+    path_to_doc = db.Column(db.String(300), nullable=True)
 
 
     def __repr__(self):

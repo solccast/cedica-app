@@ -39,7 +39,7 @@ Generar Link
                 </div>
                 <div class="col-md-6">
                     <label for="enlace" class="form-label">Ingrese Contenido</label>
-                    <input type="text" class="form-control" name="enlace" id="enlace" placeholder="https://drive.google.com/drive/my-folder/cv" required=""
+                    <input type="text" class="form-control" name="enlace" id="enlace" placeholder="https://drive.google.com/drive/my-folder/cv" required="" maxlength="300"
                         value="{{ doc.path_to_doc if doc else '' }}">
                     <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
                 </div>
