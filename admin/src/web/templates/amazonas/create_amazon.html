@@ -86,8 +86,8 @@ Incorporando J/A
                 <div class="col-sm-6">
                     <label for="personalPhone" class="form-label">Tel&eacute;fono personal:</label>
                     <input type="text" class="form-control" name="personal-phone" id="personalPhone" maxlength="100"
-                        placeholder="Ingrese n° de tel." required="" value={{ amazona.numero_personal if amazona else ''
-                        }}>
+                        placeholder="Ingrese n° de tel." required="" value="{{ amazona.numero_personal if amazona else ''
+                        }}">
                     <div class="invalid-feedback">
                         Se requiere un tel&eacute;fono v&aacute;lido.
                     </div>
