@@ -93,6 +93,7 @@ def crear_link(amazona_id):
 
 
 @bp_documents.post("/crear_documento")
+@tiene_permiso('ja_create')
 def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
@@ -133,6 +134,7 @@ def mostrar_editar_documento(id):
 
 
 @bp_documents.post("/editar/<int:id>")
+@tiene_permiso('ja_update')
 def editar_documento(id):
     """Procesa el formulario para editar un documento existente."""
     document = find_document_by_id(id)

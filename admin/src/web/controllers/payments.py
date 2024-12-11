@@ -41,10 +41,8 @@ def list_pagos():
     pagos_paginados = obtener_pagos(filtros, page=page, per_page=constants.PER_PAGE)
     tipos_pago = TipoPago 
     
-    if not pagos_paginados.items:
-        mensaje = "No hay datos que coincidan con los filtros aplicados."
-        return render_template('payments/list_payments.html', pagos=[], pagination=None, tipos_pago=tipos_pago, mensaje=mensaje)
-
+    if not pagos_paginados.items: 
+        flash("No hay datos que coincidan con los filtros aplicados.", "info")
 
     return render_template('payments/list_payments.html', pagos=pagos_paginados.items, pagination=pagos_paginados, tipos_pago=tipos_pago)
 
