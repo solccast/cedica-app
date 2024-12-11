@@ -184,8 +184,8 @@ Incorporando J/A
                         <label class="form-check-label" for="flexRadioDefault1" id="radioYes">Sí</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" id="radio_no_d" name="select-disc-option" value="no"
-                            maxlength="5" onclick="toggleSelectField()" {% if amazona and not
+                        <input class="form-check-input" type="radio" id="radio_no_d" name="select-disc-option"
+                            value="no" maxlength="5" onclick="toggleSelectField()" {% if amazona and not
                             amazona.certificado_discapacidad %} checked {% endif %}>
                         <label class="form-check-label" for="flexRadioDefault2" id="radio_no_d">No</label>
                     </div>
@@ -380,7 +380,7 @@ Incorporando J/A
                     <label for="firstName" class="form-label">Nombre</label>
                     <input type="text" class="form-control" id="firstName-parent" name="firstName-parent"
                         maxlength="100"
-                        value="{% if amazona and amazona.nombre_padre %}{{ amazona.nombre_pariente }}{% endif %}">
+                        value="{% if amazona and amazona.nombre_pariente %}{{ amazona.nombre_pariente }}{% endif %}">
                 </div>
                 <div class="col-sm-4">
                     <label for="lastName" class="form-label">Apellido</label>

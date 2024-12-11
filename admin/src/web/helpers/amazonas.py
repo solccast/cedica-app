@@ -1,10 +1,10 @@
 from src.core.amazonas.amazonas import Propuesta_Institucional
 from src.core.equipo.miembro import PuestoLaboral
-from src.core.equipo import obtener_miembros_puesto_laboral
+from src.core.equipo import find_miembro_by_id, obtener_miembros_puesto_laboral
 from src.core.amazonas import buscar_por_tipo, get_propuestas_laborales
-from src.core.horses.services.services import get_caballos
+from src.core.horses.services.services import get_caballos, obtener_caballo_id
 from .utils.file_handler import get_json_data_by
-from flask import request
+from flask import request, flash
 
 
 def get_profesionales():
@@ -48,7 +48,6 @@ def list_and_filters():
 
 def filtros_validos(match_string, category, order):
     return category != "Seleccionar tipo" and match_string and (order =='asc' or order == 'desc')
-
 
 
 def get_data_by_amazona():
@@ -114,19 +113,37 @@ def get_data_by_amazona():
 def validate_fields_in_amazon_form(amazona):
     """Valido que los campos ingresados sean validos en mi esquema de BBDD y lógica"""
     exist_fields = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
-                        "localidad_nacimiento", "numero_personal", "provincia_actual",
-                        "localidad_actual", "posee_beca", "posee_asignacion",
-                         "obra_social", "trabajo_profesion", "tiene_deuda"]
-    valid_job = amazona.get("trabajo_profesion") in Propuesta_Institucional.valores()
-    exist_fields_required = True
+                    "localidad_nacimiento", "numero_personal", "provincia_actual",
+                    "localidad_actual", "posee_beca", "posee_asignacion",
+                    "obra_social", "trabajo_profesion", "tiene_deuda"]
+
     for field in exist_fields:
         if amazona[field] == None:
-            exist_fields_required = False
+            name_field = field.replace("_", " ")
+            flash(f"El campo: {name_field} es necesario que sea ingresado.", "warning")
+            raise
+        
     is_valid_age = amazona["edad"] != None and int(amazona["edad"]) > 17
-    return exist_fields_required and valid_job and is_valid_age 
-
-
-def validate_fields(amazona):
-    """Valido form de edición/creación de amazonas"""
-    if not validate_fields_in_amazon_form(amazona=amazona):
-        raise("Error validando los campos de la amazona ingresada")
+    if not is_valid_age:
+        flash('La edad ingresada debe ser mayor o igual a 18 años', "warning")
+        raise
+    work = amazona.get("trabajo_profesion")
+    if not work or work not in Propuesta_Institucional.valores():
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        raise
+    horse = request.form.get("horse")
+    if not horse or not obtener_caballo_id(horse):
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        raise
+    track_assist = request.form.get("trackAssistant")
+    if not track_assist or not find_miembro_by_id(track_assist):
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        raise
+    horse_conductor = request.form.get("horseConductor")
+    if not horse_conductor or not find_miembro_by_id(horse_conductor):
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        raise
+    teacher = request.form.get("teacher")
+    if not teacher or not find_miembro_by_id(teacher):
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        raise

@@ -46,8 +46,18 @@ def validar_datos_documento(amazon_id):
     """Valida los datos del formulario antes de procesarlos."""
     es_doc = request.form.get("es_enlace") is None
     file = request.files.get("file")
-
+    tipo = request.form.get("tipo")
+    if tipo not in documents.get_tipos_de_documentos():
+        route =  "documentos.crear_documento" if es_doc else "documentos.crear_link"
+        flash("El tipo del doc/enlace debe ser uno de los disponibles en el lista.", "warning")
+        return redirect(url_for(route, amazona_id=amazon_id))
     if es_doc:
+        if not file:
+            flash("Debe cargarse un documento.", "warning")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+        if tipo not in documents.get_tipos_de_documentos():
+            flash("El tipo del archivo debe ser uno de los disponibles en el lista.", "warning")
+            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
         if not valid_extension(file):
             flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
             return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))

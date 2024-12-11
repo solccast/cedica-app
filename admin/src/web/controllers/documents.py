@@ -1,3 +1,4 @@
+from src.core.amazonas import find_amazona_by_id
 from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento
 from src.core.documentos import filtros_validos, find_document_by_id, delete_document, create_document, is_valid_date_format, obtener_documentos_filtrados, update_document
@@ -39,6 +40,9 @@ def manage_documents():
 def manage_documents_by(amazona_id):
     """Lista o filtra documentos asociados a una amazona/jinete."""
     # Extraer parámetros de consulta
+    if not find_amazona_by_id(amazona_id):
+        flash("No puede buscar documentos por un J/A que no existe", "warning")
+        return redirect(url_for('documentos.manage_documents'))
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
@@ -98,7 +102,7 @@ def generar_documento():
     except Exception as e:
         # Manejar errores generales
         route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
-        flash("Ocurrió un error al crear el documento.", "error")
+        flash("Ocurrió un error al crear el documento.", "warning")
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
@@ -145,6 +149,8 @@ def eliminar_documentos(id):
         if not document.es_enlace:
             borrar_documento(document.path_to_doc)
         delete_document(id)
+    elif not document:
+        flash("El documento no existe en el sistema, se redirige al listado de documentos.", "success")
+        return redirect(url_for('documentos.manage_documents'))
     flash("Documento eliminado correctamente.", "success")
-
     return redirect(url_for('documentos.manage_documents_by', amazona_id=document.amazona_id))

@@ -1,6 +1,6 @@
 from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
-from src.web.helpers.amazonas import validate_fields, get_data_by_amazona
+from src.web.helpers.amazonas import validate_fields_in_amazon_form, get_data_by_amazona
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 from src.core.amazonas import create_amazona, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
 
@@ -12,7 +12,6 @@ bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 def modulo_amazonas():
     """Retorna el template del modulo de amazonas"""
     return render_template("amazonas/amazon_and_riders.html")
-
 
 
 @bp_amazonas.get("index/")
@@ -57,7 +56,6 @@ def create_amazon():
     return render_template("amazonas/create_amazon.html", **kwargs)
 
     
-    
 @bp_amazonas.post("amazon_create")
 @tiene_permiso('ja_create')
 def create_new_amazon():
@@ -65,20 +63,22 @@ def create_new_amazon():
     amazona = get_data_by_amazona()
     try:
         # Validar y Guardar en la base de datos
-        validate_fields(amazona=amazona)
+        validate_fields_in_amazon_form(amazona=amazona)
         create_amazona(**amazona)
         flash('Amazona/Jinete creada/o exitosamente!', 'success')
     except Exception as e:
         flash('Error al crear la amazona: {}'.format(str(e)), 'error')
         return redirect(url_for('amazonas.create_new_amazon'))
     return redirect(url_for('amazonas.manage_amazonas'))  
-    
 
     
 @bp_amazonas.get("/editar/<int:id>")
 @tiene_permiso('ja_show')
 def editar_amazona(id):
     amazona = find_amazona_by_id(id)
+    if not amazona:
+        flash("Dicho J/A elegido no existe", "warning")
+        return redirect(url_for("amazonas.manage_amazonas"))
     kwargs = get_create_form()
     return render_template("amazonas/create_amazon.html", amazona=amazona, **kwargs, locality=amazona.localidad_actual)
 
@@ -86,8 +86,15 @@ def editar_amazona(id):
 @bp_amazonas.post("/editar/<int:id>")
 @tiene_permiso('ja_update')
 def editar(id):
-    amazona = get_data_by_amazona()
-    update_amazona(**amazona, id=id)
+    if not find_amazona_by_id(id):
+        flash("Dicho J/A elegido no existe", "warning")
+        return redirect(url_for("amazonas.manage_amazonas"))
+    try:
+        amazona = get_data_by_amazona()
+        validate_fields_in_amazon_form(amazona=amazona)
+        update_amazona(**amazona, id=id)
+    except:
+        return redirect(url_for("amazonas.editar_amazona", id=id))
     flash("Amazona editada correctamente", "success")
     return redirect(url_for("amazonas.manage_amazonas"))
 
@@ -95,6 +102,9 @@ def editar(id):
 @bp_amazonas.post("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
-    delete_amazona(id)
-    flash("Amazona/Jinete eliminado correctamente", "success")
+    if not find_amazona_by_id(id):
+        flash("Dicho J/A elegido no existe", "warning")
+    else:    
+        delete_amazona(id)
+        flash("Amazona/Jinete eliminado correctamente", "success")
     return redirect(url_for('amazonas.manage_amazonas'))
