@@ -3,7 +3,7 @@ from datetime import timedelta
 from src.core import documentos as documents
 from urllib.parse import quote
 from minio.error import S3Error
-from flask import request, url_for, request, flash, redirect, current_app
+from flask import request, request, flash, current_app
 from ulid import ULID
 
 

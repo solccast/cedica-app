@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from src.web.helpers.captcha import verificar_recaptcha
 from src.web.helpers.messages import get_schema_400
-from src.web.schemas.message import message_schema, create_message_schema, message_response_schema
+from src.web.schemas.message import create_message_schema, message_response_schema
 from src.core.consulta.services.consulta_service import crear_consulta
 from src.core.equipo.validations import validar_formato_email
 

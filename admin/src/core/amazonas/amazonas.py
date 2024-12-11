@@ -1,6 +1,5 @@
 import enum
 from src.core.database import db
-from datetime import date
 
 
 class Propuesta_Institucional(enum.Enum):
