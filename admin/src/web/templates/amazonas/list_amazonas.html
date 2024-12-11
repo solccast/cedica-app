@@ -40,7 +40,7 @@
                 <td>{{ amazon.dni }}</td>
                 <td>{{ amazon.numero_personal }}</td>
                 <td>{{ amazon.profesionales_asociados }}</td>
-                {% if system_admin %}
+                {% if system_admin or ja_update %}
                 <td>
                     <a class="btn btn-outline-primary btn-sm"
                         href="{{ url_for('amazonas.editar_amazona', id=amazon.id) }}">Editar</a>
