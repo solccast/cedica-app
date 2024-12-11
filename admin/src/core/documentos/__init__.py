@@ -3,7 +3,6 @@ from src.core.documentos.documentos import Document, Tipos_Documentos
 from src.core.database import db
 from src.core import constants
 
-
 def create_document(**kwargs):
     """Crear Document"""
     document = Document(**kwargs)
@@ -61,19 +60,15 @@ def filtros_validos(term=None, tipo=None, orden=None):
 def is_valid_date_format(term=None, tipo=None):
     if tipo != 'fecha de subida':
         return True
-    return  term and validar_formato_fecha(term)
+    return term and validar_formato_fecha(term)
 
 
-def obtener_documentos_filtrados(query_params, num_page, amazona_id):
+def obtener_documentos_filtrados(term, tipo, orden, num_page, amazona_id):
     """Lógica para manejar filtros y obtener documentos paginados."""
-    term = query_params.get('term')
-    tipo = query_params.get('tipo')
-    orden = query_params.get('orden', 'asc')
+    
     if not term or not tipo:
         query = Document.query.filter(Document.amazona_id == amazona_id)
         return query.paginate(page=num_page, per_page=constants.PER_PAGE)
-    if not filtros_validos(tipo, orden):
-        raise ValueError("Tipo de búsqueda no válido.")
     
     return filtrar_por_tipo(
         tipo=tipo,
