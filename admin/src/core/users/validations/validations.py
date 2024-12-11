@@ -43,6 +43,15 @@ def validar_rol(data):
         raise ValueError("El rol proporcionado no existe.")
 
 
+def validar_estado(estado):
+    """Valida el estado de los filtros de usuarios."""
+
+    """Conversión del parámetro a minúsculas."""
+    estado = estado.lower()
+    if estado not in ['si', 'no']:
+        raise ValueError("El valor de estado debe ser 'bloqueado' o 'no bloqueado'")
+
+
 def validar_crear_usuario(data):
     """Validación de los datos ingresados para crear un usuario."""
     
@@ -109,3 +118,12 @@ def validar_registrar_usuario_google(data):
 
     validar_formato_email(data)
     generar_alias(data)
+
+
+def validar_filtros_usuarios(data):
+    """Valida los filtros recibidos para buscar los usuarios."""
+
+    if 'bloqueado' in data and data['bloqueado']:
+        validar_estado(data['bloqueado'])
+    if 'rol_id' in data and data['rol_id']:
+        validar_rol(data.to_dict())

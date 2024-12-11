@@ -77,6 +77,35 @@ def validar_fecha_pago(fecha_pago):
         raise ValueError("La fecha de pago no es válida.")
 
 
+def validar_nombre_apellido(cadena):
+    """Verifica que la cadena contenga solo letras y espacios."""
+    
+    if not isinstance(cadena, str):
+        raise ValueError("El nombre/apellido ingresado debe ser una cadena de texto.")
+
+    if not all(char.isalpha() or char.isspace() for char in cadena):
+        raise ValueError("El nombre/apellido ingresado solo puede contener letras y espacios.")
+
+    return True
+
+
+def validar_filtro_fecha(fecha_inicio, fecha_fin):
+    """Validación de que ambas fechas existan y sean válidas."""
+
+    if (fecha_inicio and not fecha_fin) or (not fecha_inicio and fecha_fin):
+        raise ValueError("Ambas fechas deben ser proporcionadas.")
+
+    if fecha_inicio and fecha_fin:
+        try:
+            fecha_inicio_dt = datetime.strptime(fecha_inicio, '%Y-%m-%d')
+            fecha_fin_dt = datetime.strptime(fecha_fin, '%Y-%m-%d')
+        except ValueError:
+            raise ValueError("Las fechas deben estar en el formato 'YYYY-MM-DD'.")
+        
+        if fecha_inicio_dt > fecha_fin_dt:
+            raise ValueError("La fecha de inicio no puede ser posterior a la fecha de fin.")
+
+
 def validar_crear_cobro(data):
     """Validación de los campos para crear un cobro."""
 
@@ -104,11 +133,16 @@ def validar_eliminar_cobro(cobro_id):
     cobro = obtener_cobro(cobro_id)
     if not cobro:
         raise ValueError("No existe el cobro solicitado.")
-    return cobro
-    
+    return cobro   
 
-def validar_filtro_fecha(fecha_inicio, fecha_fin):
-    """Validación de que ambas fechas existan y sean válidas."""
 
-    if (fecha_inicio and not fecha_fin) or (not fecha_inicio and fecha_fin):
-        raise ValueError("Ambas fechas deben ser proporcionadas.")
+def validar_filtros_cobros(data):
+    """Valida los filtros recibidos para buscar los cobros."""
+
+    validar_filtro_fecha(data.get('fecha_inicio'), data.get('fecha_fin'))
+    if 'medio_pago' in data and data['medio_pago']:
+        validar_medio_pago(data['medio_pago'])
+    if 'nombre_recibido_por' in data and data['nombre_recibido_por']:
+        validar_nombre_apellido(data['nombre_recibido_por'])
+    if 'apellido_recibido_por' in data and data['apellido_recibido_por']:
+        validar_nombre_apellido(data['apellido_recibido_por'])

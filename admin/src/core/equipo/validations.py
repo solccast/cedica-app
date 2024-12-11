@@ -293,15 +293,27 @@ def validar_busqueda_miembros(data):
     """
     Valida que los parámetros de búsqueda de miembros sea válida.
     """
+
+    if data.get('tipo') is not None and not data.get('tipo') in ['nombre', 'apellido', 'dni', 'email']:
+        raise ValueError('El tipo de búsqueda no es válido.') 
+
+    if data.get('tipo') == 'apellido' and len(data.get('term')) > 120:
+        raise ValueError('El término a buscar supera la cantidad de caracteres esperado.')
+
+    if data.get('tipo') == 'nombre' and len(data.get('term')) > 120:
+        raise ValueError('El término a buscar supera la cantidad de caracteres esperado.')
+    
     if data.get('tipo')  == 'dni' and not validar_busqueda_dni(data.get('term')): 
         raise ValueError('Para la búsqueda por DNI es necesario que sólo se ingresen dígitos.')
     
     if data.get('puesto_laboral') and not validar_puesto_laboral(data.get('puesto_laboral')):
         raise ValueError(f'Puesto laboral {data.get('puesto_laboral')} no válido')
     
-    if data.get('tipo') == "apellido" and not validar_apellido(data.get('term')):
-        raise ValueError(f'El término a buscar supera la cantidad de caracteres esperado.')
+    if data.get('orden') is not None and not data.get('orden') in ['nombre', 'apellido', 'fecha_creacion']:
+        raise ValueError('El orden de búsqueda no es válido.')
     
-    if data.get('tipo') == "nombre" and not validar_nombre(data.get('term')):
-        raise ValueError(f'El término a buscar supera a cantidad de caracteres esperado.')
+    if data.get('ordenacion') is not None and not data.get('ordenacion') in ['asc', 'desc']:
+        raise ValueError('La ordenación no es válida.')
     
+    if data.get('estado') is not None and not data.get('estado') in ['activo', 'inactivo', 'ambos']:
+        raise ValueError('El estado no es válido.')

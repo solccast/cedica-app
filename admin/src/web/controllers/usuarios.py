@@ -23,12 +23,19 @@ def listar_usuarios():
     """
     query_params = request.args
 
-    usuarios = services.obtener_usuarios(query_params)
-    roles = services.obtener_roles()
+    try:
+        validations.validar_filtros_usuarios(query_params)
+        usuarios = services.obtener_usuarios(query_params)
+        roles = services.obtener_roles()
 
-    """Renderización de la plantilla."""
-    return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, action='usuarios.listar_usuarios')
+        """Renderización de la plantilla."""
+        return render_template('usuarios/listar_usuarios.html', usuarios=usuarios, roles=roles, action='usuarios.listar_usuarios')
+    except Exception as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
 
+    """Redirección al listado de usuarios."""
+    return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp_usuarios.route('/crear', methods=['GET', 'POST'])
 @tiene_permiso('user_new')
