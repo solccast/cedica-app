@@ -10,37 +10,38 @@ function enableCheckboxAsignation() {
 }
 
 
-// Variables globales para guardar los valores anteriores
-let previousTextValue = "";
-let previousNumericValue = "";
+let previousTextValue = ""; // Guardar el valor previo del campo de texto
+let previousNumericValue = ""; // Guardar el valor previo del campo numérico
 
 function toggleTextField() {
   const textField = document.getElementById("observations");
   const numericField = document.getElementById("beca-percentage");
   const radioYes = document.getElementById("radio_yes");
-  const radioNo = document.getElementById("radioNo");
 
   if (radioYes.checked) {
     // Habilita los campos cuando "Sí" está seleccionado
     textField.disabled = false;
     numericField.disabled = false;
-    textField.value = previousTextValue.diagnostic || textField.value
-    numericField.value = previousNumericValue.diagnostic || numericField.value
-  }
-  if (radioNo.checked) {
-    // Guarda los valores actuales y limpia los campos cuando "No" está seleccionado
+
+    // Restaurar los valores previos si existen
+    if (previousTextValue) textField.value = previousTextValue;
+    if (previousNumericValue) numericField.value = previousNumericValue;
+  } else {
+    // Guarda los valores actuales antes de deshabilitar
     previousTextValue = textField.value;
     previousNumericValue = numericField.value;
+
+    // Deshabilita y limpia los campos
     textField.disabled = true;
-    textField.value = "";  // Limpia el campo de texto
+    textField.value = "";
     numericField.disabled = true;
-    numericField.value = "";  // Limpia el campo numérico
+    numericField.value = "";
   }
 }
 
 // Inicializar el estado de los campos al cargar la página
 document.addEventListener("DOMContentLoaded", function () {
-  toggleTextField();  // Llama a la función para asegurar que los campos estén correctamente habilitados o deshabilitados al inicio
+  toggleTextField(); // Asegurar que los campos estén en el estado correcto
 });
 
 
@@ -77,7 +78,7 @@ function toggleSelectField() {
     selectField.disabled = true;
     selectFieldType.disabled = true;
     descriptionDiagnostic.disabled = true;
-  
+
   }
 }
 
@@ -148,11 +149,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // localidadSeleccionada se encuentra en mi html definido
   if (localidadSeleccionada) {
-      localitySelect.value = localidadSeleccionada; // Seleccionar la localidad actual del J/A
+    localitySelect.value = localidadSeleccionada; // Seleccionar la localidad actual del J/A
   }
   if (localidadFromSeleccionada) {
     localityFromSelect.value = localidadFromSeleccionada; // Seleccionar la localidad de nacimiento de J/A
-}
+  }
 });
 
 // Función para actualizar localidades basadas en la provincia seleccionada
@@ -166,11 +167,11 @@ function filterLocalities(provinceSelectId, localitySelectId, localities) {
 
   // Agregar las localidades correspondientes
   if (selectedProvince && localities[selectedProvince]) {
-      localities[selectedProvince].forEach(locality => {
-          const option = document.createElement('option');
-          option.value = locality;
-          option.textContent = locality;
-          localitySelect.appendChild(option);
-      });
+    localities[selectedProvince].forEach(locality => {
+      const option = document.createElement('option');
+      option.value = locality;
+      option.textContent = locality;
+      localitySelect.appendChild(option);
+    });
   }
 }

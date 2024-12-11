@@ -1,3 +1,4 @@
+import re
 from src.core.amazonas.amazonas import Propuesta_Institucional
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import find_miembro_by_id, obtener_miembros_puesto_laboral
@@ -110,40 +111,61 @@ def get_data_by_amazona():
     }
 
 
+def check_length_of_fields(amazona):
+    fields_length_limits = {
+        200: ["provincia_nacimiento", "localidad_nacimiento", "numero_personal", "provincia_actual", "localidad_actual", "obra_social"],
+        100: ["nombre", "apellido", "trabajo_profesion"],
+        50: ["dni", "trabajo_profesion"]
+    }
+
+    for length_limit, fields in fields_length_limits.items():
+        for field in fields:
+            if len(amazona[field]) > length_limit:
+                name_field = field.replace("_", " ")
+                flash(f"El campo: {name_field} no puede tener más de {length_limit} caracteres.", "warning")
+                raise
+
+
 def validate_fields_in_amazon_form(amazona):
     """Valido que los campos ingresados sean validos en mi esquema de BBDD y lógica"""
     exist_fields = ["nombre", "apellido", "dni", "edad", "provincia_nacimiento",
                     "localidad_nacimiento", "numero_personal", "provincia_actual",
-                    "localidad_actual", "posee_beca", "posee_asignacion",
+                    "localidad_actual", "posee_beca", "posee_asignacion", "posee_pension",
                     "obra_social", "trabajo_profesion", "tiene_deuda"]
-
     for field in exist_fields:
         if amazona[field] == None:
             name_field = field.replace("_", " ")
             flash(f"El campo: {name_field} es necesario que sea ingresado.", "warning")
             raise
         
-    is_valid_age = amazona["edad"] != None and int(amazona["edad"]) > 17
+    is_valid_age = amazona["edad"] != None and int(amazona["edad"]) > 17 and len(amazona["edad"]) < 3
     if not is_valid_age:
         flash('La edad ingresada debe ser mayor o igual a 18 años', "warning")
         raise
     work = amazona.get("trabajo_profesion")
     if not work or work not in Propuesta_Institucional.valores():
-        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema.', "warning")
         raise
     horse = request.form.get("horse")
     if not horse or not obtener_caballo_id(horse):
-        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        flash('El caballo asociado debe estar registrado en el sistema.', "warning")
         raise
     track_assist = request.form.get("trackAssistant")
     if not track_assist or not find_miembro_by_id(track_assist):
-        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        flash('El asistente de pista asociado debe estar registrado en el sistema.', "warning")
         raise
     horse_conductor = request.form.get("horseConductor")
     if not horse_conductor or not find_miembro_by_id(horse_conductor):
-        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        flash('El conductor de caballo asociado debe estar registrado en el sistema.', "warning")
         raise
     teacher = request.form.get("teacher")
     if not teacher or not find_miembro_by_id(teacher):
-        flash('La propuesta ingresada debe ser una de las ofrecidas en el sistema', "warning")
+        flash('El terapeuta asociado debe estar registrado en el sistema.', "warning")
         raise
+    pattern = r'^[0-9\s\-]+$'
+    if not re.match(pattern, amazona["numero_personal"]):
+        flash("El número de teléfono solo puede contener dígitos, espacios y guiones.", "warning")
+        raise 
+
+    # Valido longitud de campos obligatorios
+    check_length_of_fields(amazona)
