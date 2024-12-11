@@ -21,9 +21,9 @@
             <!-- Select de Ordenar -->
             <label for="criterio" class="form-label">Ordenar:</label>
             <select class="form-select" id="orden" name="orden">
-                <option value="nombre">Nombre</option>
-                <option value="apellido">Apellido</option>
-                <option value="fecha_creacion">Fecha de creación</option>
+                <option value="nombre" {% if query.orden == "nombre" %}selected{% endif %}>Nombre</option>
+                <option value="apellido" {% if query.orden == "apellido" %}selected{% endif %}>Apellido</option>
+                <option value="fecha_creacion" {% if query.orden == "fecha_creacion" %}selected{% endif %}>Fecha de creación</option>
             </select>
         </div>
         <div class="col-12">
