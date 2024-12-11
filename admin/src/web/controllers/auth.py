@@ -9,6 +9,9 @@ bp_auth = Blueprint("auth", __name__, url_prefix="/acceso")
 def login():
     """Retorna el HTML correspondiente para el formulario de inicio de sesión."""
 
+    if session.get("user"):
+        return redirect(url_for("home"))
+    
     return render_template("auth/login.html")
 
 
