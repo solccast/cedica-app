@@ -99,7 +99,7 @@ def generar_documento():
     if not amazona_id:
         flash("Debe seleccionar una amazona antes de generar un documento.", "warning")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
-    
+    kwargs = None
     try:
         # Validar datos y obtener kwargs
         kwargs = get_data_by_document(amazon_id=amazona_id)
@@ -116,7 +116,7 @@ def generar_documento():
     except Exception as e:
         # Manejar errores generales
         route = "documentos.crear_link" if kwargs.get('es_enlace') else "documentos.crear_documento"
-        flash("Ocurrió un error al crear el documento. (Max. longitud de link 300 caracteres)", "warning")
+        flash("Ocurrió un error al crear el documento.", "warning")
         return redirect(url_for(route, amazona_id=amazona_id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=amazona_id))
@@ -139,14 +139,17 @@ def editar_documento(id):
     if not document:
         flash("Documento no encontrado.", "warning")
         return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
-    kwargs = get_data_by_document(amazon_id=document.amazona_id)
     try:
+        kwargs = get_data_by_document(amazon_id=document.amazona_id)
         # Lógica para reescribir el documento si se sube uno nuevo
         if request.files.get("file"):
             borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
         kwargs["id"] = document.id
         update_document(**kwargs)
         flash("Documento actualizado con éxito.", "success")
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(url_for("documentos.editar_documento", id=id))
     except Exception as e:
         flash(f"Error al actualizar el documento", "warning")
         return redirect(url_for("documentos.editar_documento", id=id))

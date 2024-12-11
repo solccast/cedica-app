@@ -42,36 +42,43 @@ def valid_extension(file):
     return extension in allowed_extensions
 
 
-def validar_datos_documento(amazon_id):
+def validar_datos_documento():
     """Valida los datos del formulario antes de procesarlos."""
     es_doc = request.form.get("es_enlace") is None
     file = request.files.get("file")
     tipo = request.form.get("tipo")
     if tipo not in documents.get_tipos_de_documentos():
-        route =  "documentos.crear_documento" if es_doc else "documentos.crear_link"
         flash("El tipo del doc/enlace debe ser uno de los disponibles en el lista.", "warning")
-        return redirect(url_for(route, amazona_id=amazon_id))
+        raise
     if es_doc:
         if not file:
             flash("Debe cargarse un documento.", "warning")
-            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+            raise
         if tipo not in documents.get_tipos_de_documentos():
             flash("El tipo del archivo debe ser uno de los disponibles en el lista.", "warning")
-            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+            raise
         if not valid_extension(file):
-            flash("Las extensiones permitidas son: xls, jpg, jpeg y pdf.", "warning")
-            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+            flash("Las extensiones permitidas son: xls, doc, jpg, jpeg y pdf.", "warning")
+            raise
         try:
-            validar_tamaño_documento(files=request.files)
-        except ValueError:
-            flash("Los archivos no deben pesar más de 10MB", "warning")
-            return redirect(url_for("documentos.crear_documento", amazona_id=amazon_id))
+            validar_tamaño_documento(files=request.files) # Manejado en el controlador
+        except ValueError as e:
+            raise e
+    else:
+        link = request.form.get("enlace")
+        if not link:
+            flash("Debe ingresar un enlace.", "warning")
+            raise
+        if len(link) > 300:
+            flash("El enlace ingresado no debe superar los 300 caracteres.", "warning")
+            raise
+             
 
 
 def get_data_by_document(amazon_id):
     """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas."""
-    validar_datos_documento(amazon_id)  # Valida los datos, lanza excepción o redirige si hay errores
     es_doc = request.form.get("es_enlace") is None
+    validar_datos_documento() 
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
@@ -164,9 +171,9 @@ def borrar_documento(path_to_doc: str):
     client = current_app.storage._client
     try:
         client.remove_object('grupo12',path_to_doc)
-    except S3Error as e:
+    except S3Error:
         flash("En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
-    except Exception as e:
+    except Exception:
         flash(f"Error al intentar eliminar el documento.", "warning")
 
 
