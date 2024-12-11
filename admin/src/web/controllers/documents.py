@@ -1,7 +1,7 @@
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, generar_url_firmada, list_documents, get_data_by_document, borrar_documento, erroneous_filters
-from src.core.documentos import find_document_by_id, delete_document, create_document, obtener_documentos_filtrados, update_document
-from flask import Blueprint, render_template, request, redirect, flash, url_for, Response
+from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento
+from src.core.documentos import filtros_validos, find_document_by_id, delete_document, create_document, is_valid_date_format, obtener_documentos_filtrados, update_document
+from flask import Blueprint, render_template, request, redirect, flash, url_for
 
 bp_documents = Blueprint("documentos", __name__, url_prefix="/docs")
 
@@ -14,17 +14,20 @@ def manage_documents():
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
     docs = list_documents(num_page=num_page)
+
     nombre = query_params.get('term')
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
     if nombre or tipo:  # Solo validar si hay un nombre o tipo
-        if not erroneous_filters(orden):
+        if not bool(is_valid_date_format(nombre, tipo)):
+            flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")        
+        elif filtros_validos(term=nombre, tipo=tipo, orden=orden):
             docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
-            if not docs:
-                flash("No se encontró ningún documento con dichas características.", "error")
+            if not docs.items:
+                flash("No se encontró ningún documento con dichas características.", "warning")
                 docs = list_documents(num_page=num_page)
         else:
-            flash("Debe elegir un criterio disponible para el filtrado.", "error")        
+            flash("Debe elegir un criterio disponible para el filtrado.", "warning")        
 
     kwargs = documents_form()
 
@@ -76,7 +79,7 @@ def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
     if not amazona_id:
-        flash("Debe seleccionar una amazona antes de generar un documento.", "error")
+        flash("Debe seleccionar una amazona antes de generar un documento.", "warning")
         return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
     
     try:
@@ -116,7 +119,7 @@ def editar_documento(id):
     """Procesa el formulario para editar un documento existente."""
     document = find_document_by_id(id)
     if not document:
-        flash("Documento no encontrado.", "error")
+        flash("Documento no encontrado.", "warning")
         return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
     kwargs = get_data_by_document(amazon_id=document.amazona_id)
     try:
@@ -127,7 +130,7 @@ def editar_documento(id):
         update_document(**kwargs)
         flash("Documento actualizado con éxito.", "success")
     except Exception as e:
-        flash(f"Error al actualizar el documento", "error")
+        flash(f"Error al actualizar el documento", "warning")
         return redirect(url_for("documentos.editar_documento", id=id))
     
     return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))

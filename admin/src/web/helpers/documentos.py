@@ -1,7 +1,6 @@
 from os import fstat
 from datetime import timedelta
 from src.core import documentos as documents
-from src.core.constants import PER_PAGE
 from urllib.parse import quote
 from minio.error import S3Error
 from flask import request, url_for, request, flash, redirect, current_app
@@ -27,18 +26,13 @@ def procesar_enlace(enlace: str):
 
 
 def list_documents(num_page):
-    return documents.list_documents(num_page=num_page, per_page=PER_PAGE)
+    return documents.list_documents(num_page=num_page)
 
 
 def filter_by(nombre, num_page, tipo, orden):
     """Invoca función de ordenación dependiendo los params. del filtro"""
     filtered = documents.filtrar_por_tipo(tipo=tipo, valor=nombre, num_page=num_page, orden=orden)
     return filtered
-
-
-def erroneous_filters(order):
-    """Chequea los filtros de seeker-documents"""
-    return (order != 'asc' and order != 'desc')
 
 
 def valid_extension(file):
@@ -75,6 +69,7 @@ def get_data_by_document(amazon_id):
         "amazona_id": amazon_id,
         "path_to_doc": guardar_en_minio() if es_doc else procesar_enlace(request.form.get("enlace"))
     }
+
 
 def guardar_en_minio():
     document_path = None
@@ -162,7 +157,7 @@ def borrar_documento(path_to_doc: str):
     except S3Error as e:
         flash("En caso de no haberse eliminado el documento intente nuevamente en unos minutos.")
     except Exception as e:
-        flash(f"Error al intentar eliminar el documento.", "error")
+        flash(f"Error al intentar eliminar el documento.", "warning")
 
 
 def validar_tamaño_documento(files, max_size=10 * 1024 * 1024):  # 10 MB en bytes
