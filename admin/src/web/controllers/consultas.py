@@ -60,7 +60,8 @@ def update(id):
     try :
         validations.validar_actualizar_consulta(data)
         new_status = EstadoConsulta[data['status']]
-        validations.validar_cambio_de_estado(current_status=consulta.status, new_status=new_status)
+        if consulta.status != new_status:
+            validations.validar_cambio_de_estado(current_status=consulta.status, new_status=new_status)
         data['status'] = new_status
         consulta_service.actualizar_consulta(consulta, data)
         flash('Consulta actualizada correctamente', 'success')
