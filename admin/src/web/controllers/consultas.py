@@ -21,8 +21,9 @@ def index():
         try:
             validations.validar_estado(queryparams.get('status'))
         except Exception as e:
-            queryparams['status'] = None
-        
+            flash(f'Error al filtrar por estado: {e}', 'danger')
+            return render_template('consultas/gestionar_consultas.html', consultas=None, estados=EstadoConsulta, query=queryparams, controlador='gestion_consultas.index') 
+
     consultas = consulta_service.obtener_consultas(estado=queryparams.get('status'), orden=queryparams.get('orden'), page_num=pagina_actual)
     estados = EstadoConsulta
 

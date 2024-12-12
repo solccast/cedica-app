@@ -111,11 +111,14 @@
 </table>
 
 <!-- Paginación -->
-<div class="pagination">
+{% if consultas %}
+    <div class="pagination">
 
-{% set pagination_items = consultas %}
-{% include 'pagination.html' %}
-</div>
+    {% set pagination_items = consultas %}
+    {% include 'pagination.html' %}
+    </div>
+{% endif %}
+
 {% else %}
 <!-- Mensaje si no tiene permisos para ver el listado. -->
 <div class="alert alert-danger" role="alert">
