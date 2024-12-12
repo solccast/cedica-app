@@ -45,21 +45,7 @@ def index():
     }
     return jsonify(response), 200
 
-
-@bp_articles.post('/')
-def create():
-    """Procesa la solicitud de un posible articulo y retorna la respuesta si lo crea o hay un error"""
-    attrs = request.get_json()
-    errors = create_article_schema.validate(attrs)
-
-    if errors:
-        return get_schema_400(), 400
-    else:
-        kwargs = create_article_schema.load(attrs)
-        new_article = create_article(**kwargs)
-        data = article_schema.dump(new_article)
-        return jsonify(data), 201
-    
+   
 @bp_articles.get('/<int:id>')
 def show(id):
     """Muestra un artículo específico por ID."""
@@ -69,32 +55,4 @@ def show(id):
         return jsonify({'error': str(e)}), 404
 
     return jsonify(article_schema.dump(article)), 200
-
-
-@bp_articles.put('/<int:id>')
-def update(id):
-    """Actualiza un artículo específico por ID."""
-    attrs = request.get_json()
-    errors = update_article_schema.validate(attrs)
-
-    if errors:
-        return get_schema_400(), 400
-
-    kwargs = update_article_schema.load(attrs)
-    try:
-        updated_article = update_article(id, kwargs)
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 400
-
-    return jsonify(article_schema.dump(updated_article)), 200
-
-
-@bp_articles.delete('/<int:id>')
-def destroy(id):
-    """Elimina un artículo específico por ID."""
-    try:
-        delete_article(id)
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 404
-
-    return '', 204    
+ 
