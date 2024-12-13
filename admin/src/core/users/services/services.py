@@ -135,28 +135,18 @@ def eliminar_usuario(user_id):
         db.session.commit()
 
 
-def activar_bloquear_usuario(user_id, bloqueado):
+def activar_bloquear_usuario(usuario, bloqueado):
     """Activación/bloqueo de un usuario."""
 
-    """Obtención del usuario."""
-    usuario = Usuario.query.get(user_id)
-    
-    """Actualización del estado bloqueado del usuario."""
-    if usuario:
-        usuario.bloqueado = bloqueado
-        db.session.commit()
+    usuario.bloqueado = bloqueado
+    db.session.commit()
 
 
-def gestionar_rol_usuario(user_id, rol_id):
+def gestionar_rol_usuario(usuario, rol_id):
     """Asignación/desasignación del rol a un usuario."""
     
-    """Se obtiene el usuario."""
-    usuario = Usuario.query.get(user_id)
-    
-    """Actualización del rol del usuario."""
-    if usuario:
-        usuario.rol_id = rol_id
-        db.session.commit()
+    usuario.rol_id = rol_id
+    db.session.commit()
 
 
 def obtener_roles():
