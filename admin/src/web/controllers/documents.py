@@ -14,20 +14,23 @@ def manage_documents():
     query_params = request.args.to_dict()
     num_page = request.args.get('page', 1, type=int)
     query_params.pop('page', None)
-    docs = list_documents(num_page=num_page)
-
+    docs = None
     nombre = query_params.get('term')
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
-    if tipo:  # Solo validar si hay un nombre o tipo
-        if not bool(is_valid_date_format(nombre, tipo)):
-            flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")        
-        elif filtros_validos(term=nombre, tipo=tipo, orden=orden):
+    if not bool(is_valid_date_format(nombre, tipo)):
+        flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")
+        return redirect(url_for("documentos.manage_documents"))
+    if nombre and tipo:
+        if filtros_validos(tipo=tipo, orden=orden):
             docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
             if not docs.items:
                 flash("No se encontró ningún documento con dichas características.", "warning")
         else:
-            flash("Debe elegir un criterio disponible para el filtrado.", "warning")        
+            flash("Debe elegir un criterio disponible para el filtrado.", "warning") 
+            return redirect(url_for("documentos.manage_documents"))
+    else:
+        docs = list_documents(num_page=num_page)
 
     kwargs = documents_form()
 
@@ -51,16 +54,16 @@ def manage_documents_by(amazona_id):
     tipo = query_params.get('tipo')
     orden = query_params.get('orden')
     # Obtengo todos los docs. en caso de no haber filtrado. (De dicho J/A) 
-    docs = obtener_documentos_filtrados(term="", tipo=None, orden='asc', num_page=num_page, amazona_id=amazona_id)
+    if not bool(is_valid_date_format(nombre, tipo)):
+        flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")
+        return redirect(url_for("documentos.manage_documents_by",amazona_id=amazona_id))
+    docs = obtener_documentos_filtrados(term=nombre, tipo=tipo, orden=orden, num_page=num_page, amazona_id=amazona_id)
     if nombre and tipo:
-        if not bool(is_valid_date_format(nombre, tipo)):
-            flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")        
-        elif filtros_validos(term=nombre, tipo=tipo, orden=orden):
-            docs = obtener_documentos_filtrados(nombre, tipo, orden, num_page, amazona_id)
+        if not filtros_validos(tipo=tipo, orden=orden):
+            flash("Debe elegir un criterio disponible para el filtrado.", "warning")
+        else:
             if not docs.items:
                 flash("No se encontró ningún documento con dichas características.", "warning")
-        else:
-            flash("Debe elegir un criterio disponible para el filtrado.", "warning")
     # Preparar datos adicionales para la plantilla
     kwargs = documents_form(amazona_id)
     return render_template(
@@ -126,7 +129,6 @@ def mostrar_editar_documento(id):
     document = find_document_by_id(id)
     kwargs = documents_form(document.amazona_id)
     template = 'documentos/create_link.html' if document.es_enlace else 'documentos/create_document.html'
-    # Generar URL firmada para el archivo actual
     return render_template(template, doc=document, **kwargs)
 
 
