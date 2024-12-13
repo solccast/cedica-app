@@ -23,21 +23,24 @@ def find_amazona_by_id(id):
     return Amazona.query.get_or_404(id)
 
 
+def exist_amazona_by_id(id):
+    """Retorna si existe una amazona con el id dicho"""
+    return db.session.query(Amazona).filter_by(id=id).first() is not None
+
+
 def update_amazona(**kwargs):
     """Metodo que actualiza un jinete/amazona"""
     amazona = find_amazona_by_id(kwargs.get("id"))
     if amazona is None:
         return None
-
     amazona.update(**kwargs)
     db.session.commit()
 
     return amazona
 
 
-def delete_amazona(id):
+def delete_amazona(amazona):
     """Metodo que elimina un jinete/amazona"""
-    amazona = find_amazona_by_id(id)
     # Eliminar amazona (borrado en cascada de los documentos)
     if amazona:
         amazona.eliminar()
