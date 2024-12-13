@@ -1,5 +1,6 @@
 
 import re
+from src.core.equipo.validations import validar_formato_email
 from src.core.amazonas import get_by_dni
 from src.core.equipo.miembro import PuestoLaboral
 from src.core.equipo import obtener_miembro_por_id_y_puesto
@@ -59,7 +60,9 @@ def validate_fields_in_amazon_form(amazona, edit=False):
         raise ValidationError("La edad debe ser un número entre 18 y 99.")
     if not edad or not (18 <= int(edad) <= 99):  # Validación más clara del rango de edad
         raise ValidationError("La edad debe ser un número entre 18 y 99.")
-    
+    mail_pariente = amazona.get("mail_pariente")
+    if mail_pariente and not validar_formato_email(mail_pariente):
+        raise ValidationError('El mail del pariente ingresado debe tener un formato válido.')
     work = amazona.get("trabajo_profesion")
     if not work or work not in Propuesta_Institucional.valores():
         raise ValidationError('La propuesta ingresada debe ser una de las ofrecidas en el sistema.')
