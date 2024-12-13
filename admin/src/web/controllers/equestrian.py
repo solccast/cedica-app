@@ -57,7 +57,6 @@ def listar_caballos():
             pagination=caballos_paginados
         )
     except Exception as e:
-        print(f"Error al listar caballos: {e}")
         mensaje_error = "Hubo un problema al obtener el listado de caballos. Intente nuevamente más tarde."
         return render_template('errorList.html', mensaje=mensaje_error), 500
 
