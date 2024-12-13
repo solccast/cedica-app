@@ -137,7 +137,7 @@ def editar_documento(id):
     document = find_document_by_id(id)
     if not document:
         flash("Documento no encontrado.", "warning")
-        return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
+        return redirect(url_for("documentos.manage_documents"))
     try:
         kwargs = get_data_by_document(amazon_id=document.amazona_id)
         # Lógica para reescribir el documento si se sube uno nuevo
@@ -153,7 +153,7 @@ def editar_documento(id):
         flash(f"Error al actualizar el documento", "warning")
         return redirect(url_for("documentos.editar_documento", id=id))
     
-    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents"))
 
  
 @bp_documents.get("/eliminar/<int:id>")
