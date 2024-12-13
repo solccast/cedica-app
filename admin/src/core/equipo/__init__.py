@@ -26,6 +26,13 @@ def miembros_disponibles_pago():
     return Miembro.query.filter_by(activo=True).order_by(Miembro.apellido.asc()).all()
 
 
+def miembro_disponible_para_pago(miembro):
+    """
+        Metodo que verifica si un miembro está disponible para recibir pagos
+    """
+
+    return miembro.activo
+
 
 def find_miembro_by_id(id):
     """
