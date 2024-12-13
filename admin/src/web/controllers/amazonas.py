@@ -2,7 +2,7 @@ from src.core.amazonas.services.amazonas_services import ValidationError, valida
 from src.core.users.decorators.decorators import tiene_permiso
 from src.web.helpers.amazonas import list_and_filters, filtros_validos, get_data_by_amazona, filter_by, amazon_form as get_create_form
 from flask import Blueprint, render_template, request, redirect, flash, url_for
-from src.core.amazonas import create_amazona, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
+from src.core.amazonas import create_amazona, delete_amazona, exist_amazona_by_id, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
 
 bp_amazonas = Blueprint("amazonas", __name__, url_prefix="/amazonas")
 
@@ -88,14 +88,16 @@ def editar_amazona(id):
 @bp_amazonas.post("/editar/<int:id>")
 @tiene_permiso('ja_update')
 def editar(id):
-    if not find_amazona_by_id(id):
+    amazona = exist_amazona_by_id(id)
+    if not amazona:
         flash("El Amazona/Jinete seleccionado no existe.", "warning")
         return redirect(url_for("amazonas.manage_amazonas"))
 
     try:
         amazona = get_data_by_amazona()
         validate_fields_in_amazon_form(amazona, edit=True)
-        update_amazona(**amazona, id=id)
+        amazona['id'] = id
+        update_amazona(**amazona)
         flash("Amazona editada correctamente.", "success")
     except ValidationError as ve:
         flash(str(ve), "warning")
@@ -113,6 +115,6 @@ def eliminar_amazonas(id):
     if not amazona:
         flash("Dicho J/A elegido no existe", "warning")
     else:    
-        delete_amazona(id)
+        delete_amazona(amazona)
         flash("Amazona/Jinete eliminado correctamente con id " + str(id), "success")
     return redirect(url_for('amazonas.manage_amazonas'))
