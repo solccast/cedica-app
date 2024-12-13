@@ -1,6 +1,6 @@
 from src.core.amazonas import find_amazona_by_id
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento
+from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, almacenar_documentos
 from src.core.documentos import filtros_validos, find_document_by_id, delete_document, create_document, is_valid_date_format, obtener_documentos_filtrados, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
@@ -139,10 +139,17 @@ def editar_documento(id):
         flash("Documento no encontrado.", "warning")
         return redirect(url_for("documentos.manage_documents"))
     try:
-        kwargs = get_data_by_document(amazon_id=document.amazona_id)
+        
+        kwargs = get_data_by_document(amazon_id=document.amazona_id, es_act=True)
         # Lógica para reescribir el documento si se sube uno nuevo
-        if request.files.get("file"):
-            borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
+        documentos_url = almacenar_documentos(files=request.files, file_keys=["file"], modulo="amazonas_docs")
+        if documentos_url != {}:
+            borrar_documento(document.path_to_doc) 
+            kwargs["path_to_doc"] = documentos_url.get("file")
+        else: 
+            kwargs["path_to_doc"] = document.path_to_doc
+        # if request.files.get("file"):
+        #     borrar_documento(document.path_to_doc)  # Borrar el anterior si es necesario
         kwargs["id"] = document.id
         update_document(**kwargs)
         flash("Documento actualizado con éxito.", "success")

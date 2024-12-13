@@ -42,7 +42,7 @@ def valid_extension(file):
     return extension in allowed_extensions
 
 
-def validar_datos_documento():
+def validar_datos_documento(es_act=False):
     """Valida los datos del formulario antes de procesarlos."""
     es_doc = request.form.get("es_enlace") is None
     file = request.files.get("file")
@@ -51,19 +51,20 @@ def validar_datos_documento():
         flash("El tipo del doc/enlace debe ser uno de los disponibles en el lista.", "warning")
         raise
     if es_doc:
-        if not file:
+        if not es_act and not file:
             flash("Debe cargarse un documento.", "warning")
             raise
         if tipo not in documents.get_tipos_de_documentos():
             flash("El tipo del archivo debe ser uno de los disponibles en el lista.", "warning")
             raise
-        if not valid_extension(file):
+        if not es_act and not valid_extension(file):
             flash("Las extensiones permitidas son: xls, doc, jpg, jpeg y pdf.", "warning")
             raise
-        try:
-            validar_tamaño_documento(files=request.files) # Manejado en el controlador
-        except ValueError as e:
-            raise e
+        if not es_act:
+            try:
+                validar_tamaño_documento(files=request.files) # Manejado en el controlador
+            except ValueError as e:
+                raise e
     else:
         link = request.form.get("enlace")
         if not link:
@@ -75,10 +76,10 @@ def validar_datos_documento():
              
 
 
-def get_data_by_document(amazon_id):
+def get_data_by_document(amazon_id, es_act=False):
     """Obtiene los datos del formulario para crear/editar documentos asociados a amazonas."""
     es_doc = request.form.get("es_enlace") is None
-    validar_datos_documento() 
+    validar_datos_documento(es_act=es_act) 
     return {
         "titulo": request.form.get("title"),
         "tipo": request.form.get("tipo"),
