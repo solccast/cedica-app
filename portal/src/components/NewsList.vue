@@ -19,7 +19,9 @@
                 class="news-item mb-4 p-4 rounded shadow-sm bg-white position-relative">
                 <h5 class="news-title text-primary">{{ newsItem.title }}</h5>
                 <p class="news-summary">{{ newsItem.summary }}</p>
-                <p><small>Publicado: {{ newsItem.published_at }}</small></p>
+                
+                <!-- Fecha de publicación amigable -->
+                <p><small>Publicado el {{ formatDate(newsItem.published_at) }}</small></p>
 
                 <button v-if="!newsItem.showDetails" @click="showDetails(newsItem)"
                     class="btn btn-outline-primary mt-2">
@@ -28,9 +30,10 @@
 
                 <!-- Mostrar detalles si está seleccionado. -->
                 <div v-if="newsItem.showDetails" class="news-details mt-3 p-3">
-                    <p>Contenido: {{ newsItem.content }}</p>
-                    <p>Actualizado: {{ newsItem.updated_at }}</p>
-                    <p>Autor: {{ newsItem.author }}</p>
+                    <p>{{ newsItem.content }}</p>
+                    <!-- Fecha de actualización amigable -->
+                    <p><small>Actualizado el {{ formatDate(newsItem.updated_at) }}</small></p>
+                    <p>{{ newsItem.author }}</p>
                     <button @click="showDetails(newsItem)" class="btn btn-outline-danger mt-3">
                         Cerrar noticia
                     </button>
@@ -78,6 +81,13 @@ export default {
             newsItem.showDetails = !newsItem.showDetails;
         };
 
+        // Función para formatear las fechas de manera amigable.
+        const formatDate = (dateString) => {
+            const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const date = new Date(dateString);
+            return date.toLocaleString('es-ES', options);
+        };
+
         // Manejo de errores.
         const fetchNews = async () => {
             await store.fetchNews();
@@ -93,7 +103,8 @@ export default {
             loading,
             handlePageChanged,
             showDetails,
-            error
+            error,
+            formatDate
         };
     }
 };
