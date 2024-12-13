@@ -164,7 +164,7 @@ def eliminar_documentos(id):
     if (document):
         if not document.es_enlace:
             borrar_documento(document.path_to_doc)
-        delete_document(id)
+        delete_document(document)
     elif not document:
         flash("El documento no existe en el sistema, se redirige al listado de documentos.", "success")
         return redirect(url_for('documentos.manage_documents'))
