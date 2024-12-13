@@ -26,7 +26,6 @@ def obtener_caballos(filtros, page=1, per_page=10):
         # Retornar los resultados paginados
         return query.paginate(page=page, per_page=per_page, error_out=False)
     except Exception as e:
-        print(f"Error en la consulta: {e}")
         raise
 
 def crear_caballo(data):
