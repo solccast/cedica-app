@@ -40,6 +40,14 @@ def validar_status(status):
         raise ValueError('El estado ingresado no es válido')
 
 
+def validar_pagina(page):
+    """Valida que el número de página sea numérico."""
+    try:
+        return int(page)
+    except ValueError:
+        raise ValueError("El valor de la página no es válido.")
+
+
 def validar_actualizar_article(data):
     """
     Valida los datos para actualizar un articulo
