@@ -18,21 +18,30 @@ EXTENSIONES_PERMITIDAS = {'pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpeg', 'jpg'}
 def archivo_permitido(nombre_archivo):
     return '.' in nombre_archivo and nombre_archivo.rsplit('.', 1)[1].lower() in EXTENSIONES_PERMITIDAS
 
+
 @bp_caballos.get('/<int:id>/documentos')
 @tiene_permiso('ecuestre_show')
-def documentos_caballo(id):
+def documentos_caballo(id): 
+    """
+    Ruta para ver los documentos de un caballo específico.
+    """
     caballo = obtener_caballo_id(id)
     if not caballo:
         flash("Caballo no encontrado", "danger")
         return redirect(url_for('caballos.listar_caballos'))
 
     # Obtener los filtros
+    queryparams = request.args.to_dict()
+    pagina_actual= request.args.get('page', 1, type=int)
+    queryparams.pop('page', None)
+    queryparams['id'] = id
+
     nombre = request.args.get('nombre', '').strip()
     tipo_documento = request.args.get('tipo_documento', '').strip()
 
-    documentos = filtrar_documentos_caballo(caballo, nombre=nombre, tipo_documento=tipo_documento)
+    documentos = filtrar_documentos_caballo(caballo, nombre=nombre, tipo_documento=tipo_documento, page_num=pagina_actual)
 
-    return render_template('caballos/documentos_caballo.html', caballo=caballo, documentos=documentos)
+    return render_template('caballos/documentos_caballo.html', caballo=caballo, documentos=documentos, controlador='caballos.documentos_caballo', query=queryparams)
     
 # Ruta para listar todos los caballos
 @bp_caballos.get('/')
@@ -174,7 +183,6 @@ def editar_caballo_post(id):
         urls_externas = request.form.getlist('url_externa')
         tipos_documento = request.form.getlist('tipo_documento')
 
-        
         
        # Subir los archivos a MinIO y asociarlos con el caballo
        

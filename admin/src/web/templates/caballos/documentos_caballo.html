@@ -63,5 +63,12 @@
     </tbody>
 </table>
 
+<!-- Paginación -->
+{% if documentos %}
+{% set pagination_items = documentos %}
+{% include 'pagination.html' %}
+{%endif%}
+
+
 <a href="{{ url_for('caballos.detalle_caballo', id=caballo.id) }}" class="btn btn-secondary">Volver</a>
 {% endblock %}

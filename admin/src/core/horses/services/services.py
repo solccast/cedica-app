@@ -3,6 +3,7 @@ from src.core.horses.models.horse import Caballo
 from src.core.horses.validations.validations import validar_caballo
 from src.core.horses.documentos.documento import Documento
 from datetime import datetime
+from src.core import constants
 from src.web.storage import storage
 from sqlalchemy import func
 
@@ -85,7 +86,7 @@ def crear_documentacion(caballo_id, tipo, url, nombre_archivo=None, tipo_archivo
     db.session.commit()
     return nuevo_documento
 
-def filtrar_documentos_caballo(caballo, nombre=None, tipo_documento=None):
+def filtrar_documentos_caballo(caballo, nombre=None, tipo_documento=None, page_num=1):
     """
     Filtra los documentos asociados a un caballo según el nombre o el tipo de documento.
 
@@ -104,7 +105,7 @@ def filtrar_documentos_caballo(caballo, nombre=None, tipo_documento=None):
     if tipo_documento:
         query = query.filter_by(tipo_documento=tipo_documento)
     
-    return query.all()
+    return query.paginate(page=page_num, per_page=constants.PER_PAGE, error_out=False)
 
 
 def eliminar_documento_caballo(doc_id):
