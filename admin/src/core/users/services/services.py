@@ -182,6 +182,11 @@ def obtener_usuarios_sin_miembro():
 def es_system_admin(id):
     """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
     usuario = obtener_usuario_id(id)
+    return chequeo_system_admin(usuario)
+    
+
+def chequeo_system_admin(usuario):
+    """Retorna verdadero o falso indicando si el usuario recibido es system admin."""
     if usuario:
         return usuario.rol.is_admin
     else:
@@ -244,6 +249,11 @@ def validar_permiso(permiso):
     usuario = obtener_usuario_id(session.get('user'))
 
     """Verifica si el permiso solicitado tiene como alguno de sus roles el del usuario actual."""
+    return chequeo_permiso(usuario, permiso)
+
+
+def chequeo_permiso(usuario, permiso):
+    """Verifica que un usuario tenga el permiso recibido."""
     if usuario:
         return db.session.query(Permiso).filter(
             Permiso.nombre == permiso,

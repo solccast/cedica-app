@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import redirect, url_for, session, flash
-from src.core.users.services.services import es_system_admin, validar_permiso
+from src.core.users.services.services import chequeo_system_admin, chequeo_permiso, obtener_usuario_id
 
 def tiene_permiso(permiso):
     """Decorador para verificar si el usuario cumple con los permisos o es system_admin."""
@@ -14,8 +14,10 @@ def tiene_permiso(permiso):
                 flash("Requiere iniciar sesión para acceder a esta página", "danger")
                 return redirect(url_for('auth.login'))
 
+            usuario = obtener_usuario_id(id)
+
             """Verifico si el usuario es system_admin o tiene el permiso."""
-            if es_system_admin(id) or validar_permiso(permiso):
+            if chequeo_system_admin(usuario) or chequeo_permiso(usuario, permiso):
                 return f(*args, **kwargs)
 
             """Si no tiene el permiso lo redirige al home."""
@@ -38,8 +40,10 @@ def requiere_system_admin(func):
             flash("Require iniciar sesión para acceder a esta página", "danger")
             return redirect(url_for('auth.login'))
         
+        usuario = obtener_usuario_id(id)
+
         """Si el usuario no existe o no es system admin lo redirigo al login."""
-        if not es_system_admin(id):
+        if not chequeo_system_admin(usuario):
             flash(f'No tiene los permisos necesarios para acceder.', 'danger')
             return redirect(url_for('home'))
         
