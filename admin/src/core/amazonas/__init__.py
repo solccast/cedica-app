@@ -25,9 +25,7 @@ def find_amazona_by_id(id):
 
 def update_amazona(**kwargs):
     """Metodo que actualiza un jinete/amazona"""
-    amazona = find_amazona_by_id(kwargs.get("id"))
-    if amazona is None:
-        return None
+    amazona = kwargs.get("amazona")
 
     amazona.update(**kwargs)
     db.session.commit()
@@ -35,12 +33,9 @@ def update_amazona(**kwargs):
     return amazona
 
 
-def delete_amazona(id):
+def delete_amazona(amazona):
     """Metodo que elimina un jinete/amazona"""
-    amazona = find_amazona_by_id(id)
-    # Eliminar amazona (borrado en cascada de los documentos)
-    if amazona:
-        amazona.eliminar()
+    amazona.eliminar()
     return amazona
 
 

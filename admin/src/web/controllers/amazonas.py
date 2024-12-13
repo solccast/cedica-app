@@ -86,13 +86,14 @@ def editar_amazona(id):
 @bp_amazonas.post("/editar/<int:id>")
 @tiene_permiso('ja_update')
 def editar(id):
-    if not find_amazona_by_id(id):
+    amazona = find_amazona_by_id(id)
+    if not amazona:
         flash("Dicho J/A elegido no existe", "warning")
         return redirect(url_for("amazonas.manage_amazonas"))
     try:
-        amazona = get_data_by_amazona()
-        validate_fields_in_amazon_form(amazona=amazona)
-        update_amazona(**amazona, id=id)
+        amazona_datos = get_data_by_amazona()
+        validate_fields_in_amazon_form(amazona=amazona_datos)
+        update_amazona(**amazona_datos, amazona=amazona)
     except:
         return redirect(url_for("amazonas.editar_amazona", id=id))
     flash("Amazona editada correctamente", "success")
@@ -102,9 +103,10 @@ def editar(id):
 @bp_amazonas.post("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
-    if not find_amazona_by_id(id):
+    amazona = find_amazona_by_id(id)
+    if not amazona:
         flash("Dicho J/A elegido no existe", "warning")
     else:    
-        delete_amazona(id)
+        delete_amazona(amazona)
         flash("Amazona/Jinete eliminado correctamente", "success")
     return redirect(url_for('amazonas.manage_amazonas'))
