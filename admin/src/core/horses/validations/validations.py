@@ -24,7 +24,7 @@ def validar_caballo(data):
         try:
             fecha_nacimiento = datetime.strptime(data['fecha_nacimiento'], '%Y-%m-%d')
             if fecha_nacimiento >= datetime.now():
-                raise ValueError("La fecha de nacimiento no puede ser futura.")
+                raise Exception("La fecha de nacimiento no puede ser futura.")
         except ValueError:
             raise ValueError("El campo 'fecha_nacimiento' debe tener formato AAAA-MM-DD.")
     
@@ -35,7 +35,7 @@ def validar_caballo(data):
             if 'fecha_nacimiento' in data and data['fecha_nacimiento']:
                 fecha_nacimiento = datetime.strptime(data['fecha_nacimiento'], '%Y-%m-%d')
                 if fecha_ingreso <= fecha_nacimiento:
-                    raise ValueError("La fecha de ingreso debe ser posterior a la fecha de nacimiento.")
+                    raise Exception("La fecha de ingreso debe ser posterior a la fecha de nacimiento.")
         except ValueError:
             raise ValueError("El campo 'fecha_ingreso' debe tener formato AAAA-MM-DD.")
     
