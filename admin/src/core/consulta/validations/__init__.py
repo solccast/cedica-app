@@ -52,9 +52,9 @@ def validar_query(queryparams):
     """
     Valida los parámetros de búsqueda de un pago
     """
-    if 'status' in queryparams and queryparams.get('status') is not "": 
+    if 'status' in queryparams and queryparams.get('status') != "": 
         validar_estado(queryparams.get('status'))
 
-    if 'orden' in queryparams and queryparams.get('orden') is not "":
+    if 'orden' in queryparams and queryparams.get('orden') != "":
         validar_orden(queryparams.get('orden'))
 
