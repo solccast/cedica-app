@@ -1,7 +1,7 @@
 from re import match
 from src.core.equipo import Condicion, PuestoLaboral, Profesion
 from src.core import equipo
-from src.core.users.services import services
+from src.core.payments.validations.validations import validar_fecha
 
 
 def validar_profesion(nombre_profesion):
@@ -195,6 +195,17 @@ def validar_crear_miembro(data):
     if not validar_condicion(data['condicion']):
         raise ValueError("La condición no es válida.")
     
+    try: 
+        validar_fecha(data['fecha_inicio'])
+    except ValueError as e:
+        raise ValueError(str(e))
+    
+    if data['fecha_cese'] is not None:
+        try:
+            validar_fecha(data['fecha_cese'])
+        except ValueError as e:
+            raise ValueError(str(e))
+
     if not validar_fechas_inicio_cese(data['fecha_inicio'], data['fecha_cese']):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
 
@@ -239,6 +250,17 @@ def validar_editar_miembro(miembro, request):
     
     if not validar_condicion(request.form['condicion']):
         raise ValueError("La condición no es válida.")
+    
+    try: 
+        validar_fecha(request.form['fecha_inicio'])
+    except ValueError as e:
+        raise ValueError(str(e))
+    
+    if request.form['fecha_cese']:
+        try:
+            validar_fecha(request.form['fecha_cese'])
+        except ValueError as e:
+            raise ValueError(str(e))
     
     if not validar_fechas_inicio_cese(request.form['fecha_inicio'], corregir_fecha(request.form['fecha_cese'])):
         raise ValueError("La fecha de inicio debe ser menor a la fecha de cese.")
