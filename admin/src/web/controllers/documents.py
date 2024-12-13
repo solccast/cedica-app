@@ -57,11 +57,12 @@ def manage_documents_by(amazona_id):
     if not bool(is_valid_date_format(nombre, tipo)):
         flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")
         return redirect(url_for("documentos.manage_documents_by",amazona_id=amazona_id))
-    docs = obtener_documentos_filtrados(term=nombre, tipo=tipo, orden=orden, num_page=num_page, amazona_id=amazona_id)
+    docs = obtener_documentos_filtrados(term="", tipo="", orden=orden, num_page=num_page, amazona_id=amazona_id)
     if nombre and tipo:
         if not filtros_validos(tipo=tipo, orden=orden):
             flash("Debe elegir un criterio disponible para el filtrado.", "warning")
         else:
+            docs = obtener_documentos_filtrados(term=nombre, tipo=tipo, orden=orden, num_page=num_page, amazona_id=amazona_id)
             if not docs.items:
                 flash("No se encontró ningún documento con dichas características.", "warning")
     # Preparar datos adicionales para la plantilla
