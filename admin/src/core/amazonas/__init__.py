@@ -147,3 +147,11 @@ def get_by_obra_social():
 
 def get_by_deuda():
     return db.session.query(func.count(Amazona.id)).filter_by(tiene_deuda=True).scalar()
+
+
+def get_by_dni(dni):
+    return Amazona.query.filter_by(dni=dni).first()
+
+
+def count_by_dni(dni):
+    return Amazona.query.filter_by(dni=dni)

@@ -1,6 +1,6 @@
+from src.core.amazonas.services.amazonas_services import ValidationError, validate_fields_in_amazon_form
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.amazonas import list_and_filters, filtros_validos, filter_by, amazon_form as get_create_form
-from src.web.helpers.amazonas import validate_fields_in_amazon_form, get_data_by_amazona
+from src.web.helpers.amazonas import list_and_filters, filtros_validos, get_data_by_amazona, filter_by, amazon_form as get_create_form
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 from src.core.amazonas import create_amazona, delete_amazona, find_amazona_by_id, update_amazona, list_amazonas as get_amazons
 
@@ -58,19 +58,21 @@ def create_amazon():
     
 @bp_amazonas.post("amazon_create")
 @tiene_permiso('ja_create')
+
 def create_new_amazon():
-    """Crea amazona y jinetes."""
+    """Crea un nuevo amazona/jinete."""
     amazona = get_data_by_amazona()
     try:
-        # Validar y Guardar en la base de datos
-        validate_fields_in_amazon_form(amazona=amazona)
+        validate_fields_in_amazon_form(amazona)
         create_amazona(**amazona)
-        flash('Amazona/Jinete creada/o exitosamente!', 'success')
+        flash("Amazona/Jinete creado exitosamente.", "success")
+    except ValidationError as ve:
+        flash(str(ve), "warning")
+        return redirect(url_for("amazonas.create_new_amazon"))
     except Exception as e:
-        flash('Error al crear la amazona: {}'.format(str(e)), 'error')
-        return redirect(url_for('amazonas.create_new_amazon'))
-    return redirect(url_for('amazonas.manage_amazonas'))  
-
+        flash("Ocurrió un error inesperado al crear el Amazona.", "warning")
+        return redirect(url_for("amazonas.create_new_amazon"))
+    return redirect(url_for("amazonas.manage_amazonas"))
     
 @bp_amazonas.get("/editar/<int:id>")
 @tiene_permiso('ja_show')
@@ -87,15 +89,20 @@ def editar_amazona(id):
 @tiene_permiso('ja_update')
 def editar(id):
     if not find_amazona_by_id(id):
-        flash("Dicho J/A elegido no existe", "warning")
+        flash("El Amazona/Jinete seleccionado no existe.", "warning")
         return redirect(url_for("amazonas.manage_amazonas"))
+
     try:
         amazona = get_data_by_amazona()
-        validate_fields_in_amazon_form(amazona=amazona)
+        validate_fields_in_amazon_form(amazona, edit=True)
         update_amazona(**amazona, id=id)
-    except:
+        flash("Amazona editada correctamente.", "success")
+    except ValidationError as ve:
+        flash(str(ve), "warning")
         return redirect(url_for("amazonas.editar_amazona", id=id))
-    flash("Amazona editada correctamente", "success")
+    except Exception as e:
+        flash("Ocurrió un error inesperado al editar el Amazona (Considere que el DNI no debe repetirse).", "warning")
+        return redirect(url_for("amazonas.manage_amazonas"))
     return redirect(url_for("amazonas.manage_amazonas"))
 
 
@@ -106,5 +113,5 @@ def eliminar_amazonas(id):
         flash("Dicho J/A elegido no existe", "warning")
     else:    
         delete_amazona(id)
-        flash("Amazona/Jinete eliminado correctamente", "success")
+        flash("Amazona/Jinete eliminado correctamente con id " + str(id), "success")
     return redirect(url_for('amazonas.manage_amazonas'))

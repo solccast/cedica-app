@@ -217,6 +217,15 @@ def obtener_miembros_puesto_laboral(puesto_laboral):
     return Miembro.query.filter_by(puesto_laboral=puesto_laboral).all()
 
 
+def obtener_miembro_por_id_y_puesto(puesto_laboral, id):
+    """
+    Filtra los miembros por puesto laboral y retorna el que coincide con el id.
+    """
+    miembro = Miembro.query.filter_by(puesto_laboral=puesto_laboral, id=id).first()
+
+    return miembro
+
+
 def archivos_esperados():
     """
     Retorna los nombres de los archivos esperados para un miembro.

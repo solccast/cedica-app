@@ -98,8 +98,8 @@ def generar_documento():
     """Procesa el formulario para crear un nuevo documento."""
     amazona_id = request.form.get("amazona_id")
     if not amazona_id:
-        flash("Debe seleccionar una amazona antes de generar un documento.", "warning")
-        return redirect(url_for("documentos.crear_documento", amazona_id=amazona_id))
+        flash("Debe seleccionar una amazona para lograr generar un documento.", "warning")
+        return redirect(url_for("documentos.manage_documents"))
     kwargs = None
     try:
         # Validar datos y obtener kwargs
