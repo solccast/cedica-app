@@ -47,7 +47,7 @@ def crear_miembro():
 
 
 @bp_miembros.post("/crear")
-#@tiene_permiso("miembro_create")
+@tiene_permiso("miembro_create")
 def crear_miembro_post():
     """
     Crea un miembro con los datos del formulario y redirige a la lista de miembros

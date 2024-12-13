@@ -41,6 +41,9 @@ def verificar_tipo_beneficiario(data):
         # Verificar que el beneficiario existe
         if not data['beneficiario']:
             raise ValueError("El campo 'beneficiario' para los honorarios no puede estar vacío.")
+        if not data['beneficiario'].isdigit() :
+            raise ValueError("El campo 'beneficiario' debe recibir un identificador númerico de miembro.") 
+        
         beneficiario = equipo.find_miembro_by_id(data['beneficiario'])
         if not beneficiario:
             raise ValueError("El beneficiario no existe.")
