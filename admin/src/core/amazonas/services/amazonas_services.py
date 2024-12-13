@@ -57,6 +57,9 @@ def validate_fields_in_amazon_form(amazona, edit=False):
     edad = amazona.get("edad")
     if not edad or not (18 <= int(edad) <= 99):  # Validación más clara del rango de edad
         raise ValidationError("La edad debe ser un número entre 18 y 99.")
+    if not edad or not (18 <= int(edad) <= 99):  # Validación más clara del rango de edad
+        raise ValidationError("La edad debe ser un número entre 18 y 99.")
+    
     work = amazona.get("trabajo_profesion")
     if not work or work not in Propuesta_Institucional.valores():
         raise ValidationError('La propuesta ingresada debe ser una de las ofrecidas en el sistema.')

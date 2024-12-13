@@ -32,11 +32,9 @@ def update_document(**kwargs):
     return document
 
 
-def delete_document(id):
+def delete_document(document):
     """Metodo que elimina un Documento asociado a un J/A"""
-    document = find_document_by_id(id)
-    if document:
-        document.eliminar()
+    document.eliminar()
     return document
 
 

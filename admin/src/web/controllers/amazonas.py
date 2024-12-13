@@ -109,7 +109,8 @@ def editar(id):
 @bp_amazonas.post("/eliminar/<int:id>")
 @tiene_permiso('ja_destroy')
 def eliminar_amazonas(id):
-    if not find_amazona_by_id(id):
+    amazona = find_amazona_by_id(id)
+    if not amazona:
         flash("Dicho J/A elegido no existe", "warning")
     else:    
         delete_amazona(id)

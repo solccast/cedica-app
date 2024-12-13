@@ -26,7 +26,6 @@ def manage_documents():
             docs = filter_by(nombre=nombre, num_page=num_page, tipo=tipo, orden=orden)
             if not docs.items:
                 flash("No se encontró ningún documento con dichas características.", "warning")
-                docs = list_documents(num_page=num_page)
         else:
             flash("Debe elegir un criterio disponible para el filtrado.", "warning")        
 
@@ -57,11 +56,9 @@ def manage_documents_by(amazona_id):
         if not bool(is_valid_date_format(nombre, tipo)):
             flash("Debe elegir uno de los formatos expuestos para buscar por fechas.", "warning")        
         elif filtros_validos(term=nombre, tipo=tipo, orden=orden):
-            docs_by_ja = obtener_documentos_filtrados(nombre, tipo, orden, num_page, amazona_id)
-            if not docs_by_ja.items:
+            docs = obtener_documentos_filtrados(nombre, tipo, orden, num_page, amazona_id)
+            if not docs.items:
                 flash("No se encontró ningún documento con dichas características.", "warning")
-            else:
-                docs = docs_by_ja
         else:
             flash("Debe elegir un criterio disponible para el filtrado.", "warning")
     # Preparar datos adicionales para la plantilla
@@ -140,7 +137,7 @@ def editar_documento(id):
     document = find_document_by_id(id)
     if not document:
         flash("Documento no encontrado.", "warning")
-        return redirect(url_for("documentos.manage_documents_by", amazon_id=document.amazona_id))
+        return redirect(url_for("documentos.manage_documents"))
     try:
         kwargs = get_data_by_document(amazon_id=document.amazona_id)
         # Lógica para reescribir el documento si se sube uno nuevo
@@ -156,7 +153,7 @@ def editar_documento(id):
         flash(f"Error al actualizar el documento", "warning")
         return redirect(url_for("documentos.editar_documento", id=id))
     
-    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
+    return redirect(url_for("documentos.manage_documents"))
 
  
 @bp_documents.get("/eliminar/<int:id>")
@@ -167,7 +164,7 @@ def eliminar_documentos(id):
     if (document):
         if not document.es_enlace:
             borrar_documento(document.path_to_doc)
-        delete_document(id)
+        delete_document(document)
     elif not document:
         flash("El documento no existe en el sistema, se redirige al listado de documentos.", "success")
         return redirect(url_for('documentos.manage_documents'))

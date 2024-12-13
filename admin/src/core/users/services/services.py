@@ -135,28 +135,18 @@ def eliminar_usuario(user_id):
         db.session.commit()
 
 
-def activar_bloquear_usuario(user_id, bloqueado):
+def activar_bloquear_usuario(usuario, bloqueado):
     """Activación/bloqueo de un usuario."""
 
-    """Obtención del usuario."""
-    usuario = Usuario.query.get(user_id)
-    
-    """Actualización del estado bloqueado del usuario."""
-    if usuario:
-        usuario.bloqueado = bloqueado
-        db.session.commit()
+    usuario.bloqueado = bloqueado
+    db.session.commit()
 
 
-def gestionar_rol_usuario(user_id, rol_id):
+def gestionar_rol_usuario(usuario, rol_id):
     """Asignación/desasignación del rol a un usuario."""
     
-    """Se obtiene el usuario."""
-    usuario = Usuario.query.get(user_id)
-    
-    """Actualización del rol del usuario."""
-    if usuario:
-        usuario.rol_id = rol_id
-        db.session.commit()
+    usuario.rol_id = rol_id
+    db.session.commit()
 
 
 def obtener_roles():
@@ -192,6 +182,11 @@ def obtener_usuarios_sin_miembro():
 def es_system_admin(id):
     """Retorna un booleano indicando si el usuario tiene el rol system_admin."""
     usuario = obtener_usuario_id(id)
+    return chequeo_system_admin(usuario)
+    
+
+def chequeo_system_admin(usuario):
+    """Retorna verdadero o falso indicando si el usuario recibido es system admin."""
     if usuario:
         return usuario.rol.is_admin
     else:
@@ -254,6 +249,11 @@ def validar_permiso(permiso):
     usuario = obtener_usuario_id(session.get('user'))
 
     """Verifica si el permiso solicitado tiene como alguno de sus roles el del usuario actual."""
+    return chequeo_permiso(usuario, permiso)
+
+
+def chequeo_permiso(usuario, permiso):
+    """Verifica que un usuario tenga el permiso recibido."""
     if usuario:
         return db.session.query(Permiso).filter(
             Permiso.nombre == permiso,

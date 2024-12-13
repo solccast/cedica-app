@@ -17,12 +17,12 @@ def index():
     pagina_actual = request.args.get('page', 1, type=int)
     queryparams.pop('page', None)
 
-    if 'status' in queryparams: 
-        try:
-            validations.validar_estado(queryparams.get('status'))
-        except Exception as e:
-            flash(f'Error al filtrar por estado: {e}', 'danger')
-            return render_template('consultas/gestionar_consultas.html', consultas=None, estados=EstadoConsulta, query=queryparams, controlador='gestion_consultas.index') 
+    try:
+        validations.validar_query(queryparams)
+    except Exception as e:
+        flash(f'Error al filtrar: {e}', 'danger')
+        return render_template('consultas/gestionar_consultas.html', consultas=None, estados=EstadoConsulta, query=queryparams, controlador='gestion_consultas.index') 
+
 
     consultas = consulta_service.obtener_consultas(estado=queryparams.get('status'), orden=queryparams.get('orden'), page_num=pagina_actual)
     estados = EstadoConsulta

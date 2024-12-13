@@ -103,11 +103,10 @@ def generar_alias(data):
     data['alias'] = data['alias'][:120]
 
 
-def validar_bloquear_desbloquear_usuario(user_id, data):
+def validar_bloquear_desbloquear_usuario(usuario, data):
     """Validación de los datos ingresados para bloquear/desbloquear un usuario, verificando que el usuario no sea system admin."""
 
     """Verificación que el usuario no sea system admin."""
-    usuario = obtener_usuario_id(user_id)
     if(usuario.rol.is_admin):
         raise Exception("El usuario a bloquear/desbloquear no puede ser system admin.")
     validar_bloqueado(data)
@@ -127,3 +126,13 @@ def validar_filtros_usuarios(data):
         validar_estado(data['bloqueado'])
     if 'rol_id' in data and data['rol_id']:
         validar_rol(data.to_dict())
+
+
+def validar_id_usuario(user_id):
+    """Valida que un usuario exista a partir de su ID."""
+
+    usuario = obtener_usuario_id(user_id)
+    
+    if usuario is None:
+        raise ValueError(f"El usuario seleccionado no existe.")
+    return usuario

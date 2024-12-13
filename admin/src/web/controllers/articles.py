@@ -13,16 +13,16 @@ def index():
     """Ruta para obtener el listado de artículos."""
 
     query = request.args.to_dict()
-    pagina = int(query.get('page', 1))
-    query.pop('page', None)
-    
     try:
-        per_page = int(query.get('per_page', constants.PER_PAGE)) 
-    except ValueError:
-        per_page = constants.PER_PAGE
+        pagina = validations.validar_pagina(query.get('page', 1))
+        per_page = validations.validar_pagina(query.get('per_page', constants.PER_PAGE))
+        query.pop('page', None)
+    except Exception as e:
+        flash(f'Error: {e}', 'danger')
+        return redirect(url_for('gestion_articles.index'))
 
     estado = query.get('status', None)
-    if estado: 
+    if estado:
         try: 
             validations.validar_status(estado)
         except Exception as e:

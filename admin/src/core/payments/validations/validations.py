@@ -41,10 +41,16 @@ def verificar_tipo_beneficiario(data):
         # Verificar que el beneficiario existe
         if not data['beneficiario']:
             raise ValueError("El campo 'beneficiario' para los honorarios no puede estar vacío.")
+        if not data['beneficiario'].isdigit() :
+            raise ValueError("El campo 'beneficiario' debe recibir un identificador númerico de miembro.") 
+        
         beneficiario = equipo.find_miembro_by_id(data['beneficiario'])
         if not beneficiario:
             raise ValueError("El beneficiario no existe.")
         # Asignar el objeto Miembro al campo beneficiario
+        if not equipo.miembro_disponible_para_pago(beneficiario):
+            raise ValueError("El miembro seleccionado no está disponible para recibir pagos.")
+        
         data['beneficiario'] = beneficiario
     else:
         data['beneficiario'] = None
@@ -71,7 +77,6 @@ def validar_registro_pago(data):
         raise ValueError("El campo 'monto' debe ser un número válido.")
     
     # Verificar que la fecha de pago sea válida
-    validar_fecha(data['fecha_pago'])
     validar_fecha_pay(data['fecha_pago'])
     # Verificar que el tipo de pago sea uno de los permitidos
     validar_tipo_pago(data['tipo_pago'])
@@ -104,7 +109,6 @@ def validar_actualizar_pago(data, pago):
         raise ValueError("El campo 'monto' debe ser un número válido.")
     
     validar_tipo_pago(data['tipo_pago'])
-    validar_fecha(data['fecha_pago'])
     validar_fecha_pay(data['fecha_pago'])
 
     """Verificación opcional del campo descripción, si se proporciona, que no sea demasiado largo."""

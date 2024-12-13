@@ -109,8 +109,9 @@ def bloquear_desbloquear_usuario(user_id):
             'bloqueado': request.form.get('bloqueado')
         }
 
-        validations.validar_bloquear_desbloquear_usuario(user_id, data)
-        services.activar_bloquear_usuario(user_id, data['bloqueado'])
+        usuario = validations.validar_id_usuario(user_id)
+        validations.validar_bloquear_desbloquear_usuario(usuario, data)
+        services.activar_bloquear_usuario(usuario, data['bloqueado'])
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')
@@ -133,8 +134,9 @@ def asignar_desasignar_rol(user_id):
             'rol_id': request.form.get('rol')
         }
 
+        usuario = validations.validar_id_usuario(user_id)
         validations.validar_rol(data)
-        services.gestionar_rol_usuario(user_id, data['rol_id'])
+        services.gestionar_rol_usuario(usuario, data['rol_id'])
     except Exception as error:
         """Mensaje de error."""
         flash(f'{error}', 'danger')
@@ -158,9 +160,15 @@ def actualizar_usuario(user_id):
     Recibe los parámetros:
     1. user_id: integer.
     """
-    usuario = services.obtener_usuario_id(user_id)
+
     query_params = request.args.to_dict()
     roles = services.obtener_roles()
+    try:
+        usuario = validations.validar_id_usuario(user_id)
+    except ValueError as error:
+        """Mensaje de error."""
+        flash(f'{error}', 'danger')
+        return redirect(url_for('usuarios.listar_usuarios', **query_params))
 
     if request.method == 'POST':
         data = {
