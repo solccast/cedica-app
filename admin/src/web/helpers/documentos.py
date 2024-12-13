@@ -166,6 +166,29 @@ def guardar_documento(file, modulo: str):
     return new_name
 
 
+def check_not_change_doc(document, id):
+    file = None
+    file = request.files.get('file')  # Obtén el archivo
+    es_doc = not document.es_enlace  # Obtén el archivo
+    if es_doc and not file:
+        return update_without_change_default_doc(doc=document, id=id)
+    
+    return None
+
+
+def update_without_change_default_doc(doc, id):
+    kwargs = {
+        "id": id,
+        "titulo": request.form.get("title") if request.form.get("title") != None else doc.titulo,
+        "tipo": request.form.get("tipo") if request.form.get("tipo") != None else doc.tipo,
+        "es_enlace": doc.es_enlace,
+        "amazona_id": doc.amazona_id,
+        "path_to_doc": doc.path_to_doc,
+        "fecha_subida": doc.fecha_subida.strftime('%Y-%m-%d %H:%M:%S') if doc.fecha_subida else None
+    }
+    return documents.update_document(**kwargs)
+
+
 def borrar_documento(path_to_doc: str):
     """Borra un documento existente en MinIO dado su path."""
     client = current_app.storage._client

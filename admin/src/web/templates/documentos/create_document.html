@@ -47,6 +47,7 @@ Generar Documento
                         <p>
                             <strong>Documento actual:</strong>
                             <a href="{{ doc_url(doc.path_to_doc) }}" target="_blank">{{ doc.filename or 'Descargar archivo actual' }}</a>
+                            <small> "{{ doc.path_to_doc }}"</small>
                         </p>
                     {% endif %}
                     <input type="file" class="form-control" name="file" id="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpeg,.jpg">

@@ -21,7 +21,7 @@ Generar Link
                 <div class="col-md-6">
                     <label for="title" class="form-label">Ingrese título de Referencia para el enlace</label>
                     <input type="text" class="form-control" name="title" id="title" placeholder="Ej. Legajo Adjunto" required=""
-                        value={{ doc.titulo if doc else '' }}>
+                        value="{{ doc.titulo if doc else '' }}">
                     <div class="invalid-feedback">Se requiere un t&iacute;tulo v&aacute;lido.</div>
                 </div>
 

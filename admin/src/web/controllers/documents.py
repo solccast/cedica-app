@@ -1,6 +1,6 @@
 from src.core.amazonas import find_amazona_by_id
 from src.core.users.decorators.decorators import tiene_permiso
-from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento
+from src.web.helpers.documentos import documents_form, filter_by, list_documents, get_data_by_document, borrar_documento, check_not_change_doc
 from src.core.documentos import filtros_validos, find_document_by_id, delete_document, create_document, is_valid_date_format, obtener_documentos_filtrados, update_document
 from flask import Blueprint, render_template, request, redirect, flash, url_for
 
@@ -137,10 +137,16 @@ def mostrar_editar_documento(id):
 def editar_documento(id):
     """Procesa el formulario para editar un documento existente."""
     document = find_document_by_id(id)
+    if not document.amazona_id:
+        flash("Error eliminando doc asociado a J/A.", "warning")
+        return redirect(url_for("documentos.manage_documents"))
     if not document:
         flash("Documento no encontrado.", "warning")
         return redirect(url_for("documentos.manage_documents"))
     try:
+        if check_not_change_doc(document, id) is not None:
+            flash("Documento actualizado con éxito.", "success")
+            return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
         kwargs = get_data_by_document(amazon_id=document.amazona_id)
         # Lógica para reescribir el documento si se sube uno nuevo
         if request.files.get("file"):
@@ -154,8 +160,7 @@ def editar_documento(id):
     except Exception as e:
         flash(f"Error al actualizar el documento", "warning")
         return redirect(url_for("documentos.editar_documento", id=id))
-    
-    return redirect(url_for("documentos.manage_documents"))
+    return redirect(url_for("documentos.manage_documents_by", amazona_id=document.amazona_id))
 
  
 @bp_documents.get("/eliminar/<int:id>")
