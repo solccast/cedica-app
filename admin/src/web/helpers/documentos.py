@@ -51,6 +51,13 @@ def validar_datos_documento():
         flash("El tipo del doc/enlace debe ser uno de los disponibles en el lista.", "warning")
         raise
     if es_doc:
+        titulo = request.form.get("title")
+        if not titulo:
+            flash("Debe ingresar un titulo para el documento", "warning")
+            raise
+        elif len(titulo) > 100:
+            flash("El titulo ingresado no debe superar los 100 caracteres.", "warning")
+            raise
         if not file:
             flash("Debe cargarse un documento.", "warning")
             raise
@@ -170,7 +177,15 @@ def check_not_change_doc(document, id):
     file = None
     file = request.files.get('file')  # Obtén el archivo
     es_doc = not document.es_enlace  # Obtén el archivo
+    tipo = request.form.get("tipo")
+    titulo = request.form.get("title")
     if es_doc and not file:
+        if tipo not in documents.get_tipos_de_documentos():
+            flash("El tipo del doc/enlace debe ser uno de los disponibles en el lista.", "warning")
+            raise
+        elif len(titulo) > 100:
+            flash("El titulo del doc no puede ser mayor a 100 caracteres.", "warning")
+            raise
         return update_without_change_default_doc(doc=document, id=id)
     
     return None
