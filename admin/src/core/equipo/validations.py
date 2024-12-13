@@ -168,10 +168,10 @@ def validar_crear_miembro(data):
     if not validar_email(data['email']):
         raise ValueError("El email ya está registrado.")
     
-    if not validar_nombre(data['nombre']) or not validar_nombre(data['apellido']):
+    if not validar_nombre(data['nombre']):
         raise ValueError("El nombre es obligatorio y no debe superar los 120 caracteres.")
 
-    if not validar_apellido(data['apellido']) or not validar_apellido(data['apellido']):
+    if not validar_apellido(data['apellido']):
         raise ValueError("El apellido es obligatorio y no debe superar los 120 caracteres.")
 
     if not validar_domicilio(data['domicilio']):
