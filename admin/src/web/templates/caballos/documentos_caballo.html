@@ -45,7 +45,7 @@
                 
                 {% if documento.url %}
                 <!-- Si hay URL (archivo subido), mostrar el botón de descarga -->
-                <a href="{{ documento.url }}" target="_blank" class="btn btn-info btn-sm">Descargar</a>
+                <a href="{{ doc_url(documento.url) }}" target="_blank" class="btn btn-info btn-sm">Descargar</a>
             {% elif documento.url_externa %}
                 <!-- Si es un enlace externo, mostrar el enlace -->
                 <a href="{{ documento.url_externa }}" target="_blank" class="btn btn-info btn-sm">Ver Enlace</a>

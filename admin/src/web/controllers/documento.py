@@ -31,7 +31,7 @@ def crear_documento_archivo(caballo_id, archivo, tipo_documento, nombre_archivo)
 
         # Generar la URL del archivo en MinIO
         minio_server = current_app.config.get("MINIO_SERVER")
-        url = f"http://{minio_server}/{bucket}/{ruta_archivo}"
+        url = ruta_archivo
 
         # Crear entrada de documentación en la base de datos
         crear_documentacion(
